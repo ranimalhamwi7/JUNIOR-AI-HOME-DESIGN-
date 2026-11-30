@@ -14,6 +14,7 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
+        // Validate registration data
         $validated = $request->validate([
 
             'name' => [
@@ -78,16 +79,18 @@ class AuthController extends Controller
 
         ]);
 
+      
         $user = DB::transaction(function () use ($validated) {
 
-            // Create User
+            
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'phone' => $validated['phone'],
-                'password' => $validated['password'], // التشفير بيصير أوتوماتيك بسبب الـ cast
+                'password' => $validated['password'], 
                 'role' => 'client',
             ]);
+
             
             Client::create([
                 'user_id' => $user->user_id,
@@ -98,6 +101,7 @@ class AuthController extends Controller
             return $user;
         });
 
+        
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -108,8 +112,11 @@ class AuthController extends Controller
         ], 201);
     }
 
+
+   
     public function login(Request $request)
     {
+        
         $credentials = $request->validate([
 
             'email' => [
@@ -130,14 +137,18 @@ class AuthController extends Controller
 
         ]);
 
+        
         $user = User::where('email', $credentials['email'])->first();
 
+      
         if (!$user || !Hash::check($credentials['password'], $user->password)) {
 
             return response()->json([
                 'message' => 'Invalid email or password.'
             ], 401);
         }
+
+        
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -147,6 +158,7 @@ class AuthController extends Controller
             'token_type' => 'Bearer',
         ], 200);
     }
+
 
     public function logout(Request $request)
     {

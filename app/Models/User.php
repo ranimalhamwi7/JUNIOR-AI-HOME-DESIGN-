@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -18,7 +18,8 @@ class User extends Authenticatable
     protected $table = 'users';
     protected $primaryKey = 'user_id';
 
-   
+
+    
     protected $fillable = [
         'name',
         'email',
@@ -28,11 +29,13 @@ class User extends Authenticatable
     ];
 
     
+    // الحقول المخفية
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    
     
     protected function casts(): array
     {
@@ -41,8 +44,11 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    
+
+
     public function client(): HasOne
-{
-    return $this->hasOne(Client::class, 'user_id', 'user_id');
-}
+    {
+        return $this->hasOne(Client::class, 'user_id', 'user_id');
+    }
 }
