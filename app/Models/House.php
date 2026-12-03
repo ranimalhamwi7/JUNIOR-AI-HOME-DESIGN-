@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class House extends Model
 {
@@ -12,7 +13,7 @@ class House extends Model
     protected $primaryKey = 'house_id';
 
     protected $fillable = [
-        // Old Fields
+     
         'area',
         'number_of_rooms',
         'location',
@@ -21,7 +22,7 @@ class House extends Model
         'house_direction',
         'images',
 
-        // New Fields
+        
         'finishing_status',
         'city',
         'preferred_style',
@@ -29,7 +30,7 @@ class House extends Model
         'latitude',
         'longitude',
 
-        // Relationship
+        
         'client_id',
     ];
 
@@ -37,4 +38,8 @@ class House extends Model
     {
         return $this->belongsTo(Client::class, 'client_id', 'client_id');
     }
+    public function projects(): HasMany
+{
+    return $this->hasMany(Project::class, 'house_id', 'house_id');
+}
 }
