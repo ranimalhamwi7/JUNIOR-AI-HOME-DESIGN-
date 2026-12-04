@@ -23,7 +23,7 @@ class Company extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id', 'id');
+        return $this->belongsTo(User::class, 'user_id', 'user_id');
     }
 
     public function products(): HasMany
@@ -34,4 +34,12 @@ class Company extends Model
             'company_id'
         );
     }
+    public function proposals(): HasMany
+{
+    return $this->hasMany(
+        Proposal::class,
+        'company_id',
+        'company_id'
+    );
+}
 }

@@ -9,6 +9,9 @@ use App\Http\Controllers\ProposalController;
 use App\Http\Controllers\CostEstimationController;
 use App\Http\Controllers\DesignController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\NotificationController;
 // ========================================
 // Public Routes (No Login Required)
 // ========================================
@@ -25,8 +28,37 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Logout - All Authenticated Users
     Route::post('/logout', [AuthController::class, 'logout']);
+    
+    // ========================================
+// Chat Routes (All Authenticated Users)
+// ========================================
+
+Route::post('/conversations', [ChatController::class, 'store']);
+
+Route::get('/conversations', [ChatController::class, 'index']);
+
+Route::get('/conversations/{conversationId}', [ChatController::class, 'show']);
+
+Route::post('/conversations/{conversationId}/messages', [ChatController::class, 'sendMessage']);
+
+Route::put('/messages/{messageId}/read', [ChatController::class, 'markAsRead']);
+
+Route::get('/messages/unread-count', [ChatController::class, 'unreadCount']);
 
 
+// ========================================
+// Notification Routes (All Authenticated Users)
+// ========================================
+
+Route::get('/notifications', [NotificationController::class, 'index']);
+
+Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+
+Route::put('/notifications/{notificationId}/read', [NotificationController::class, 'markAsRead']);
+
+Route::put('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
+
+Route::delete('/notifications/{notificationId}', [NotificationController::class, 'destroy']);
     // ========================================
 // Client Routes
 // ========================================
@@ -81,25 +113,37 @@ Route::delete('/projects/{projectId}/designs/{designId}', [DesignController::cla
 Route::get('/products', [ProductController::class, 'index']);
 
 Route::get('/products/{productId}', [ProductController::class, 'show']);
-
+Route::put('/offers/{proposalId}/respond', [ProposalController::class, 'respondToOffer']);
 });
     // ========================================
     // Company Routes
     // ========================================
 
-    Route::middleware('role:company')->prefix('company')->group(function () {
+     Route::middleware('role:company')->prefix('company')->group(function () {
 
-       // Company Product Routes
-Route::get('/products', [ProductController::class, 'myProducts']);
+        // Company Product Routes
+        Route::get('/products', [ProductController::class, 'myProducts']);
+        Route::post('/products', [ProductController::class, 'store']);
+        Route::put('/products/{productId}', [ProductController::class, 'update']);
+        Route::delete('/products/{productId}', [ProductController::class, 'destroy']);
 
-Route::post('/products', [ProductController::class, 'store']);
+        // Company Profile Routes
+        Route::get('/dashboard', [CompanyController::class, 'dashboard']);
+        Route::get('/profile', [CompanyController::class, 'show']);
+        Route::put('/profile', [CompanyController::class, 'update']);
+        
+     
+        Route::get('/published-projects', [CompanyController::class, 'publishedProjects']);
+        // Company Proposal Routes
 
-Route::put('/products/{productId}', [ProductController::class, 'update']);
+Route::get('/proposals', [ProposalController::class, 'companyIndex']);
 
-Route::delete('/products/{productId}', [ProductController::class, 'destroy']);
+Route::post('/projects/{projectId}/proposals', [ProposalController::class, 'companyStore']);
 
-    });
-
+Route::delete('/proposals/{proposalId}', [ProposalController::class, 'companyDestroy']);
+ Route::get('/requests', [ProposalController::class, 'companyRequests']);
+ Route::put('/proposals/{proposalId}', [ProposalController::class, 'companyUpdate']);
+});
 
     // ========================================
     // Engineer Routes
@@ -108,18 +152,26 @@ Route::delete('/products/{productId}', [ProductController::class, 'destroy']);
     Route::middleware('role:engineer')->prefix('engineer')->group(function () {
 
         // Engineer routes will be added here later
-
+        // View Engineer Profile
+    Route::get('/profile', [EngineerController::class, 'profile']);
+    Route::put('/profile', [EngineerController::class, 'updateProfile']);
+    Route::post('/portfolio/images', [EngineerController::class, 'uploadPortfolioImages']);
+    Route::delete('/portfolio/images', [EngineerController::class, 'deletePortfolioImage']);
     });
 
 
+   
     // ========================================
     // Admin Routes
     // ========================================
-
     Route::middleware('role:admin')->prefix('admin')->group(function () {
 
-        // Admin routes will be added here later
+        // Create Engineer Account
+        Route::post('/engineers', [EngineerController::class, 'store']);
 
     });
+
+
+    
 
 });

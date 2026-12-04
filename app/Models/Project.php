@@ -35,9 +35,13 @@ class Project extends Model
     {
         return $this->belongsTo(House::class, 'house_id', 'house_id');
     }
-    public function proposal(): HasOne
+     public function proposals(): HasMany
 {
-    return $this->hasOne(Proposal::class, 'project_id', 'project_id');
+    return $this->hasMany(
+        Proposal::class,
+        'project_id',
+        'project_id'
+    );
 }
 public function costEstimation(): HasOne
 {
