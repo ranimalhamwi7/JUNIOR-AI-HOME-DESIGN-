@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
 class Project extends Model
 {
     protected $table = 'projects';
@@ -58,5 +60,16 @@ public function designs(): HasMany
         'project_id',
         'project_id'
     );
+}
+public function engineers(): BelongsToMany
+{
+    return $this->belongsToMany(
+        Engineer::class,
+        'engineer_project',
+        'project_id',
+        'engineer_id',
+        'project_id',
+        'engineer_id'
+    )->withTimestamps();
 }
 }

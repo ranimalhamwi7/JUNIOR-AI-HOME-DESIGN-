@@ -12,6 +12,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\EngineerController;
 // ========================================
 // Public Routes (No Login Required)
 // ========================================
@@ -78,6 +79,7 @@ Route::middleware('role:client')->prefix('client')->group(function () {
     Route::get('/projects/{projectId}', [ProjectController::class, 'show']);
     Route::put('/projects/{projectId}', [ProjectController::class, 'update']);
     Route::delete('/projects/{projectId}', [ProjectController::class, 'destroy']);
+    
 
     // Proposal Routes
     Route::get('/proposals', [ProposalController::class, 'index']);
@@ -85,6 +87,8 @@ Route::middleware('role:client')->prefix('client')->group(function () {
     Route::get('/projects/{projectId}/proposal', [ProposalController::class, 'show']);
     Route::put('/projects/{projectId}/proposal', [ProposalController::class, 'update']);
     Route::delete('/projects/{projectId}/proposal', [ProposalController::class, 'destroy']);
+    Route::get('/engineers', [ProjectController::class, 'availableEngineers']);
+    Route::post('/projects/{projectId}/engineers', [ProjectController::class, 'assignEngineer']);
     
     // Cost Estimation Routes
 
@@ -157,6 +161,8 @@ Route::delete('/proposals/{proposalId}', [ProposalController::class, 'companyDes
     Route::put('/profile', [EngineerController::class, 'updateProfile']);
     Route::post('/portfolio/images', [EngineerController::class, 'uploadPortfolioImages']);
     Route::delete('/portfolio/images', [EngineerController::class, 'deletePortfolioImage']);
+    Route::get('/projects', [EngineerController::class, 'assignedProjects']);
+    Route::put('/projects/{projectId}/status', [EngineerController::class, 'updateProjectStatus']);
     });
 
 

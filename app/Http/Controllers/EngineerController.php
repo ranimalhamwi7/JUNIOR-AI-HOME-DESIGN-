@@ -307,4 +307,74 @@ public function deletePortfolioImage(Request $request)
         ),
     ], 200);
 }
+
+    // Engineer views his assigned projects
+    public function assignedProjects(Request $request)
+    {
+        $user = $request->user();
+
+        $engineer = Engineer::where(
+            'user_id',
+            $user->user_id
+        )->first();
+
+        if (!$engineer) {
+            return response()->json([
+                'message' => 'Engineer profile not found.'
+            ], 404);
+        }
+
+        $projects = $engineer->projects()
+            ->with(['house', 'client.user'])
+            ->get();
+
+        return response()->json([
+            'message' => 'Assigned projects retrieved successfully.',
+            'projects' => $projects
+        ], 200);
+    }
+    // Engineer updates the status of his assigned project
+public function updateProjectStatus(Request $request, $projectId)
+{
+    $user = $request->user();
+
+    $engineer = Engineer::where(
+        'user_id',
+        $user->user_id
+    )->first();
+
+    if (!$engineer) {
+        return response()->json([
+            'message' => 'Engineer profile not found.'
+        ], 404);
+    }
+
+    $project = $engineer->projects()
+        ->where('projects.project_id', $projectId)
+        ->first();
+
+    if (!$project) {
+        return response()->json([
+            'message' => 'Project not found or not assigned to you.'
+        ], 404);
+    }
+
+    $validated = $request->validate([
+        'status' => [
+            'required',
+            'in:pending,in_progress,completed'
+        ],
+    ]);
+
+    $project->update([
+        'status' => $validated['status']
+    ]);
+
+    return response()->json([
+        'message' => 'Project status updated successfully.',
+        'project_id' => $project->project_id,
+        'status' => $project->status
+    ], 200);
+}
+
 }

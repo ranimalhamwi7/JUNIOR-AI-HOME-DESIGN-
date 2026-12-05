@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Models\Engineer;
+
 class ProjectController extends Controller
 {
     // Display all projects belonging to the logged-in client
@@ -168,4 +170,62 @@ public function destroy(Request $request, $projectId)
             'project' => $project
         ], 201);
     }
+    // Display all engineers for the client
+public function availableEngineers()
+{
+    $engineers = Engineer::with('user')->get();
+
+    return response()->json([
+        'message' => 'Engineers retrieved successfully',
+        'engineers' => $engineers
+    ], 200);
+}
+// Assign one engineer to a project
+public function assignEngineer(Request $request, $projectId)
+{
+    $client = $request->user()->client;
+
+    if (!$client) {
+        return response()->json([
+            'message' => 'Client profile not found'
+        ], 404);
+    }
+
+    // Check project ownership
+    $project = $client->projects()->find($projectId);
+
+    if (!$project) {
+        return response()->json([
+            'message' => 'Project not found'
+        ], 404);
+    }
+
+    // Check engineer ID
+    $validator = Validator::make($request->all(), [
+        'engineer_id' => 'required|integer|exists:engineers,engineer_id',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'message' => 'Validation failed',
+            'errors' => $validator->errors()
+        ], 422);
+    }
+
+    // Check if project already has an engineer
+    if ($project->engineers()->exists()) {
+        return response()->json([
+            'message' => 'An engineer is already assigned to this project'
+        ], 409);
+    }
+
+    // Assign engineer
+    $project->engineers()->attach($request->engineer_id);
+
+    return response()->json([
+        'message' => 'Engineer assigned successfully',
+        'project_id' => $project->project_id,
+        'engineer_id' => $request->engineer_id
+    ], 200);
+}
 }
