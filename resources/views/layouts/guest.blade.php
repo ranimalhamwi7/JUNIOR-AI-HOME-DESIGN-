@@ -54,6 +54,29 @@
         .font-serif-editorial {
             font-family: 'Playfair Display', Georgia, serif;
         }
+        .archora-desktop-nav {
+            display: none;
+        }
+        .archora-desktop-actions {
+            display: none;
+        }
+        .archora-mobile-toggle {
+            display: flex;
+        }
+        @media (min-width: 768px) {
+            .archora-desktop-nav {
+                display: flex;
+                flex: 1;
+                justify-content: center;
+            }
+            .archora-desktop-actions {
+                display: flex;
+            }
+            .archora-mobile-toggle,
+            .archora-mobile-nav {
+                display: none !important;
+            }
+        }
         [x-cloak] {
             display: none !important;
         }
@@ -74,20 +97,20 @@
             <div class="flex h-20 items-center justify-between gap-6">
 
                 {{-- ARCHORA Logo --}}
-                <a href="{{ route('home') }}" class="group flex items-center gap-3.5 focus:outline-none">
+                <a href="{{ route('home') }}" class="group flex shrink-0 items-center gap-3.5 focus:outline-none">
                     <x-logo />
                     <div class="flex flex-col">
-                        <span class="font-serif-editorial text-xl font-semibold tracking-[0.18em] text-[#2D2A26]">
+                        <span class="whitespace-nowrap font-serif-editorial text-xl font-semibold tracking-[0.2em] text-[#2D2A26]">
                             ARCHORA
                         </span>
-                        <span class="text-[10px] font-medium uppercase tracking-[0.22em] text-[#2D2A26]/60">
+                        <span class="mt-0.5 whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.2em] text-[#2D2A26]/60">
                             Architectural Intelligence
                         </span>
                     </div>
                 </a>
 
                 {{-- Desktop Primary Navigation --}}
-                <nav aria-label="Primary Navigation" class="hidden lg:flex items-center gap-9">
+                <nav aria-label="Primary Navigation" class="archora-desktop-nav items-center gap-5 whitespace-nowrap xl:gap-8">
                     <a
                         href="{{ route('home') }}"
                         class="relative py-1 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('home') || request()->is('/') ? 'text-[#B28C67]' : 'text-[#2D2A26]/80 hover:text-[#2D2A26]' }}"
@@ -108,33 +131,20 @@
                         @endif
                     </a>
 
-                    @if(Route::has('companies.index'))
-                        <a
-                            href="{{ route('companies.index') }}"
-                            class="relative py-1 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('companies.*') ? 'text-[#B28C67]' : 'text-[#2D2A26]/80 hover:text-[#2D2A26]' }}"
-                        >
-                            Companies
-                            @if(request()->routeIs('companies.*'))
-                                <span class="absolute inset-x-0 -bottom-1 h-[1.5px] bg-[#B28C67]"></span>
-                            @endif
-                        </a>
-                    @endif
+                    <a
+                        href="{{ Route::has('projects.index') ? route('projects.index') : url('/#projects') }}"
+                        class="relative py-1 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('projects.*') ? 'text-[#B28C67]' : 'text-[#2D2A26]/80 hover:text-[#2D2A26]' }}"
+                    >
+                        Projects
+                        @if(request()->routeIs('projects.*'))
+                            <span class="absolute inset-x-0 -bottom-1 h-[1.5px] bg-[#B28C67]"></span>
+                        @endif
+                    </a>
 
-                    @if(Route::has('engineers.index'))
-                        <a
-                            href="{{ route('engineers.index') }}"
-                            class="relative py-1 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('engineers.*') ? 'text-[#B28C67]' : 'text-[#2D2A26]/80 hover:text-[#2D2A26]' }}"
-                        >
-                            Engineers
-                            @if(request()->routeIs('engineers.*'))
-                                <span class="absolute inset-x-0 -bottom-1 h-[1.5px] bg-[#B28C67]"></span>
-                            @endif
-                        </a>
-                    @endif
                 </nav>
 
                 {{-- Desktop Auth Actions --}}
-                <div class="hidden lg:flex items-center gap-4">
+                <div class="archora-desktop-actions shrink-0 items-center gap-4 whitespace-nowrap">
                     @auth
                         @if(Route::has('dashboard'))
                             <a
@@ -145,28 +155,24 @@
                             </a>
                         @endif
                     @else
-                        @if(Route::has('login'))
-                            <a
-                                href="{{ route('login') }}"
-                                class="rounded-xl px-4 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('login') ? 'text-[#B28C67]' : 'text-[#2D2A26]/85 hover:text-[#2D2A26]' }}"
-                            >
-                                Login
-                            </a>
-                        @endif
+                        <a
+                            href="{{ Route::has('login') ? route('login') : url('/login') }}"
+                            class="rounded-xl px-4 py-2.5 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('login') ? 'text-[#B28C67]' : 'text-[#2D2A26]/85 hover:text-[#2D2A26]' }}"
+                        >
+                            Login
+                        </a>
 
-                        @if(Route::has('register'))
-                            <a
-                                href="{{ route('register') }}"
-                                class="inline-flex items-center justify-center rounded-xl border border-[#2D2A26] bg-[#2D2A26] px-5 py-2.5 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-[0_6px_18px_rgba(45,42,38,0.10)] transition-all duration-200 hover:border-[#B28C67] hover:bg-[#B28C67]"
-                            >
-                                Register
-                            </a>
-                        @endif
+                        <a
+                            href="{{ Route::has('register') ? route('register') : url('/register') }}"
+                            class="inline-flex items-center justify-center rounded-xl border px-5 py-2.5 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-[0_6px_18px_rgba(45,42,38,0.10)] transition-all duration-200 {{ request()->routeIs('register') ? 'border-[#B28C67] bg-[#B28C67]' : 'border-[#2D2A26] bg-[#2D2A26] hover:border-[#B28C67] hover:bg-[#B28C67]' }}"
+                        >
+                            Register
+                        </a>
                     @endauth
                 </div>
 
                 {{-- Mobile Menu Toggle --}}
-                <div class="flex lg:hidden">
+                <div class="archora-mobile-toggle">
                     <button
                         type="button"
                         @click="mobileMenuOpen = !mobileMenuOpen"
@@ -197,7 +203,7 @@
             x-transition:leave="transition ease-in duration-150"
             x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 -translate-y-2"
-            class="border-t border-[#D8CEC0]/80 bg-[#F8F6F2] px-6 py-6 lg:hidden"
+            class="archora-mobile-nav border-t border-[#D8CEC0]/80 bg-[#F8F6F2] px-6 py-6"
         >
             <nav aria-label="Mobile Navigation" class="flex flex-col space-y-3">
                 <a
@@ -213,6 +219,13 @@
                     class="rounded-xl px-3.5 py-2.5 text-sm font-medium {{ request()->routeIs('services.*') ? 'bg-[#E9E1D6]/70 text-[#B28C67]' : 'text-[#2D2A26] hover:bg-[#E9E1D6]/40' }}"
                 >
                     Services
+                </a>
+                <a
+                    href="{{ Route::has('projects.index') ? route('projects.index') : url('/#projects') }}"
+                    @click="mobileMenuOpen = false"
+                    class="rounded-xl px-3.5 py-2.5 text-sm font-medium {{ request()->routeIs('projects.*') ? 'bg-[#E9E1D6]/70 text-[#B28C67]' : 'text-[#2D2A26] hover:bg-[#E9E1D6]/40' }}"
+                >
+                    Projects
                 </a>
                 @if(Route::has('companies.index'))
                     <a
@@ -244,22 +257,18 @@
                             </a>
                         @endif
                     @else
-                        @if(Route::has('login'))
-                            <a
-                                href="{{ route('login') }}"
-                                class="w-full rounded-xl border border-[#D8CEC0] bg-[#E9E1D6]/50 px-4 py-2.5 text-center text-sm font-medium text-[#2D2A26] transition hover:border-[#B28C67]"
-                            >
-                                Login
-                            </a>
-                        @endif
-                        @if(Route::has('register'))
-                            <a
-                                href="{{ route('register') }}"
-                                class="w-full rounded-xl bg-[#2D2A26] px-4 py-2.5 text-center text-sm font-medium text-[#F8F6F2] transition hover:bg-[#B28C67]"
-                            >
-                                Register
-                            </a>
-                        @endif
+                        <a
+                            href="{{ Route::has('login') ? route('login') : url('/login') }}"
+                            class="w-full rounded-xl border border-[#D8CEC0] bg-[#E9E1D6]/50 px-4 py-2.5 text-center text-sm font-medium text-[#2D2A26] transition hover:border-[#B28C67]"
+                        >
+                            Login
+                        </a>
+                        <a
+                            href="{{ Route::has('register') ? route('register') : url('/register') }}"
+                            class="w-full rounded-xl px-4 py-2.5 text-center text-sm font-medium text-[#F8F6F2] transition {{ request()->routeIs('register') ? 'bg-[#B28C67]' : 'bg-[#2D2A26] hover:bg-[#B28C67]' }}"
+                        >
+                            Register
+                        </a>
                     @endauth
                 </div>
             </nav>

@@ -330,8 +330,8 @@
                             <span class="self-start rounded-lg bg-[#F8F6F2]/90 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#2D2A26]/70">
                                 Concept Study I
                             </span>
-                            <div class="h-28 rounded-xl border border-[#D8CEC0]/80 bg-[#F8F6F2]/75 p-4 flex items-end justify-between">
-                                <span class="text-xs uppercase tracking-[0.16em] text-[#B28C67]">Living &amp; Dining</span>
+                            <div class="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-[#D8CEC0]/80 bg-[#F8F6F2]/90 px-3.5 py-2 text-xs shadow-sm">
+                                <span class="uppercase tracking-[0.16em] text-[#B28C67]">Living &amp; Dining</span>
                                 <span class="h-2.5 w-2.5 rounded-full bg-[#B28C67]"></span>
                             </div>
                         </div>
@@ -360,8 +360,8 @@
                             <span class="self-start rounded-lg bg-[#F8F6F2]/90 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#2D2A26]/70">
                                 Concept Study II
                             </span>
-                            <div class="h-28 rounded-xl border border-[#D8CEC0]/80 bg-[#F8F6F2]/75 p-4 flex items-end justify-between">
-                                <span class="text-xs uppercase tracking-[0.16em] text-[#B28C67]">Kitchen &amp; Hearth</span>
+                            <div class="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-[#D8CEC0]/80 bg-[#F8F6F2]/90 px-3.5 py-2 text-xs shadow-sm">
+                                <span class="uppercase tracking-[0.16em] text-[#B28C67]">Kitchen &amp; Hearth</span>
                                 <span class="h-2.5 w-2.5 rounded-full bg-[#2D2A26]"></span>
                             </div>
                         </div>
@@ -390,8 +390,8 @@
                             <span class="self-start rounded-lg bg-[#F8F6F2]/90 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#2D2A26]/70">
                                 Concept Study III
                             </span>
-                            <div class="h-28 rounded-xl border border-[#D8CEC0]/80 bg-[#F8F6F2]/75 p-4 flex items-end justify-between">
-                                <span class="text-xs uppercase tracking-[0.16em] text-[#B28C67]">Private Suite</span>
+                            <div class="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-[#D8CEC0]/80 bg-[#F8F6F2]/90 px-3.5 py-2 text-xs shadow-sm">
+                                <span class="uppercase tracking-[0.16em] text-[#B28C67]">Private Suite</span>
                                 <span class="h-2.5 w-2.5 rounded-full bg-[#B28C67]"></span>
                             </div>
                         </div>
