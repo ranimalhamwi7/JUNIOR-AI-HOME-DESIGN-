@@ -66,4 +66,8 @@ class User extends Authenticatable
 {
     return $this->hasOne(Engineer::class, 'user_id', 'user_id');
 }
+public function aiConversations(): HasMany
+{
+    return $this->hasMany(AIConversation::class, 'user_id', 'user_id');
+}
 }

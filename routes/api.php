@@ -60,7 +60,16 @@ Route::put('/notifications/{notificationId}/read', [NotificationController::clas
 Route::put('/notifications/read-all', [NotificationController::class, 'markAllAsRead']);
 
 Route::delete('/notifications/{notificationId}', [NotificationController::class, 'destroy']);
-    // ========================================
+   
+// ========================================
+// Chat with AI
+// ========================================
+
+Route::post('/ai-chat', [\App\Http\Controllers\AIChatController::class, 'sendMessage']);
+Route::get('/ai-chat/conversations', [\App\Http\Controllers\AIChatController::class, 'index']);
+Route::get('/ai-chat/conversations/{id}', [\App\Http\Controllers\AIChatController::class, 'show']);
+Route::delete('/ai-chat/conversations/{id}', [\App\Http\Controllers\AIChatController::class, 'destroy']);
+// ========================================
 // Client Routes
 // ========================================
 
