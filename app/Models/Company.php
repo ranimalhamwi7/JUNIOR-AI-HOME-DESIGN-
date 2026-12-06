@@ -19,6 +19,7 @@ class Company extends Model
         'rating',
         'portfolio_images',
         'user_id',
+        'search_aliases',
     ];
 
     public function user(): BelongsTo

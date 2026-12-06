@@ -150,8 +150,7 @@ class EngineerController extends Controller
                 'string',
                 'max:255'
             ],
-
-            'experience_years' => [
+'experience_years' => [
                 'sometimes',
                 'nullable',
                 'integer',
@@ -307,8 +306,7 @@ public function deletePortfolioImage(Request $request)
         ),
     ], 200);
 }
-
-    // Engineer views his assigned projects
+// Engineer views his assigned projects
     public function assignedProjects(Request $request)
     {
         $user = $request->user();

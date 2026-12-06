@@ -15,6 +15,22 @@ class Product extends Model
         'name',
         'price',
         'description',
+        'company_id',
+        'product_code',
+        'category',
+        'image_url',
+        'additional_images',
+        'product_url',
+        'dimensions',
+        'color',
+        'country',
+        'currency',
+        'source',
+        'search_aliases',
+    ];
+
+    protected $casts = [
+        'price' => 'float',
     ];
 
     public function company(): BelongsTo

@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use App\Models\Engineer;
-
 class ProjectController extends Controller
 {
     // Display all projects belonging to the logged-in client
@@ -170,7 +168,7 @@ public function destroy(Request $request, $projectId)
             'project' => $project
         ], 201);
     }
-    // Display all engineers for the client
+     // Display all engineers for the client
 public function availableEngineers()
 {
     $engineers = Engineer::with('user')->get();
@@ -228,4 +226,5 @@ public function assignEngineer(Request $request, $projectId)
         'engineer_id' => $request->engineer_id
     ], 200);
 }
+
 }

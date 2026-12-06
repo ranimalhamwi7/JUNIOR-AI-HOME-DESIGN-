@@ -13,15 +13,76 @@ class ProductController extends Controller
     // Client: View all products
     // =====================================
 
-    public function index()
-    {
-        $products = Product::with('company')->get();
+public function index(Request $request)
+{
+    $validator = Validator::make($request->all(), [
+        'search' => 'nullable|string|max:255',
+        'category' => 'nullable|string|max:255',
+        'min_price' => 'nullable|numeric|min:0',
+        'max_price' => 'nullable|numeric|min:0',
+        'company_id' => 'nullable|integer',
+        'source' => 'nullable|string|max:255',
+    ]);
 
+    if ($validator->fails()) {
         return response()->json([
-            'message' => 'Products retrieved successfully',
-            'products' => $products
-        ], 200);
+            'message' => 'Validation failed',
+            'errors' => $validator->errors()
+        ], 422);
     }
+
+    $query = Product::with('company');
+
+    // Search in product name, aliases, description, code and company
+    if ($request->filled('search')) {
+        $search = trim($request->search);
+
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'LIKE', "%{$search}%")
+              ->orWhere('search_aliases', 'LIKE', "%{$search}%")
+              ->orWhere('description', 'LIKE', "%{$search}%")
+              ->orWhere('product_code', 'LIKE', "%{$search}%")
+              ->orWhere('category', 'LIKE', "%{$search}%")
+              ->orWhereHas('company', function ($companyQuery) use ($search) {
+                  $companyQuery->where('company_name', 'LIKE', "%{$search}%")
+                      ->orWhere('search_aliases', 'LIKE', "%{$search}%");
+              });
+        });
+    }
+
+    // Category filter
+    if ($request->filled('category')) {
+        $query->where('category', $request->category);
+    }
+
+    // Minimum price
+    if ($request->filled('min_price')) {
+        $query->where('price', '>=', $request->min_price);
+    }
+
+    // Maximum price
+    if ($request->filled('max_price')) {
+        $query->where('price', '<=', $request->max_price);
+    }
+
+    // Company filter
+    if ($request->filled('company_id')) {
+        $query->where('company_id', $request->company_id);
+    }
+
+    // Source filter
+    if ($request->filled('source')) {
+        $query->where('source', $request->source);
+    }
+
+    $products = $query->orderBy('name')->get();
+
+    return response()->json([
+        'message' => 'Products retrieved successfully',
+        'total' => $products->count(),
+        'products' => $products
+    ], 200);
+}
 
     // =====================================
     // Client: View one product
