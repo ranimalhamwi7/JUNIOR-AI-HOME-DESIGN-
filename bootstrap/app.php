@@ -16,7 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
+        $middleware->redirectGuestsTo(fn (Request $request) => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+         $exceptions->shouldRenderJsonWhen(function (Request $request, \Throwable $exception) {
+        return $request->is('api/*') || $request->expectsJson();
+    });
     })->create();

@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,3 +8,6 @@ Route::get('/', function () {
 });
 
 Route::view('/ai-chat-demo', 'ai-chat-demo');
+
+
+
