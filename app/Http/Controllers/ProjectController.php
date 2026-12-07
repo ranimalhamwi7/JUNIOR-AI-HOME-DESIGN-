@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Engineer;
 use Illuminate\Support\Facades\Validator;
+
 class ProjectController extends Controller
 {
     // Display all projects belonging to the logged-in client
