@@ -7,14 +7,13 @@ use App\Models\User;
 use App\Models\Client;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
-
     public function register(Request $request)
     {
-        // Validate registration data
         $validated = $request->validate([
 
             'name' => [
@@ -79,19 +78,16 @@ class AuthController extends Controller
 
         ]);
 
-      
         $user = DB::transaction(function () use ($validated) {
 
-            
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'phone' => $validated['phone'],
-                'password' => $validated['password'], 
+                'password' => $validated['password'],
                 'role' => 'client',
             ]);
 
-            
             Client::create([
                 'user_id' => $user->user_id,
                 'city' => $validated['city'] ?? null,
@@ -101,22 +97,20 @@ class AuthController extends Controller
             return $user;
         });
 
-        
-        $token = $user->createToken('auth_token')->plainTextToken;
+        // Login the newly registered user using Session
+        Auth::guard('web')->login($user);
+
+        $request->session()->regenerate();
 
         return response()->json([
             'message' => 'Account created successfully.',
             'user' => $user,
-            'token' => $token,
-            'token_type' => 'Bearer',
         ], 201);
     }
 
 
-   
     public function login(Request $request)
     {
-        
         $credentials = $request->validate([
 
             'email' => [
@@ -137,10 +131,8 @@ class AuthController extends Controller
 
         ]);
 
-        
         $user = User::where('email', $credentials['email'])->first();
 
-      
         if (!$user || !Hash::check($credentials['password'], $user->password)) {
 
             return response()->json([
@@ -148,22 +140,28 @@ class AuthController extends Controller
             ], 401);
         }
 
-        
-        $token = $user->createToken('auth_token')->plainTextToken;
+        // Login using Session instead of Token
+        Auth::guard('web')->login($user);
+
+        $request->session()->regenerate();
 
         return response()->json([
             'message' => 'Login successful.',
             'user' => $user,
-            'token' => $token,
-            'token_type' => 'Bearer',
         ], 200);
     }
 
 
     public function logout(Request $request)
     {
-        // Delete current API Token
-        $request->user()->currentAccessToken()->delete();
+        // Logout from Session
+        Auth::guard('web')->logout();
+
+        // Invalidate current Session
+        $request->session()->invalidate();
+
+        // Generate a new CSRF token
+        $request->session()->regenerateToken();
 
         return response()->json([
             'message' => 'Logout successful.'

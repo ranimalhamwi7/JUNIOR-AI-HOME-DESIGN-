@@ -13,3 +13,5 @@ Route::get('/create-project', function () {
 Route::get('/my-projects', function () {
     return view('client.my-projects');
 });
+
+Route::view('/ai-chat-demo', 'ai-chat-demo');
