@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -29,4 +30,6 @@ Route::get('/client/dashboard', function (Request $request) {
     ];
 
     return view('client.dashboard', compact('clientProfile'));
-})->middleware('auth')->name('client.dashboard');
+})->middleware('auth:web')->name('client.dashboard');
+
+Route::view('/ai-chat-demo', 'ai-chat-demo');

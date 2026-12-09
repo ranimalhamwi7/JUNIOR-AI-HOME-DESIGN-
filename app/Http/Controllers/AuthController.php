@@ -85,7 +85,7 @@ class AuthController extends Controller
             return $user;
         });
 
-        Auth::login($user);
+        Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
         return $this->authenticatedResponse($user, 'Account created successfully.', 201);
@@ -116,7 +116,7 @@ class AuthController extends Controller
             ], 401);
         }
 
-        Auth::login($user);
+        Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
         return $this->authenticatedResponse($user, 'Login successful.', 200);
@@ -132,7 +132,6 @@ class AuthController extends Controller
             'message' => 'Logout successful.',
         ], 200);
     }
-
     private function authenticatedResponse(User $user, string $message, int $status): JsonResponse
     {
         $dashboardRoutes = [

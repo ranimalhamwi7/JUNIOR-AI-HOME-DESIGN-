@@ -6,25 +6,32 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-         Schema::create('messages', function (Blueprint $table) {
-        $table->id('message_id');
-        $table->text('content')->nullable();
-        $table->date('sent_date')->nullable();
-        $table->string('status')->nullable();
-        $table->foreignId('sender_id')->constrained('users', 'user_id')->onDelete('cascade');
-        $table->foreignId('receiver_id')->constrained('users', 'user_id')->onDelete('cascade');
-        $table->timestamps();
-    });
+        Schema::create('messages', function (Blueprint $table) {
+            $table->id('message_id');
+
+            $table->foreignId('conversation_id')
+                ->nullable()
+                ->constrained('conversations', 'conversation_id')
+                ->nullOnDelete();
+
+            $table->text('content')->nullable();
+            $table->date('sent_date')->nullable();
+            $table->string('status')->nullable();
+
+            $table->foreignId('sender_id')
+                ->constrained('users', 'user_id')
+                ->cascadeOnDelete();
+
+            $table->foreignId('receiver_id')
+                ->constrained('users', 'user_id')
+                ->cascadeOnDelete();
+
+            $table->timestamps();
+        });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('messages');
