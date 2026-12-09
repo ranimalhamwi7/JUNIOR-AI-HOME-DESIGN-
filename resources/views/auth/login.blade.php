@@ -148,16 +148,8 @@
                         <p x-show="fieldErrors.password" x-text="fieldErrors.password?.[0]" class="mt-1.5 text-xs text-red-700"></p>
                     </div>
 
-                    {{-- Remember Session Row --}}
-                    <div class="flex items-center justify-between gap-4 pt-1">
-                        <label class="inline-flex cursor-pointer items-center gap-2.5 text-xs text-[#2D2A26]/75">
-                            <input
-                                type="checkbox"
-                                x-model="rememberSession"
-                                class="h-4 w-4 rounded border-[#D8CEC0] text-[#2D2A26] focus:ring-[#B28C67]"
-                            >
-                            <span>Keep session token on this device</span>
-                        </label>
+                    <div class="pt-1 text-xs text-[#2D2A26]/65">
+                        Your sign-in is secured with a session cookie.
                     </div>
 
                     {{-- Submit Button --}}
@@ -199,7 +191,6 @@
                 password: '',
             },
             showPassword: false,
-            rememberSession: true,
             submitting: false,
             generalError: '',
             successMessage: '',
@@ -235,26 +226,26 @@
                 this.submitting = true;
 
                 try {
-                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-                    const response = await fetch('/api/login', {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                    if (!csrfToken) {
+                        throw new Error('The CSRF token is unavailable.');
+                    }
+
+                    const response = await fetch(@json(route('login')), {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                            'X-CSRF-TOKEN': csrfToken,
                         },
+                        credentials: 'same-origin',
                         body: JSON.stringify({
                             email: this.form.email,
                             password: this.form.password,
                         }),
                     });
 
-                    let data = {};
-                    try {
-                        data = await response.json();
-                    } catch {
-                        data = {};
-                    }
+                    const data = await response.json();
 
                     if (!response.ok) {
                         if (response.status === 422 && data.errors) {
@@ -268,24 +259,22 @@
                         return;
                     }
 
-                    if (!data.token || !data.user) {
+                    if (
+                        !data.user ||
+                        !['client', 'engineer', 'company', 'admin'].includes(data.user.role) ||
+                        typeof data.redirect_url !== 'string'
+                    ) {
                         this.generalError = 'The server returned an incomplete sign-in response. Please try again.';
                         return;
                     }
 
-                    const storage = this.rememberSession ? window.localStorage : window.sessionStorage;
-                    storage.setItem('archora_token', data.token);
-                    storage.setItem('archora_token_type', data.token_type || 'Bearer');
-                    storage.setItem('archora_user', JSON.stringify(data.user));
                     this.loggedInUser = data.user;
 
                     this.successMessage = data.message || 'Login successful.';
 
-                    @if(Route::has('dashboard'))
-                        setTimeout(() => window.location.assign(@json(route('dashboard'))), 1200);
-                    @endif
+                    setTimeout(() => window.location.assign(data.redirect_url), 900);
                 } catch (error) {
-                    this.generalError = 'Sign in could not be completed. Please try again.';
+                    this.generalError = 'Sign in could not be completed. Check your connection and try again.';
                 } finally {
                     this.submitting = false;
                 }

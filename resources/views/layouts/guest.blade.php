@@ -146,6 +146,7 @@
                 {{-- Desktop Auth Actions --}}
                 <div class="archora-desktop-actions shrink-0 items-center gap-4 whitespace-nowrap">
                     @auth
+                        <div x-data="archoraLogoutForm()" class="flex items-center gap-3">
                         @if(Route::has('dashboard'))
                             <a
                                 href="{{ route('dashboard') }}"
@@ -154,6 +155,17 @@
                                 Studio Workspace
                             </a>
                         @endif
+                            <button
+                                type="button"
+                                @click="submitLogout"
+                                :disabled="submitting"
+                                class="rounded-xl px-3 py-2.5 text-sm font-medium text-[#2D2A26]/80 transition-colors hover:text-[#B28C67] disabled:opacity-60"
+                            >
+                                <span x-show="!submitting">Sign Out</span>
+                                <span x-show="submitting" x-cloak>Signing Out...</span>
+                            </button>
+                            <span x-show="error" x-text="error" role="alert" class="max-w-40 text-xs text-red-700"></span>
+                        </div>
                     @else
                         <a
                             href="{{ Route::has('login') ? route('login') : url('/login') }}"
@@ -248,6 +260,7 @@
 
                 <div class="my-2 border-t border-[#D8CEC0]/70 pt-4 flex flex-col sm:flex-row gap-3">
                     @auth
+                        <div x-data="archoraLogoutForm()" class="flex w-full flex-col gap-2">
                         @if(Route::has('dashboard'))
                             <a
                                 href="{{ route('dashboard') }}"
@@ -256,6 +269,17 @@
                                 Studio Workspace
                             </a>
                         @endif
+                            <button
+                                type="button"
+                                @click="submitLogout"
+                                :disabled="submitting"
+                                class="w-full rounded-xl border border-[#D8CEC0] px-4 py-2.5 text-sm font-medium text-[#2D2A26] transition hover:border-[#B28C67] disabled:opacity-60"
+                            >
+                                <span x-show="!submitting">Sign Out</span>
+                                <span x-show="submitting" x-cloak>Signing Out...</span>
+                            </button>
+                            <p x-show="error" x-text="error" role="alert" class="text-xs text-red-700"></p>
+                        </div>
                     @else
                         <a
                             href="{{ Route::has('login') ? route('login') : url('/login') }}"
@@ -400,5 +424,49 @@
     </footer>
 
     @stack('scripts')
+    <script>
+        function archoraLogoutForm() {
+            return {
+                submitting: false,
+                error: '',
+
+                async submitLogout() {
+                    if (this.submitting) {
+                        return;
+                    }
+
+                    this.submitting = true;
+                    this.error = '';
+
+                    try {
+                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                        if (!csrfToken) {
+                            throw new Error('The CSRF token is unavailable.');
+                        }
+
+                        const response = await fetch(@json(route('logout')), {
+                            method: 'POST',
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken,
+                            },
+                            credentials: 'same-origin',
+                        });
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(data.message || 'Sign out could not be completed.');
+                        }
+
+                        window.location.assign(@json(route('home')));
+                    } catch (error) {
+                        this.error = error.message || 'Sign out could not be completed. Check your connection and try again.';
+                    } finally {
+                        this.submitting = false;
+                    }
+                },
+            };
+        }
+    </script>
 </body>
 </html>
