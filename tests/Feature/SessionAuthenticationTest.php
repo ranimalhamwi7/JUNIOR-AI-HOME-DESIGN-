@@ -67,10 +67,45 @@ class SessionAuthenticationTest extends TestCase
             ->assertOk()
             ->assertJsonPath('user.user_id', $user->user_id)
             ->assertJsonPath('user.role', 'client')
-            ->assertJsonPath('redirect_url', route('home'))
+            ->assertJsonPath('redirect_url', route('client.dashboard'))
             ->assertJsonMissingPath('token');
 
         $this->assertAuthenticatedAs($user, 'web');
+    }
+
+    public function test_client_dashboard_renders_for_clients_and_rejects_other_roles(): void
+    {
+        $this->withoutVite();
+
+        $clientUser = User::create([
+            'name' => 'Test Client',
+            'email' => 'client@example.com',
+            'password' => Hash::make('Password123!'),
+            'role' => 'client',
+        ]);
+        \App\Models\Client::create([
+            'user_id' => $clientUser->getKey(),
+            'city' => 'Damascus',
+            'preferred_style' => 'Modern',
+        ]);
+
+        $this->actingAs($clientUser)
+            ->get(route('client.dashboard'))
+            ->assertOk()
+            ->assertSee('Client Workspace')
+            ->assertSee('Damascus')
+            ->assertSee('clientDashboardPage');
+
+        $engineer = User::create([
+            'name' => 'Test Engineer',
+            'email' => 'engineer@example.com',
+            'password' => Hash::make('Password123!'),
+            'role' => 'engineer',
+        ]);
+
+        $this->actingAs($engineer)
+            ->get(route('client.dashboard'))
+            ->assertForbidden();
     }
 
     public function test_registration_creates_a_client_and_authenticates_the_user(): void
@@ -87,7 +122,7 @@ class SessionAuthenticationTest extends TestCase
 
         $response->assertCreated()
             ->assertJsonPath('user.role', 'client')
-            ->assertJsonPath('redirect_url', route('home'))
+            ->assertJsonPath('redirect_url', route('client.dashboard'))
             ->assertJsonMissingPath('token');
 
         $this->assertAuthenticated('web');
