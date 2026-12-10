@@ -203,17 +203,16 @@
             @forelse ($projects as $project)
                 @php
                     $house = $project->house;
-                    $formattedId = 'PROJECT #' . str_pad((string) $project->id, 3, '0', STR_PAD_LEFT);
+                    $formattedId = 'PROJECT #' . str_pad((string) $project->project_id, 3, '0', STR_PAD_LEFT);
                     $createdDate = $project->created_at ? strtoupper($project->created_at->format('d M Y')) : '—';
 
                     $location = $house->location ?? '—';
                     $areaValue =
                         isset($house->area) && $house->area !== ''
-                            ? rtrim(rtrim(number_format((float) $house->area, 2, '.', ''), '0'), '.') .
-                                ' ' .
-                                ($house->area_unit ?? 'm²')
+                            ? rtrim(rtrim(number_format((float) $house->area, 2, '.', ''), '0'), '.') . ' m²'
                             : '—';
-                    $roomsValue = $house->numberofrooms ?? '—';
+
+                    $roomsValue = $house->number_of_rooms ?? '—';
 
                     $rawCondition = (string) ($house->house_condition ?? '');
                     $conditionLabel = match (strtolower(trim($rawCondition))) {
@@ -250,19 +249,13 @@
                         default => 'status-badge--pending',
                     };
 
-                    $coverImage =
-                        $project->cover_image ??
-                        ($house->cover_image ??
-                            null ??
-                            'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80');
-
-                    $detailsUrl = \Illuminate\Support\Facades\Route::has('client.projects.show')
-                        ? route('client.projects.show', $project->id)
-                        : url('/projects/' . $project->id);
+                    $detailsUrl = Route::has('client.projects.show')
+                        ? route('client.projects.show', $project->project_id)
+                        : url('/projects/' . $project->project_id);
                 @endphp
 
                 <article class="project-card" data-status="{{ $statusKey }}"
-                    data-project-id="{{ strtolower($formattedId . ' ' . $project->id) }}"
+                    data-project-id="{{ strtolower($formattedId . ' ' . $project->project_id) }}"
                     data-location="{{ strtolower($location) }}" data-service="{{ strtolower($serviceType) }}">
                     <!-- Card Top Bar: Project ID + Creation Date -->
                     <header class="project-card-header">
@@ -273,11 +266,7 @@
                         </span>
                     </header>
 
-                    <!-- Cover Image -->
-                    <div class="project-cover-wrap">
-                        <img src="{{ $coverImage }}" alt="{{ $formattedId }} — {{ $location }}"
-                            class="project-cover-img" loading="lazy" />
-                    </div>
+
 
                     <!-- Architectural Specifications List -->
                     <dl class="project-specs-list">

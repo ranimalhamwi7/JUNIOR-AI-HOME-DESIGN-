@@ -113,43 +113,16 @@
         </form>
     </main>
 
-    <!-- Floating Archora AI Consultant Button -->
-    <button type="button" id="aiAssistantFabBtn" class="ai-fab-btn" aria-label="Ask AI Assistant"
-        aria-controls="aiAssistantDrawer" aria-expanded="false">
+    <!-- Ask AI Assistant Navigation Trigger -->
+    <a href="{{ \Illuminate\Support\Facades\Route::has('client.ai.chat') ? route('client.ai.chat') : '/client/ai/chat' }}"
+        id="aiAssistantFabBtn" class="ai-fab-btn" aria-label="Ask AI Assistant">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.6">
             <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
             <path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
         </svg>
         <span>Ask AI Assistant</span>
-    </button>
-
-    <!-- Archora AI Consultant Side Panel -->
-    <div id="aiAssistantDrawer" class="ai-drawer-backdrop hidden" role="dialog" aria-modal="true"
-        aria-labelledby="aiAssistantTitle">
-        <aside class="ai-drawer-panel">
-            <div class="ai-drawer-header">
-                <div>
-                    <p class="ai-drawer-eyebrow">ARCHORA AI CONSULTANT</p>
-                    <h2 id="aiAssistantTitle" class="ai-drawer-title">Your Architectural &amp; Interior Design Advisor
-                    </h2>
-                    <p class="ai-drawer-subtitle">Receive professional guidance for project planning, renovation
-                        strategy, design preferences, finishing decisions, and project definition before submission.</p>
-                </div>
-                <button type="button" id="aiAssistantCloseBtn" class="ai-close-btn"
-                    aria-label="Close Archora AI Consultant">
-                    ×
-                </button>
-            </div>
-            <div id="aiAssistantBody" class="ai-drawer-body"></div>
-            <form id="aiAssistantChatForm" class="ai-drawer-footer">
-                <input type="text" id="aiAssistantChatInput" class="ai-chat-input"
-                    placeholder="Describe your home, design goals, questions, or renovation plans…"
-                    autocomplete="off" />
-                <button type="submit" class="ai-send-btn">Consult</button>
-            </form>
-        </aside>
-    </div>
+    </a>
 
     <!-- Redirect / Transition Overlay ("Generated Design Page") -->
     <div id="redirect-overlay" class="redirect-overlay hidden">
