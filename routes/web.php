@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -6,7 +5,9 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\AuthController;
 
 Route::view('/', 'landing.index')->name('home');
+
 Route::view('/login', 'auth.login')->name('login');
+
 Route::view('/register', 'auth.register')->name('register');
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -15,7 +16,6 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 
 Route::get('/client/dashboard', function (Request $request) {
     $user = $request->user();
-    abort_unless($user && $user->getAttribute('role') === 'client', 403);
 
     $client = $user->client;
     $clientProfile = [
@@ -30,6 +30,42 @@ Route::get('/client/dashboard', function (Request $request) {
     ];
 
     return view('client.dashboard', compact('clientProfile'));
-})->middleware('auth:web')->name('client.dashboard');
+})->middleware(['auth:web', 'role:client'])->name('client.dashboard');
 
-Route::view('/ai-chat-demo', 'ai-chat-demo');
+Route::get('/create-project', function () {
+    return view('client.create-project');
+})->middleware(['auth:web', 'role:client'])->name('client.projects.create');
+
+Route::get('/my-projects', function (Request $request) {
+    $client = $request->user()->client;
+
+    if (!$client) {
+        return view('client.my-projects', [
+            'projects' => collect([])
+        ]);
+    }
+
+    $projects = $client->projects()
+        ->with('house')
+        ->latest()
+        ->get();
+
+    return view('client.my-projects', compact('projects'));
+})->middleware(['auth:web', 'role:client'])->name('client.projects.index');
+
+Route::get('/projects/{projectId}', function (Request $request, int $projectId) {
+    $project = $request->user()->client
+        ->projects()
+        ->with('house')
+        ->where('project_id', $projectId)
+        ->firstOrFail();
+
+    return view('client.project-details', compact('project'));
+})->middleware(['auth:web', 'role:client'])->name('client.projects.show');
+
+Route::get('/client/ai/chat', function () {
+    return view('client.ai-chat-demo');
+})->middleware(['auth:web', 'role:client'])->name('client.ai.chat');
+
+Route::view('/ai-chat-demo', 'client.ai-chat-demo')
+    ->middleware(['auth:web', 'role:client']);

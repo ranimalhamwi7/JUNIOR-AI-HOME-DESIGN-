@@ -97,7 +97,6 @@ class AIChatController extends Controller
                 'conversation_id' => $conversation->conversation_id,
                 'answer' => $answer
             ], 200);
-
         } catch (Exception $e) {
 
             Log::error('AI Chat Error: ' . $e->getMessage());
@@ -109,67 +108,67 @@ class AIChatController extends Controller
         }
     }
     // Get all conversations of the logged-in user
-public function index(Request $request)
-{
-    $conversations = $request->user()
-        ->aiConversations()
-        ->withCount('messages')
-        ->orderByDesc('updated_at')
-        ->get();
+    public function index(Request $request)
+    {
+        $conversations = $request->user()
+            ->aiConversations()
+            ->withCount('messages')
+            ->orderByDesc('updated_at')
+            ->get();
 
-    return response()->json([
-        'success' => true,
-        'conversations' => $conversations
-    ], 200);
-}
-
-
-// Get one conversation with all its messages
-public function show(Request $request, $id)
-{
-    $conversation = $request->user()
-        ->aiConversations()
-        ->with(['messages' => function ($query) {
-            $query->orderBy('created_at')
-                  ->orderBy('message_id');
-        }])
-        ->where('conversation_id', $id)
-        ->first();
-
-    if (!$conversation) {
         return response()->json([
-            'success' => false,
-            'message' => 'Conversation not found.'
-        ], 404);
+            'success' => true,
+            'conversations' => $conversations
+        ], 200);
     }
 
-    return response()->json([
-        'success' => true,
-        'conversation' => $conversation
-    ], 200);
-}
 
+    // Get one conversation with all its messages
+    public function show(Request $request, $id)
+    {
+        $conversation = $request->user()
+            ->aiConversations()
+            ->with(['messages' => function ($query) {
+                $query->orderBy('created_at')
+                    ->orderBy('message_id');
+            }])
+            ->where('conversation_id', $id)
+            ->first();
 
-// Delete a conversation
-public function destroy(Request $request, $id)
-{
-    $conversation = $request->user()
-        ->aiConversations()
-        ->where('conversation_id', $id)
-        ->first();
+        if (!$conversation) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Conversation not found.'
+            ], 404);
+        }
 
-    if (!$conversation) {
         return response()->json([
-            'success' => false,
-            'message' => 'Conversation not found.'
-        ], 404);
+            'success' => true,
+            'conversation' => $conversation
+        ], 200);
     }
 
-    $conversation->delete();
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Conversation deleted successfully.'
-    ], 200);
-}
+    // Delete a conversation
+    public function destroy(Request $request, $id)
+    {
+        $conversation = $request->user()
+            ->aiConversations()
+            ->where('conversation_id', $id)
+            ->first();
+
+        if (!$conversation) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Conversation not found.'
+            ], 404);
+        }
+
+        $conversation->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Conversation deleted successfully.'
+        ], 200);
+    }
 }
