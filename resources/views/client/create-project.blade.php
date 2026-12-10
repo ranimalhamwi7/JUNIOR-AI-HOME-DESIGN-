@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
-    <title>ARCHORA — Create Project | Architectural Consultation</title>
+    <title data-i18n="page_title">ARCHORA — Create Project | Architectural Consultation</title>
 
     <!-- Google Fonts: Playfair Display, Inter & IBM Plex Sans Arabic for clean RTL -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,7 +35,8 @@
                     </div>
                     <div>
                         <span class="brand-title">ARCHORA</span>
-                        <span class="brand-subtitle">Atelier &amp; AI Spatial Consultation</span>
+                        <span class="brand-subtitle" data-i18n="brand_subtitle">Atelier &amp; AI Spatial
+                            Consultation</span>
                     </div>
                 </a>
 
@@ -48,7 +49,7 @@
                         <span class="lang-divider" aria-hidden="true">|</span>
                         <button type="button" id="langSwitchAr" class="lang-option" data-lang="ar" data-dir="rtl"
                             aria-pressed="false">عربي</button>
-                        <span id="dirToggleLabel" class="sr-only">RTL</span>
+                        <span id="dirToggleLabel" class="sr-only" data-i18n="dir_toggle_rtl">RTL</span>
                     </div>
 
                     <!-- Theme Toggle Button (Dark / Light Mode) -->
@@ -64,12 +65,12 @@
                             <path
                                 d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
                         </svg>
-                        <span id="themeToggleLabel">Dark</span>
+                        <span id="themeToggleLabel" data-i18n="theme_dark">Dark</span>
                     </button>
 
                     <!-- Mobile Step Counter Badge -->
                     <div class="mobile-step-badge">
-                        <span id="mobile-step-num">01</span> / 04
+                        <span id="mobile-step-num">01</span> / <span id="mobile-step-total">04</span>
                     </div>
                 </div>
             </div>
@@ -84,8 +85,10 @@
     <div id="atelier-toast" role="alert" aria-live="polite" class="atelier-toast">
         <div class="toast-icon">!</div>
         <div class="toast-content">
-            <p id="toast-title" class="toast-title">Incomplete Architectural Brief</p>
-            <p id="toast-message" class="toast-message">Please complete all required specifications to proceed.</p>
+            <p id="toast-title" class="toast-title" data-i18n="toast_incomplete_title">Incomplete Architectural Brief
+            </p>
+            <p id="toast-message" class="toast-message" data-i18n="toast_incomplete_message">Please complete all
+                required specifications to proceed.</p>
         </div>
     </div>
 
@@ -94,12 +97,13 @@
         <div class="meta-bar">
             <div class="meta-left">
                 <span class="meta-dot"></span>
-                <span id="section-coordinate">SECTION 01 // SPATIAL &amp; PROPERTY PARAMETERS</span>
+                <span id="section-coordinate" data-i18n="section_01_coordinate">SECTION 01 // SPATIAL &amp; PROPERTY
+                    PARAMETERS</span>
             </div>
             <div class="meta-right">
-                <span>DOSSIER REF: ARC-2026-84</span>
+                <span data-i18n="dossier_ref">DOSSIER REF: ARC-2026-84</span>
                 <span>•</span>
-                <span>PRIVATE CLIENT ONBOARDING</span>
+                <span data-i18n="private_client_onboarding">PRIVATE CLIENT ONBOARDING</span>
             </div>
         </div>
 
@@ -115,13 +119,14 @@
 
     <!-- Ask AI Assistant Navigation Trigger -->
     <a href="{{ \Illuminate\Support\Facades\Route::has('client.ai.chat') ? route('client.ai.chat') : '/client/ai/chat' }}"
-        id="aiAssistantFabBtn" class="ai-fab-btn" aria-label="Ask AI Assistant">
+        id="aiAssistantFabBtn" class="ai-fab-btn" aria-label="Ask AI Assistant"
+        data-i18n-aria-label="ask_ai_assistant">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.6">
             <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
             <path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" />
         </svg>
-        <span>Ask AI Assistant</span>
+        <span data-i18n="ask_ai_assistant">Ask AI Assistant</span>
     </a>
 
     <!-- Redirect / Transition Overlay ("Generated Design Page") -->
@@ -141,9 +146,9 @@
                 </svg>
             </div>
 
-            <p class="redirect-eyebrow">Architectural Brief Registered</p>
-            <h2 class="redirect-heading">Redirecting to Generated Design Page</h2>
-            <p id="redirect-subtext" class="redirect-subtext">
+            <p class="redirect-eyebrow" data-i18n="redirect_eyebrow">Architectural Brief Registered</p>
+            <h2 class="redirect-heading" data-i18n="redirect_heading">Redirecting to Generated Design Page</h2>
+            <p id="redirect-subtext" class="redirect-subtext" data-i18n="redirect_subtext">
                 Transferring your spatial dimensions, material preferences, and project specifications to the ARCHORA
                 Synthesis Studio...
             </p>
@@ -155,13 +160,14 @@
             <div id="redirect-complete-box" class="redirect-complete-box hidden">
                 <div class="destination-pill">
                     <span class="meta-dot"></span>
-                    <span>Destination Ready: <strong>/generated-design</strong></span>
+                    <span data-i18n="destination_ready_prefix">Destination Ready:</span>
+                    <strong>/generated-design</strong>
                 </div>
                 <div class="redirect-actions">
-                    <button type="button" id="returnToBriefBtn" class="btn-outline-sm">
+                    <button type="button" id="returnToBriefBtn" class="btn-outline-sm" data-i18n="return_to_brief">
                         Return to Project Brief
                     </button>
-                    <button type="button" id="startFreshBtn" class="btn-dark-sm">
+                    <button type="button" id="startFreshBtn" class="btn-dark-sm" data-i18n="start_fresh">
                         Start New Consultation
                     </button>
                 </div>

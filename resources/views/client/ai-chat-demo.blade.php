@@ -18,49 +18,57 @@
 
 <body>
 
-    <div class="app">
+    <div class="app" id="chatApp">
 
-        <aside class="sidebar" aria-label="Conversation History">
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
-            <div class="logo">
-                ARCHORA <span>AI</span>
+        <aside class="sidebar" id="conversationsSidebar" aria-label="Conversation History">
+
+            <div class="brand-header">
+                <div class="brand-monogram" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.4">
+                        <path d="M3 21H21" />
+                        <path d="M5 21V9L12 3L19 9V21" />
+                        <path d="M9 21V13H15V21" />
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <div class="logo">ARCHORA</div>
+                    <div class="logo-sub">AI Consultant</div>
+                </div>
             </div>
 
             <button type="button" class="new-chat" onclick="newChat()">
-                + New Chat
+                <span class="new-chat-plus" aria-hidden="true">+</span>
+                <span>New Chat</span>
             </button>
 
-            <div class="sidebar-title">Recent Conversations</div>
+            <div class="sidebar-title">Recent Consultations</div>
 
             <div class="conversations-list" id="conversationsList"></div>
-
-            <div class="sidebar-bottom">
-                <strong>ARCHORA AI Consultant</strong>
-                <br>
-                Architectural guidance for home renovation, spatial planning, interior design, and material curation.
-            </div>
 
         </aside>
 
         <main class="main">
 
             <header class="header">
+
                 <div class="header-left">
-                    <h2>ARCHORA AI Consultant</h2>
-                    <div class="status">
-                        <span class="status-dot"></span>
-                        Ready to advise
-                    </div>
+                    <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn"
+                        aria-controls="conversationsSidebar" aria-expanded="true"
+                        aria-label="Toggle conversations panel" onclick="toggleSidebar()">
+                        <span class="sidebar-toggle-icon" aria-hidden="true">☰</span>
+                        <span class="sidebar-toggle-label">Conversations</span>
+                    </button>
+
                 </div>
-
-
 
                 <div class="header-actions">
                     <a href="/create-project" class="back-to-project-btn">
-                        ← Back to Create Project
+                        <span aria-hidden="true">←</span>
+                        <span class="back-btn-text">Back to Create Project</span>
                     </a>
-
-                    <div class="header-icon" aria-hidden="true">✦</div>
                 </div>
 
             </header>
@@ -71,12 +79,15 @@
 
                     <div class="welcome-icon" aria-hidden="true">✦</div>
 
-                    <h1>Architectural &amp; Interior Consultation</h1>
+                    <div class="welcome-eyebrow">ARCHORA PRIVATE CONSULTATION</div>
+
+                    <h1>Architectural &amp; Interior Advisory</h1>
+
+                    <div class="welcome-rule" aria-hidden="true"></div>
 
                     <p>
-                        Welcome to ARCHORA AI Consultant. Share your property details, home renovation goals,
-                        interior design direction, spatial planning needs, finishing choices, or material selection
-                        for tailored architectural guidance.
+                        A private architectural consultation workspace designed to support project planning,
+                        renovation strategy, design direction and informed decision-making.
                     </p>
 
                 </div>
@@ -85,21 +96,19 @@
 
             <div class="input-area">
 
-                <div class="input-box">
+                <div class="input-wrapper">
+                    <div class="input-box">
 
-                    <label for="messageInput" class="sr-only">Describe your architectural or renovation inquiry</label>
-                    <textarea id="messageInput" rows="1"
-                        placeholder="Describe your home renovation, spatial layout, interior style, finishing, or materials..."></textarea>
+                        <label for="messageInput" class="sr-only">Describe your architectural or renovation
+                            inquiry</label>
+                        <textarea id="messageInput" rows="1"
+                            placeholder="Share your project scope, renovation strategy, spatial layout, or finishing preferences..."></textarea>
 
-                    <button type="button" class="send-btn" aria-label="Send message" onclick="sendMessage()">
-                        ↑
-                    </button>
+                        <button type="button" class="send-btn" aria-label="Send message" onclick="sendMessage()">
+                            ↑
+                        </button>
 
-                </div>
-
-                <div class="input-note">
-                    ARCHORA AI Consultant provides architectural guidance. Always review technical and material
-                    decisions before execution.
+                    </div>
                 </div>
 
             </div>

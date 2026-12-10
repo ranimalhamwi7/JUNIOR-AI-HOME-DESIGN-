@@ -3,7 +3,62 @@ const chatState = {
     conversations: [],
     messages: [],
     isSending: false,
+    deletingId: null,
+    activeLoadRequestId: 0,
+    isSidebarCollapsed: false,
+    isMobileSidebarOpen: false,
 };
+
+const MOBILE_BREAKPOINT = 700;
+
+function isMobileViewport() {
+    return window.innerWidth <= MOBILE_BREAKPOINT;
+}
+
+function syncSidebarState() {
+    const appEl = document.getElementById('chatApp');
+    const toggleBtn = document.getElementById('sidebarToggleBtn');
+    if (!appEl) return;
+
+    const mobile = isMobileViewport();
+
+    if (mobile) {
+        appEl.classList.remove('sidebar-collapsed');
+        appEl.classList.toggle('mobile-sidebar-open', chatState.isMobileSidebarOpen);
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', String(chatState.isMobileSidebarOpen));
+        }
+    } else {
+        appEl.classList.remove('mobile-sidebar-open');
+        appEl.classList.toggle('sidebar-collapsed', chatState.isSidebarCollapsed);
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', String(!chatState.isSidebarCollapsed));
+        }
+    }
+}
+
+function toggleSidebar() {
+    if (isMobileViewport()) {
+        chatState.isMobileSidebarOpen = !chatState.isMobileSidebarOpen;
+    } else {
+        chatState.isSidebarCollapsed = !chatState.isSidebarCollapsed;
+    }
+    syncSidebarState();
+}
+
+function closeMobileSidebar() {
+    if (!chatState.isMobileSidebarOpen) return;
+    chatState.isMobileSidebarOpen = false;
+    syncSidebarState();
+}
+
+function scrollMessagesToBottom() {
+    const messages = document.getElementById('messages');
+    if (!messages) return;
+    requestAnimationFrame(() => {
+        messages.scrollTop = messages.scrollHeight;
+    });
+}
 
 function getCsrfToken() {
     return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -11,6 +66,24 @@ function getCsrfToken() {
 
 function getSendButton() {
     return document.querySelector('.send-btn');
+}
+
+function getMessageInput() {
+    return document.getElementById('messageInput');
+}
+
+function autoResizeInput(textarea) {
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    const nextHeight = Math.min(Math.max(textarea.scrollHeight, 46), 120);
+    textarea.style.height = `${nextHeight}px`;
+}
+
+function resetInputField() {
+    const input = getMessageInput();
+    if (!input) return;
+    input.value = '';
+    input.style.height = '46px';
 }
 
 function setSendingState(sending) {
@@ -46,7 +119,7 @@ function createThinkingBubble() {
     message.appendChild(avatar);
     message.appendChild(bubble);
     messages.appendChild(message);
-    messages.scrollTop = messages.scrollHeight;
+    scrollMessagesToBottom();
 
     return message;
 }
@@ -65,17 +138,18 @@ function renderWelcomeScreen() {
     messages.innerHTML = `
         <div class="welcome" id="welcome">
             <div class="welcome-icon" aria-hidden="true">✦</div>
-            <h1>Architectural &amp; Interior Consultation</h1>
+            <div class="welcome-eyebrow">ARCHORA PRIVATE CONSULTATION</div>
+            <h1>Architectural &amp; Interior Advisory</h1>
+            <div class="welcome-rule" aria-hidden="true"></div>
             <p>
-                Welcome to ARCHORA AI Consultant. Share your property details, home renovation goals,
-                interior design direction, spatial planning needs, finishing choices, or material selection
-                for tailored architectural guidance.
+                A private architectural consultation workspace designed to support project planning,
+                renovation strategy, design direction and informed decision-making.
             </p>
         </div>
     `;
 }
 
-function renderMessage(role, text) {
+function renderMessage(role, text, shouldScroll = true) {
     const cleanText = String(text ?? '').trim();
     if (!cleanText) return;
 
@@ -109,7 +183,120 @@ function renderMessage(role, text) {
     }
 
     messages.appendChild(message);
-    messages.scrollTop = messages.scrollHeight;
+    if (shouldScroll) {
+        scrollMessagesToBottom();
+    }
+}
+
+function renderEmptyConversationsState(listEl) {
+    const emptyEl = document.createElement('div');
+    emptyEl.className = 'conversations-empty';
+    emptyEl.textContent = 'No saved consultations yet. Start a new consultation to begin.';
+    listEl.appendChild(emptyEl);
+}
+
+function formatConversationTimestamp(conv) {
+    if (!conv || typeof conv !== 'object') return '';
+
+    const rawValue =
+        conv.timestamp_label ??
+        conv.time_ago ??
+        conv.updated_at ??
+        conv.updatedAt ??
+        conv.last_message_at ??
+        conv.created_at ??
+        conv.createdAt ??
+        '';
+
+    if (typeof rawValue === 'string' && /^(today\s*•|yesterday|\d+\s+(minute|hour|day)s?\s+ago)/i.test(rawValue.trim())) {
+        return rawValue.trim();
+    }
+
+    const date = rawValue instanceof Date ? rawValue : new Date(rawValue);
+    if (!rawValue || Number.isNaN(date.getTime())) {
+        return typeof rawValue === 'string' ? rawValue.trim() : '';
+    }
+
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMinutes = Math.floor(diffMs / 60000);
+
+    if (diffMinutes >= 0 && diffMinutes < 60) {
+        return diffMinutes <= 1 ? 'Just now' : `${diffMinutes} minutes ago`;
+    }
+
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours >= 1 && diffHours < 24 && now.toDateString() === date.toDateString()) {
+        return diffHours === 1 ? '1 hour ago' : `${diffHours} hours ago`;
+    }
+
+    const timePart = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+
+    if (now.toDateString() === date.toDateString()) {
+        return `Today • ${timePart}`;
+    }
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    if (yesterday.toDateString() === date.toDateString()) {
+        return 'Yesterday';
+    }
+
+    return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+async function deleteConversation(conversationId) {
+    if (!conversationId || chatState.deletingId !== null) return;
+
+    const confirmed = window.confirm('Delete this conversation?\nThis action cannot be undone.');
+    if (!confirmed) return;
+
+    const targetIdStr = String(conversationId);
+    chatState.deletingId = targetIdStr;
+    renderConversationsList();
+
+    try {
+        
+        const response = await fetch(
+    `/api/ai-chat/conversations/${encodeURIComponent(conversationId)}`,
+    {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': getCsrfToken(),
+        },
+    }
+);
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        chatState.conversations = chatState.conversations.filter((conv) => {
+            const id = conv?.id ?? conv?.conversation_id;
+            return String(id) !== targetIdStr;
+        });
+
+        const wasActive =
+            chatState.currentConversationId !== null &&
+            chatState.currentConversationId !== undefined &&
+            String(chatState.currentConversationId) === targetIdStr;
+
+        if (wasActive) {
+            chatState.activeLoadRequestId += 1;
+            chatState.currentConversationId = null;
+            chatState.messages = [];
+            renderWelcomeScreen();
+        }
+
+        renderConversationsList();
+    } catch (error) {
+        renderMessage('ai', 'Unable to delete this conversation right now. Please try again.');
+    } finally {
+        chatState.deletingId = null;
+        renderConversationsList();
+    }
 }
 
 function renderConversationsList() {
@@ -118,23 +305,78 @@ function renderConversationsList() {
 
     listEl.innerHTML = '';
 
+    if (!Array.isArray(chatState.conversations) || chatState.conversations.length === 0) {
+        renderEmptyConversationsState(listEl);
+        return;
+    }
+
     chatState.conversations.forEach((conv) => {
         const id = conv?.id ?? conv?.conversation_id;
-        const title = conv?.title || conv?.name || `Conversation #${id}`;
-        const item = document.createElement('div');
-        item.className = 'chat-item';
+        if (id === undefined || id === null) return;
 
-        if (id !== undefined && id !== null && String(id) === String(chatState.currentConversationId)) {
-            item.classList.add('active');
+        const title = conv?.title || conv?.name || `Consultation #${id}`;
+        const timestamp = formatConversationTimestamp(conv);
+        const isActive =
+            chatState.currentConversationId !== null &&
+            chatState.currentConversationId !== undefined &&
+            String(id) === String(chatState.currentConversationId);
+
+        const item = document.createElement('div');
+        item.className = isActive ? 'chat-item active' : 'chat-item';
+        item.setAttribute('role', 'button');
+        item.setAttribute('tabindex', '0');
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'chat-item-meta';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'chat-item-title';
+        titleSpan.textContent = title;
+        metaDiv.appendChild(titleSpan);
+
+        if (timestamp) {
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'chat-item-time';
+            timeSpan.textContent = timestamp;
+            metaDiv.appendChild(timeSpan);
         }
 
-        item.textContent = title;
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'chat-delete-btn';
+        deleteBtn.setAttribute('aria-label', `Delete ${title}`);
+        deleteBtn.title = 'Delete conversation';
+        deleteBtn.disabled = chatState.deletingId === String(id);
+        deleteBtn.innerHTML = `
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+            </svg>
+        `;
+
+        deleteBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            deleteConversation(id);
+        });
+
         item.addEventListener('click', () => {
-            if (id !== undefined && id !== null) {
+            loadConversation(id);
+            closeMobileSidebar();
+        });
+
+        item.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
                 loadConversation(id);
+                closeMobileSidebar();
             }
         });
 
+        item.appendChild(metaDiv);
+        item.appendChild(deleteBtn);
         listEl.appendChild(item);
     });
 }
@@ -170,13 +412,15 @@ async function loadConversations() {
     } catch (error) {
         chatState.conversations = [];
         if (listEl) {
-            listEl.innerHTML = '';
+            renderConversationsList();
         }
     }
 }
 
 async function loadConversation(conversationId) {
     if (!conversationId) return;
+
+    const requestId = ++chatState.activeLoadRequestId;
 
     try {
         const response = await fetch(`/api/ai-chat/conversations/${encodeURIComponent(conversationId)}`, {
@@ -193,6 +437,8 @@ async function loadConversation(conversationId) {
         }
 
         const data = await response.json();
+        if (requestId !== chatState.activeLoadRequestId) return;
+
         const resolvedId = data?.conversation_id ?? data?.conversation?.id ?? data?.id ?? conversationId;
         const rawMessages = Array.isArray(data?.messages)
             ? data.messages
@@ -205,7 +451,6 @@ async function loadConversation(conversationId) {
         chatState.currentConversationId = resolvedId;
         chatState.messages = rawMessages;
 
-        renderWelcomeScreen();
         const messagesEl = document.getElementById('messages');
         if (messagesEl) {
             messagesEl.innerHTML = '';
@@ -216,14 +461,16 @@ async function loadConversation(conversationId) {
                 const rawRole = String(msg?.role ?? msg?.sender ?? '').toLowerCase();
                 const isUser = rawRole === 'user' || rawRole === 'client' || msg?.is_user === true;
                 const content = msg?.message ?? msg?.content ?? msg?.text ?? msg?.answer ?? '';
-                renderMessage(isUser ? 'user' : 'ai', content);
+                renderMessage(isUser ? 'user' : 'ai', content, false);
             });
+            scrollMessagesToBottom();
         } else {
             renderWelcomeScreen();
         }
 
         renderConversationsList();
     } catch (error) {
+        if (requestId !== chatState.activeLoadRequestId) return;
         renderMessage('ai', 'Unable to contact ARCHORA AI Consultant. Please try again.');
     }
 }
@@ -231,7 +478,7 @@ async function loadConversation(conversationId) {
 async function sendMessage() {
     if (chatState.isSending) return;
 
-    const input = document.getElementById('messageInput');
+    const input = getMessageInput();
     if (!input) return;
 
     const text = input.value.trim();
@@ -241,7 +488,7 @@ async function sendMessage() {
 
     renderMessage('user', text);
     chatState.messages.push({ role: 'user', content: text });
-    input.value = '';
+    resetInputField();
 
     setSendingState(true);
     createThinkingBubble();
@@ -260,11 +507,12 @@ async function sendMessage() {
                 conversation_id: chatState.currentConversationId,
             }),
         });
-if (!response.ok) {
-    const text = await response.text();
-    console.log(text);
-    throw new Error(`HTTP ${response.status}`);
-}
+
+        if (!response.ok) {
+            const errText = await response.text();
+            console.log(errText);
+            throw new Error(`HTTP ${response.status}`);
+        }
 
         const data = await response.json();
         removeThinkingBubble();
@@ -294,20 +542,46 @@ if (!response.ok) {
 }
 
 function newChat() {
+    chatState.activeLoadRequestId += 1;
     chatState.currentConversationId = null;
     chatState.messages = [];
     renderWelcomeScreen();
     renderConversationsList();
-
-    const input = document.getElementById('messageInput');
-    if (input) {
-        input.value = '';
-    }
+    resetInputField();
+    closeMobileSidebar();
 }
+
 document.addEventListener('DOMContentLoaded', () => {
+    syncSidebarState();
     renderWelcomeScreen();
     loadConversations();
+
+    const backdrop = document.getElementById('sidebarBackdrop');
+    if (backdrop) {
+        backdrop.addEventListener('click', closeMobileSidebar);
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeMobileSidebar();
+        }
+    });
+
+    window.addEventListener('resize', syncSidebarState);
+
+    const input = getMessageInput();
+    if (input) {
+        input.addEventListener('input', () => autoResizeInput(input));
+        input.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+    }
 });
 
 window.sendMessage = sendMessage;
 window.newChat = newChat;
+window.deleteConversation = deleteConversation;
+window.toggleSidebar = toggleSidebar;

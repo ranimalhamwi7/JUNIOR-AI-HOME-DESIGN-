@@ -223,16 +223,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  document.getElementById('projectSearchInput')?.addEventListener('input', (e) => {
+  const searchInput = document.getElementById('projectSearchInput');
+  const handleSearchChange = (e) => {
     portfolioState.searchQuery = e.target.value || '';
     filterAndSearchProjects();
-  });
+  };
+  searchInput?.addEventListener('input', handleSearchChange);
+  searchInput?.addEventListener('search', handleSearchChange);
 
   document.getElementById('resetFiltersBtn')?.addEventListener('click', () => {
     portfolioState.activeStatus = 'all';
     portfolioState.searchQuery = '';
 
-    const searchInput = document.getElementById('projectSearchInput');
     if (searchInput) searchInput.value = '';
 
     document.querySelectorAll('[data-status-filter]').forEach((btn) => {

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Models\Project;
 
 Route::view('/', 'landing.index')->name('home');
 
@@ -44,3 +45,41 @@ Route::get('/client/ai/chat', function () {
 })->name('client.ai.chat');
 
 Route::view('/ai-chat-demo', 'client.ai-chat-demo');
+
+/*
+|--------------------------------------------------------------------------
+| Project Details Route
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/projects/{projectId}', function ($projectId) {
+
+    if (!auth()->check()) {
+        return redirect('/login');
+    }
+
+    $project = Project::with([
+        'house',
+        'designs',
+        'costEstimation',
+        'proposals'
+    ])->findOrFail($projectId);
+
+    return view('client.project-details', [
+        'project'        => $project,
+        'house'          => $project->house,
+        'designs'        => $project->designs,
+        'costEstimation' => $project->costEstimation,
+        'offers'         => $project->proposals,
+    ]);
+})->name('client.projects.show');
+
+/*
+|--------------------------------------------------------------------------
+| Preview Route
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/project-details-preview', function () {
+    return view('client.project-details');
+});

@@ -147,7 +147,7 @@
             </p>
             <h1 class="page-main-title" data-i18n="page_title">My Projects</h1>
             <p class="page-subtitle" data-i18n="page_subtitle">
-                Review, manage, and monitor all your architectural consultation projects.
+                Review, manage, and monitor your architectural consultation projects.
             </p>
         </section>
 
@@ -156,25 +156,25 @@
             <div class="status-tabs" role="tablist" aria-label="Filter projects by status">
                 <button type="button" role="tab" aria-selected="true" data-status-filter="all"
                     class="status-tab is-active">
-                    <span data-i18n="filter_all">All Projects</span>
+                    <span class="status-tab-label" data-i18n="filter_all">All Projects</span>
                     <span class="tab-count">({{ $totalCount }})</span>
                 </button>
 
                 <button type="button" role="tab" aria-selected="false" data-status-filter="pending"
                     class="status-tab">
-                    <span data-i18n="filter_pending">Pending</span>
+                    <span class="status-tab-label" data-i18n="filter_pending">Pending</span>
                     <span class="tab-count">({{ $pendingCount }})</span>
                 </button>
 
                 <button type="button" role="tab" aria-selected="false" data-status-filter="in_progress"
                     class="status-tab">
-                    <span data-i18n="filter_in_progress">In Progress</span>
+                    <span class="status-tab-label" data-i18n="filter_in_progress">In Progress</span>
                     <span class="tab-count">({{ $inProgressCount }})</span>
                 </button>
 
                 <button type="button" role="tab" aria-selected="false" data-status-filter="completed"
                     class="status-tab">
-                    <span data-i18n="filter_completed">Completed</span>
+                    <span class="status-tab-label" data-i18n="filter_completed">Completed</span>
                     <span class="tab-count">({{ $completedCount }})</span>
                 </button>
             </div>
@@ -266,8 +266,6 @@
                         </span>
                     </header>
 
-
-
                     <!-- Architectural Specifications List -->
                     <dl class="project-specs-list">
                         <div class="spec-row">
@@ -328,10 +326,6 @@
                         Initiate your first consultation brief to generate tailored spatial plans, style directions, and
                         material specifications.
                     </p>
-                    <a href="{{ $createProjectUrl }}" class="btn-new-project">
-                        <span aria-hidden="true">+</span>
-                        <span data-i18n="new_project_btn">New Project</span>
-                    </a>
                 </div>
             @endforelse
         </section>
