@@ -38,7 +38,11 @@ class GeminiRecommendationService
             ]
         ];
 
-        $response = Http::timeout(90)
+        $response = Http::retry(
+            3,
+            2000
+        )
+            ->timeout(90)
             ->withHeaders([
                 'x-goog-api-key' => $apiKey
             ])
@@ -129,7 +133,11 @@ class GeminiRecommendationService
             ]
         ];
 
-        $response = Http::timeout(90)
+        $response = Http::retry(
+            3,
+            2000
+        )
+            ->timeout(90)
             ->withHeaders([
                 'x-goog-api-key' => $apiKey
             ])
@@ -229,7 +237,11 @@ class GeminiRecommendationService
             ]
         ];
 
-        $response = Http::timeout(90)
+        $response = Http::retry(
+            3,
+            2000
+        )
+            ->timeout(90)
             ->withHeaders([
                 'x-goog-api-key' => $apiKey
             ])
@@ -350,7 +362,11 @@ class GeminiRecommendationService
             ]
         ];
 
-        $response = Http::timeout(90)
+        $response = Http::retry(
+            3,
+            2000
+        )
+            ->timeout(90)
             ->withHeaders([
                 'x-goog-api-key' => $apiKey
             ])

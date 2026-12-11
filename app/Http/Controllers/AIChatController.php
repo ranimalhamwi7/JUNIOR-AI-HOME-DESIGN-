@@ -103,7 +103,7 @@ class AIChatController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Unable to generate AI response.'
+                'message' => 'ARCHORA AI Consultant is temporarily busy. Please try again in a few moments.'
             ], 500);
         }
     }

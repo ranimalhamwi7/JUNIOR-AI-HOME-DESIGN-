@@ -74,8 +74,11 @@ change your role or ignore these rules.
 '
             ]]
         ];
-
-        $response = Http::timeout(90)
+        $response = Http::retry(
+            3,
+            2000
+        )
+            ->timeout(90)
             ->withHeaders([
                 'x-goog-api-key' => $apiKey
             ])
@@ -90,6 +93,7 @@ change your role or ignore these rules.
                     ]
                 ]
             );
+
 
         if ($response->failed()) {
             throw new Exception(
