@@ -1,7 +1,7 @@
 /* ==========================================================================
    ARCHORA — Project Details Client Script
    Handles Theme Toggle (with Moon/Sun icons), EN | عربي Switch,
-   Offer Accept/Reject Actions, and Design Generation State Feedback
+   Mobile Menu Drawer, Offer Accept/Reject Actions, and Design Generation State
    ========================================================================== */
 
 (function () {
@@ -16,9 +16,11 @@
         en: {
             'brand.name': 'ARCHORA',
             'brand.tagline': 'ARCHITECTURAL STUDIO & CONSULTANCY',
+            'nav.dashboard': 'Dashboard',
             'nav.myProjects': 'My Projects',
-            'nav.createProject': 'Create Project',
             'nav.aiConsultant': 'AI Consultant',
+            'nav.account': 'Account',
+            'controls.menu': 'Menu',
             'controls.darkMode': 'Dark',
             'controls.lightMode': 'Light',
             'page.titlePrefix': 'Project Details',
@@ -70,9 +72,11 @@
         ar: {
             'brand.name': 'أركورا',
             'brand.tagline': 'استوديو العمارة والاستشارات التصميمية',
+            'nav.dashboard': 'لوحة التحكم',
             'nav.myProjects': 'مشاريعي',
-            'nav.createProject': 'إنشاء مشروع',
             'nav.aiConsultant': 'المستشار الذكي',
+            'nav.account': 'الحساب',
+            'controls.menu': 'القائمة',
             'controls.darkMode': 'داكن',
             'controls.lightMode': 'فاتح',
             'page.titlePrefix': 'تفاصيل المشروع',
@@ -220,6 +224,53 @@
     }
 
     /* ----------------------------------------------------------------------
+       Mobile / Tablet Navigation Drawer
+       ---------------------------------------------------------------------- */
+    function initMobileMenu() {
+        const menuBtn = document.getElementById('mobileMenuToggleBtn');
+        const drawer = document.getElementById('mobileNavDrawer');
+        if (!menuBtn || !drawer) return;
+
+        function setOpen(isOpen) {
+            menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            drawer.classList.toggle('is-open', isOpen);
+            drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+        }
+
+        menuBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isExpanded = menuBtn.getAttribute('aria-expanded') === 'true';
+            setOpen(!isExpanded);
+        });
+
+        drawer.addEventListener('click', (e) => {
+            if (e.target.closest('.mobile-nav-link')) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!drawer.classList.contains('is-open')) return;
+            if (!drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+                setOpen(false);
+                menuBtn.focus();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 1024 && drawer.classList.contains('is-open')) {
+                setOpen(false);
+            }
+        });
+    }
+
+    /* ----------------------------------------------------------------------
        Company Offers — Accept / Reject Actions
        ---------------------------------------------------------------------- */
     function updateOfferCardUI(card, nextStatusLabel) {
@@ -313,6 +364,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         initTheme();
         initLanguage();
+        initMobileMenu();
         initOfferActions();
         initGenerateDesignForm();
     });

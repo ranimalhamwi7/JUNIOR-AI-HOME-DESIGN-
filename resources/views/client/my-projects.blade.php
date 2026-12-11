@@ -27,21 +27,17 @@
             ? route('client.projects.create')
             : url('/create-project');
 
-        $portfolioUrl = \Illuminate\Support\Facades\Route::has('client.portfolio')
-            ? route('client.portfolio')
-            : url('/portfolio');
+        $dashboardUrl = \Illuminate\Support\Facades\Route::has('client.dashboard')
+            ? route('client.dashboard')
+            : url('/client/dashboard');
 
         $myProjectsUrl = \Illuminate\Support\Facades\Route::has('client.projects.index')
             ? route('client.projects.index')
             : url('/my-projects');
 
-        $consultationsUrl = \Illuminate\Support\Facades\Route::has('client.consultations.index')
-            ? route('client.consultations.index')
-            : url('/consultations');
-
-        $messagesUrl = \Illuminate\Support\Facades\Route::has('client.messages.index')
-            ? route('client.messages.index')
-            : url('/messages');
+        $aiConsultantUrl = \Illuminate\Support\Facades\Route::has('client.ai.chat')
+            ? route('client.ai.chat')
+            : url('/client/ai/chat');
 
         $accountUrl = \Illuminate\Support\Facades\Route::has('client.account')
             ? route('client.account')
@@ -71,23 +67,18 @@
                 <nav class="main-nav" aria-label="Primary Navigation">
                     <ul class="main-nav-list">
                         <li>
-                            <a href="{{ $portfolioUrl }}"
-                                class="main-nav-link {{ request()->is('portfolio*') ? 'is-active' : '' }}"
-                                data-i18n="nav_portfolio">Portfolio</a>
+                            <a href="{{ $dashboardUrl }}"
+                                class="main-nav-link {{ request()->is('client/dashboard*') ? 'is-active' : '' }}"
+                                data-i18n="nav_dashboard">Dashboard</a>
                         </li>
                         <li>
                             <a href="{{ $myProjectsUrl }}" class="main-nav-link is-active" aria-current="page"
                                 data-i18n="nav_my_projects">My Projects</a>
                         </li>
                         <li>
-                            <a href="{{ $consultationsUrl }}"
-                                class="main-nav-link {{ request()->is('consultations*') ? 'is-active' : '' }}"
-                                data-i18n="nav_consultations">Consultations</a>
-                        </li>
-                        <li>
-                            <a href="{{ $messagesUrl }}"
-                                class="main-nav-link {{ request()->is('messages*') ? 'is-active' : '' }}"
-                                data-i18n="nav_messages">Messages</a>
+                            <a href="{{ $aiConsultantUrl }}"
+                                class="main-nav-link {{ request()->is('client/ai/chat*') ? 'is-active' : '' }}"
+                                data-i18n="nav_ai_consultant">AI Consultant</a>
                         </li>
                         <li>
                             <a href="{{ $accountUrl }}"
@@ -99,6 +90,13 @@
             </div>
 
             <div class="header-right-cluster">
+                <!-- Mobile / Tablet Menu Toggle -->
+                <button type="button" id="mobileMenuToggleBtn" class="utility-btn mobile-menu-btn"
+                    aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Toggle navigation menu">
+                    <span class="mobile-menu-icon" aria-hidden="true">☰</span>
+                    <span class="mobile-menu-label" data-i18n="mobile_menu_btn">Menu</span>
+                </button>
+
                 <!-- Theme Toggle -->
                 <button type="button" id="themeToggleBtn" class="utility-btn theme-icon-btn"
                     aria-label="Toggle color theme" title="Toggle Light / Dark Theme">
@@ -132,6 +130,23 @@
                     </span>
                 @endauth
             </div>
+        </div>
+
+        <!-- Mobile / Tablet Collapsible Navigation Panel -->
+        <div id="mobileNavDrawer" class="mobile-nav-drawer" aria-hidden="true">
+            <nav class="mobile-nav-panel" aria-label="Mobile Navigation">
+                <a href="{{ $dashboardUrl }}"
+                    class="mobile-nav-link {{ request()->is('client/dashboard*') ? 'is-active' : '' }}"
+                    data-i18n="nav_dashboard">Dashboard</a>
+                <a href="{{ $myProjectsUrl }}" class="mobile-nav-link is-active" aria-current="page"
+                    data-i18n="nav_my_projects">My Projects</a>
+                <a href="{{ $aiConsultantUrl }}"
+                    class="mobile-nav-link {{ request()->is('client/ai/chat*') ? 'is-active' : '' }}"
+                    data-i18n="nav_ai_consultant">AI Consultant</a>
+                <a href="{{ $accountUrl }}"
+                    class="mobile-nav-link {{ request()->is('account*') ? 'is-active' : '' }}"
+                    data-i18n="nav_account">Account</a>
+            </nav>
         </div>
     </header>
 

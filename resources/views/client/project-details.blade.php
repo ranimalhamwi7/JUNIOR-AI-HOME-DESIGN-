@@ -20,9 +20,21 @@
 <body class="archora-body" data-page="project-details">
 
     @php
-        $myProjectsUrl = url('/my-projects');
-        $createProjectUrl = url('/create-project');
-        $aiConsultantUrl = url('/client/ai/chat');
+        $dashboardUrl = \Illuminate\Support\Facades\Route::has('client.dashboard')
+            ? route('client.dashboard')
+            : url('/client/dashboard');
+
+        $myProjectsUrl = \Illuminate\Support\Facades\Route::has('client.projects.index')
+            ? route('client.projects.index')
+            : url('/my-projects');
+
+        $aiConsultantUrl = \Illuminate\Support\Facades\Route::has('client.ai.chat')
+            ? route('client.ai.chat')
+            : url('/client/ai/chat');
+
+        $accountUrl = \Illuminate\Support\Facades\Route::has('client.account')
+            ? route('client.account')
+            : url('/account');
 
         $projectId = data_get($project ?? null, 'project_id');
 
@@ -55,17 +67,26 @@
             </a>
 
             <nav class="primary-nav" aria-label="Primary Navigation">
-                <a href="{{ $myProjectsUrl }}" class="nav-link {{ request()->is('my-projects*') ? 'is-active' : '' }}"
+                <a href="{{ $dashboardUrl }}"
+                    class="nav-link {{ request()->is('client/dashboard*') ? 'is-active' : '' }}"
+                    data-i18n="nav.dashboard">Dashboard</a>
+                <a href="{{ $myProjectsUrl }}"
+                    class="nav-link {{ request()->is('my-projects*') || request()->is('projects*') ? 'is-active' : '' }}"
                     data-i18n="nav.myProjects">My Projects</a>
-                <a href="{{ $createProjectUrl }}"
-                    class="nav-link {{ request()->is('create-project*') ? 'is-active' : '' }}"
-                    data-i18n="nav.createProject">Create Project</a>
                 <a href="{{ $aiConsultantUrl }}"
                     class="nav-link {{ request()->is('client/ai/chat*') ? 'is-active' : '' }}"
                     data-i18n="nav.aiConsultant">AI Consultant</a>
+                <a href="{{ $accountUrl }}" class="nav-link {{ request()->is('account*') ? 'is-active' : '' }}"
+                    data-i18n="nav.account">Account</a>
             </nav>
 
             <div class="header-controls">
+                <button type="button" id="mobileMenuToggleBtn" class="control-pill mobile-menu-btn"
+                    aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Toggle navigation menu">
+                    <span class="mobile-menu-icon" aria-hidden="true">☰</span>
+                    <span class="mobile-menu-label" data-i18n="controls.menu">Menu</span>
+                </button>
+
                 <button type="button" class="control-pill theme-toggle-btn" id="themeToggleBtn"
                     aria-label="Toggle Dark or Light Mode">
                     <svg id="themeIconMoon" class="theme-icon" width="14" height="14" viewBox="0 0 24 24"
@@ -87,6 +108,23 @@
                     <button type="button" class="lang-btn" data-lang="ar">عربي</button>
                 </div>
             </div>
+        </div>
+
+        <div id="mobileNavDrawer" class="mobile-nav-drawer" aria-hidden="true">
+            <nav class="mobile-nav-panel" aria-label="Mobile Navigation">
+                <a href="{{ $dashboardUrl }}"
+                    class="mobile-nav-link {{ request()->is('client/dashboard*') ? 'is-active' : '' }}"
+                    data-i18n="nav.dashboard">Dashboard</a>
+                <a href="{{ $myProjectsUrl }}"
+                    class="mobile-nav-link {{ request()->is('my-projects*') || request()->is('projects*') ? 'is-active' : '' }}"
+                    data-i18n="nav.myProjects">My Projects</a>
+                <a href="{{ $aiConsultantUrl }}"
+                    class="mobile-nav-link {{ request()->is('client/ai/chat*') ? 'is-active' : '' }}"
+                    data-i18n="nav.aiConsultant">AI Consultant</a>
+                <a href="{{ $accountUrl }}"
+                    class="mobile-nav-link {{ request()->is('account*') ? 'is-active' : '' }}"
+                    data-i18n="nav.account">Account</a>
+            </nav>
         </div>
     </header>
 
