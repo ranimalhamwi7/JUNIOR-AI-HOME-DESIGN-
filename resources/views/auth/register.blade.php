@@ -377,7 +377,11 @@
                 this.submitting = true;
 
                 try {
-                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                    if (!csrfToken) {
+                        throw new Error('The CSRF token is unavailable.');
+                    }
+
                     const payload = {
                         name: this.form.name,
                         email: this.form.email,
@@ -388,22 +392,18 @@
                         ...(this.form.preferred_style ? { preferred_style: this.form.preferred_style } : {}),
                     };
 
-                    const response = await fetch('/api/register', {
+                    const response = await fetch(@json(route('register')), {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
                             'Accept': 'application/json',
-                            ...(csrfToken ? { 'X-CSRF-TOKEN': csrfToken } : {}),
+                            'X-CSRF-TOKEN': csrfToken,
                         },
+                        credentials: 'same-origin',
                         body: JSON.stringify(payload),
                     });
 
-                    let data = {};
-                    try {
-                        data = await response.json();
-                    } catch {
-                        data = {};
-                    }
+                    const data = await response.json();
 
                     if (!response.ok) {
                         if (response.status === 422 && data.errors) {
@@ -415,24 +415,24 @@
                         return;
                     }
 
-                    if (response.status !== 201 || !data.token || !data.token_type || !data.user) {
+                    if (
+                        response.status !== 201 ||
+                        !data.user ||
+                        !['client', 'engineer', 'company', 'admin'].includes(data.user.role) ||
+                        typeof data.redirect_url !== 'string'
+                    ) {
                         this.generalError = data.message || 'The server returned an incomplete registration response. Please try again.';
                         return;
                     }
 
-                    window.localStorage.setItem('archora_token', data.token);
-                    window.localStorage.setItem('archora_token_type', data.token_type);
-                    window.localStorage.setItem('archora_user', JSON.stringify(data.user));
                     this.registeredUser = data.user;
                     this.successMessage = data.message || 'Account created successfully.';
 
-                    @if(Route::has('dashboard'))
-                        setTimeout(() => {
-                            window.location.assign(@json(route('dashboard')));
-                        }, 1200);
-                    @endif
+                    setTimeout(() => {
+                        window.location.assign(data.redirect_url);
+                    }, 900);
                 } catch (error) {
-                    this.generalError = 'Registration could not be completed. Please try again.';
+                    this.generalError = 'Registration could not be completed. Check your connection and try again.';
                 } finally {
                     this.submitting = false;
                 }

@@ -14,6 +14,12 @@ export default defineConfig({
 
                 'resources/css/client/project-details.css',
                 'resources/js/client/project-details.js',
+
+                'resources/css/client/my-projects.css',
+                'resources/js/client/my-projects.js',
+
+                'resources/css/client/ai-chat-demo.blade.css',
+                'resources/js/client/ai-chat-demo.blade.js',
             ],
             refresh: true,
         }),

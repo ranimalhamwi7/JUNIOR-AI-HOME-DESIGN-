@@ -12,6 +12,9 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\EngineerController;
+use App\Http\Controllers\EngineerRecommendationController;
+use App\Http\Controllers\CompanyRecommendationController;
+use App\Http\Controllers\ProductRecommendationController;
 
 
 // ========================================
@@ -114,6 +117,13 @@ Route::middleware(['web', 'auth:web'])->group(function () {
         Route::get('/products', [ProductController::class, 'index']);
         Route::get('/products/{productId}', [ProductController::class, 'show']);
         Route::put('/offers/{proposalId}/respond', [ProposalController::class, 'respondToOffer']);
+
+        Route::get('/projects/{projectId}/recommended-engineers', [EngineerRecommendationController::class, 'index']);
+        Route::get('/projects/{projectId}/recommended-companies', [CompanyRecommendationController::class, 'index']);   
+        Route::get('/projects/{projectId}/recommended-products',[ProductRecommendationController::class, 'index']); 
+
+    
+    
     });
 
 

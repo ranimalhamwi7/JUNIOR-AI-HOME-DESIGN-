@@ -156,10 +156,10 @@
                     {{-- Footer Switch to Register --}}
                     <div
                         class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#D8CEC0]/80 pt-6 text-xs text-[#2D2A26]/70 sm:flex-row">
-                        <span>New to ARCHORA?</span>
+                        <span>Your sign-in is secured with a session cookie.</span>
                         <a href="{{ Route::has('register') ? route('register') : url('/register') }}"
                             class="font-medium text-[#2D2A26] underline decoration-[#B28C67] underline-offset-4 transition-colors hover:text-[#B28C67]">
-                            Create an Account
+                            New to ARCHORA? Create an Account
                         </a>
                     </div>
                 </div>
@@ -170,105 +170,103 @@
 @endsection
 
 @push('scripts')
-    <script>
-        function archoraLoginForm() {
-            return {
-                form: {
-                    email: '',
-                    password: '',
-                },
-                showPassword: false,
-                rememberSession: true,
-                submitting: false,
-                generalError: '',
-                successMessage: '',
-                loggedInUser: null,
-                fieldErrors: {},
+<script>
+    function archoraLoginForm() {
+        return {
+            form: {
+                email: '',
+                password: '',
+            },
+            showPassword: false,
+            submitting: false,
+            generalError: '',
+            successMessage: '',
+            loggedInUser: null,
+            fieldErrors: {},
 
-                clearMessages() {
-                    this.generalError = '';
-                    this.successMessage = '';
-                    this.fieldErrors = {};
-                },
+            clearMessages() {
+                this.generalError = '';
+                this.successMessage = '';
+                this.fieldErrors = {};
+            },
 
-                validateClient() {
-                    const errors = {};
-                    if (!this.form.email) {
-                        errors.email = ['Email address is required.'];
-                    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email)) {
-                        errors.email = ['Please enter a valid email address.'];
+            validateClient() {
+                const errors = {};
+                if (!this.form.email) {
+                    errors.email = ['Email address is required.'];
+                } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email)) {
+                    errors.email = ['Please enter a valid email address.'];
+                }
+                if (!this.form.password) {
+                    errors.password = ['Password is required.'];
+                }
+                this.fieldErrors = errors;
+                return Object.keys(errors).length === 0;
+            },
+
+            async submitLogin() {
+                this.clearMessages();
+                if (!this.validateClient()) {
+                    return;
+                }
+
+                this.submitting = true;
+
+                try {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                    if (!csrfToken) {
+                        throw new Error('The CSRF token is unavailable.');
                     }
-                    if (!this.form.password) {
-                        errors.password = ['Password is required.'];
-                    }
-                    this.fieldErrors = errors;
-                    return Object.keys(errors).length === 0;
-                },
 
-                async submitLogin() {
-                    this.clearMessages();
-                    if (!this.validateClient()) {
+                    const response = await fetch(@json(route('login')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        credentials: 'same-origin',
+                        body: JSON.stringify({
+                            email: this.form.email,
+                            password: this.form.password,
+                        }),
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        if (response.status === 422 && data.errors) {
+                            this.fieldErrors = data.errors;
+                            this.generalError = data.message || 'Please check the highlighted fields.';
+                        } else if (response.status === 401) {
+                            this.generalError = data.message || 'The email address or password is incorrect.';
+                        } else {
+                            this.generalError = data.message || 'Sign in could not be completed. Please try again.';
+                        }
                         return;
                     }
 
-                    this.submitting = true;
-
-                    try {
-                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
-                            '';
-                        const response = await fetch('/api/login', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                ...(csrfToken ? {
-                                    'X-CSRF-TOKEN': csrfToken
-                                } : {}),
-                            },
-                            body: JSON.stringify({
-                                email: this.form.email,
-                                password: this.form.password,
-                            }),
-                        });
-
-                        let data = {};
-                        try {
-                            data = await response.json();
-                        } catch {
-                            data = {};
-                        }
-
-                        if (!response.ok) {
-                            if (response.status === 422 && data.errors) {
-                                this.fieldErrors = data.errors;
-                                this.generalError = data.message || 'Please check the highlighted fields.';
-                            } else if (response.status === 401) {
-                                this.generalError = data.message || 'The email address or password is incorrect.';
-                            } else {
-                                this.generalError = data.message || 'Sign in could not be completed. Please try again.';
-                            }
-                            return;
-                        }
-
-                        if (!data.user) {
-                            this.generalError = 'Login failed. User information was not returned.';
-                            return;
-                        }
-
-                        this.loggedInUser = data.user;
-
-                        this.successMessage = data.message || 'Login successful.';
-
-                        setTimeout(() => {
-                            window.location.href = '/';
-                        }, 1200);
-                    } catch (error) {
-                        this.generalError = 'Sign in could not be completed. Please try again.';
-                    } finally {
-                        this.submitting = false;
+                    if (
+                        !data.user ||
+                        !['client', 'engineer', 'company', 'admin'].includes(data.user.role) ||
+                        typeof data.redirect_url !== 'string'
+                    ) {
+                        this.generalError = 'The server returned an incomplete sign-in response. Please try again.';
+                        return;
                     }
-                },
-            };
-        }
-    </script>
+
+                    this.loggedInUser = data.user;
+
+                    this.successMessage = data.message || 'Login successful.';
+
+                    setTimeout(() => window.location.assign(data.redirect_url), 900);
+                } catch (error) {
+                    this.generalError = 'Sign in could not be completed. Check your connection and try again.';
+                } finally {
+                    this.submitting = false;
+                }
+            },
+        };
+    }
+</script>
 @endpush

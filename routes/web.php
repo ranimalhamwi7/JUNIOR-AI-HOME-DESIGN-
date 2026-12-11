@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use App\Http\Controllers\AuthController;
 use App\Models\Project;
 
 Route::view('/', 'landing.index')->name('home');
@@ -9,17 +11,41 @@ Route::view('/login', 'auth.login')->name('login');
 
 Route::view('/register', 'auth.register')->name('register');
 
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+Route::get('/client/dashboard', function (Request $request) {
+
+    $user = $request->user();
+
+    $client = $user->client;
+
+    $clientProfile = [
+        'user_id' => $user->getKey(),
+        'client_id' => $client ? $client->getKey() : null,
+        'name' => $user->getAttribute('name'),
+        'email' => $user->getAttribute('email'),
+        'phone' => $user->getAttribute('phone'),
+        'role' => $user->getAttribute('role'),
+        'city' => $client ? $client->getAttribute('city') : null,
+        'preferred_style' => $client ? $client->getAttribute('preferred_style') : null,
+    ];
+
+    return view('client.dashboard', compact('clientProfile'));
+})->middleware(['auth:web', 'role:client'])
+    ->name('client.dashboard');
+
 Route::get('/create-project', function () {
     return view('client.create-project');
-});
+})->middleware(['auth:web', 'role:client'])
+    ->name('client.projects.create');
 
-Route::get('/my-projects', function () {
+Route::get('/my-projects', function (Request $request) {
 
-    if (!auth()->check()) {
-        return redirect('/login');
-    }
-
-    $client = auth()->user()->client;
+    $client = $request->user()->client;
 
     if (!$client) {
         return view('client.my-projects', [
@@ -33,52 +59,39 @@ Route::get('/my-projects', function () {
         ->get();
 
     return view('client.my-projects', compact('projects'));
-});
+})->middleware(['auth:web', 'role:client'])
+    ->name('client.projects.index');
 
-Route::get('/client/ai/chat', function () {
+Route::get('/projects/{projectId}', function (Request $request, int $projectId) {
 
-    if (!auth()->check()) {
-        return redirect('/login');
-    }
-
-    return view('client.ai-chat-demo');
-})->name('client.ai.chat');
-
-Route::view('/ai-chat-demo', 'client.ai-chat-demo');
-
-/*
-|--------------------------------------------------------------------------
-| Project Details Route
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/projects/{projectId}', function ($projectId) {
-
-    if (!auth()->check()) {
-        return redirect('/login');
-    }
-
-    $project = Project::with([
-        'house',
-        'designs',
-        'costEstimation',
-        'proposals'
-    ])->findOrFail($projectId);
+    $project = $request->user()->client
+        ->projects()
+        ->with([
+            'house',
+            'designs',
+            'costEstimation',
+            'proposals'
+        ])
+        ->where('project_id', $projectId)
+        ->firstOrFail();
 
     return view('client.project-details', [
-        'project'        => $project,
-        'house'          => $project->house,
-        'designs'        => $project->designs,
+        'project' => $project,
+        'house' => $project->house,
+        'designs' => $project->designs,
         'costEstimation' => $project->costEstimation,
-        'offers'         => $project->proposals,
+        'offers' => $project->proposals,
     ]);
-})->name('client.projects.show');
+})->middleware(['auth:web', 'role:client'])
+    ->name('client.projects.show');
 
-/*
-|--------------------------------------------------------------------------
-| Preview Route
-|--------------------------------------------------------------------------
-*/
+Route::get('/client/ai/chat', function () {
+    return view('client.ai-chat-demo');
+})->middleware(['auth:web', 'role:client'])
+    ->name('client.ai.chat');
+
+Route::view('/ai-chat-demo', 'client.ai-chat-demo')
+    ->middleware(['auth:web', 'role:client']);
 
 Route::get('/project-details-preview', function () {
     return view('client.project-details');
