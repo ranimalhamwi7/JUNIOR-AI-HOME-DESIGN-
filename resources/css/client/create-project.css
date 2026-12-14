@@ -826,6 +826,231 @@ html[dir="rtl"] .budget-fixed-unit {
   letter-spacing: 0.02em;
 }
 
+/* =========================================================================
+   DYNAMIC ROOM BREAKDOWN SYSTEM
+========================================================================= */
+.rooms-breakdown-wrap {
+  margin-top: 1.5rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--beige);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.rooms-breakdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rooms-breakdown-title {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  color: var(--ink-strong);
+  font-weight: 400;
+}
+
+.rooms-total-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--bg-tile);
+  border: 1px solid var(--stone);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--bronze-dark);
+}
+
+html[data-theme="dark"] .rooms-total-pill {
+  color: var(--bronze);
+}
+
+.room-card {
+  border: 1px solid var(--stone);
+  border-radius: 0.9rem;
+  background-color: var(--bg-tile);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: var(--transition);
+}
+
+.room-card:hover {
+  border-color: var(--bronze);
+  background-color: var(--bg-card);
+}
+
+.room-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--beige);
+}
+
+.room-card-index {
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  color: var(--ink-strong);
+}
+
+.room-calc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background-color: var(--champagne);
+  border: 1px solid rgba(178, 140, 103, 0.35);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--bronze-dark);
+}
+
+html[data-theme="dark"] .room-calc-badge {
+  color: var(--bronze);
+}
+
+.room-calc-readonly {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.82rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--stone);
+  background-color: var(--champagne);
+  color: var(--ink-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.room-calc-formula {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* =========================================================================
+   INTERACTIVE LOCATION PICKER (LEAFLET + OPENSTREETMAP)
+========================================================================= */
+.location-search-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: stretch;
+}
+
+.location-search-btn {
+  padding: 0 1.15rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--stone);
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+html[dir="rtl"] .location-search-btn {
+  letter-spacing: 0.02em;
+}
+
+.location-search-btn:hover {
+  background-color: var(--btn-primary-hover);
+}
+
+.archora-map-frame {
+  margin-top: 0.9rem;
+  height: 17rem;
+  width: 100%;
+  border-radius: 0.85rem;
+  border: 1px solid var(--stone);
+  overflow: hidden;
+  background-color: var(--bg-tile);
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme="dark"] .archora-map-frame .leaflet-tile-pane {
+  filter: brightness(0.84) contrast(1.06) saturate(0.75);
+}
+
+.location-meta-strip {
+  margin-top: 0.75rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--beige);
+  background-color: var(--bg-tile);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--ink-body);
+}
+
+.location-coords-pill {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--bronze-dark);
+  background-color: var(--bg-card);
+  border: 1px solid var(--stone);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+html[data-theme="dark"] .location-coords-pill {
+  color: var(--bronze);
+}
+
+/* =========================================================================
+   PROPERTY CONDITION SUBSECTIONS & PHOTOS
+========================================================================= */
+.condition-subsections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.condition-subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.condition-subsection + .condition-subsection {
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--beige);
+}
+
+.condition-subsection-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--ink-strong);
+  font-weight: 400;
+}
+
+.condition-grid-2,
+.condition-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.35rem;
+}
+
 .condition-card {
   width: 100%;
   text-align: start;
@@ -913,35 +1138,6 @@ html[data-theme="dark"] .condition-icon-box {
   color: var(--ink-body);
   margin-top: 0.35rem;
   line-height: 1.5;
-}
-
-.finishing-subgroup {
-  margin-top: 1.5rem;
-  padding-top: 1.35rem;
-  border-top: 1px solid var(--beige);
-}
-
-.finishing-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 0.35rem;
-}
-
-.finishing-title {
-  font-family: var(--font-serif);
-  font-size: 1.08rem;
-  color: var(--ink-strong);
-  font-weight: 400;
-}
-
-.finishing-desc {
-  font-size: 0.8rem;
-  color: var(--ink-body);
-  font-weight: 300;
-  margin-bottom: 1.1rem;
 }
 
 .renovation-upload-wrap {
@@ -1044,12 +1240,6 @@ html[data-theme="dark"] .dropzone-browse {
   color: var(--bronze);
 }
 
-.dropzone-hint {
-  font-size: 0.75rem;
-  color: var(--muted);
-  margin-top: 0.25rem;
-}
-
 .photos-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1076,13 +1266,38 @@ html[data-theme="dark"] .dropzone-browse {
 .photo-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(21, 19, 17, 0.8), transparent);
+  background: linear-gradient(to top, rgba(21, 19, 17, 0.82), transparent);
 }
 
-.photo-remove-btn {
+.photo-actions-top {
   position: absolute;
   top: 0.5rem;
   inset-inline-end: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  z-index: 2;
+}
+
+.photo-replace-btn {
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background-color: rgba(21, 19, 17, 0.82);
+  color: #FFFFFF;
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.photo-replace-btn:hover {
+  border-color: var(--bronze);
+  background-color: var(--btn-primary-bg);
+}
+
+.photo-remove-btn {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 999px;
@@ -1109,65 +1324,7 @@ html[data-theme="dark"] .dropzone-browse {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.photo-placeholder {
-  cursor: pointer;
-  border-radius: 0.75rem;
-  border: 1px solid var(--stone);
-  background-color: var(--bg-tile);
-  aspect-ratio: 4 / 3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0.75rem;
-  text-align: center;
-  transition: var(--transition);
-}
-
-.photo-placeholder:hover {
-  border-color: var(--bronze);
-}
-
-.photo-placeholder-label {
-  font-size: 0.625rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  margin-top: 0.35rem;
-}
-
-html[dir="rtl"] .photo-placeholder-label {
-  letter-spacing: 0.02em;
-}
-
-.directions-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-}
-
-.direction-btn {
-  padding: 0.6rem 0.95rem;
-  border-radius: 0.75rem;
-  border: 1px solid var(--stone);
-  background-color: var(--bg-field);
-  color: var(--ink-body);
-  font-size: 0.75rem;
-  cursor: pointer;
-  transition: var(--transition);
-}
-
-.direction-btn:hover {
-  border-color: var(--bronze);
-  color: var(--ink-strong);
-}
-
-.direction-btn.is-active {
-  background-color: var(--btn-primary-bg);
-  border-color: var(--btn-primary-bg);
-  color: var(--btn-primary-fg);
+  z-index: 2;
 }
 
 /* =========================================================================
@@ -2300,6 +2457,14 @@ html[dir="rtl"] .btn-primary-sm {
 }
 
 @media (min-width: 1024px) {
+  .condition-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .condition-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .grid-3 {
     grid-template-columns: repeat(3, 1fr);
   }

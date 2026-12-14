@@ -14,6 +14,14 @@
         href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap"
         rel="stylesheet" />
 
+    <!-- Leaflet.js CSS (Interactive Map & Location Picker) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <!-- Leaflet.js JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+
     <!-- Per-Page CSS & JS via Vite -->
     @vite(['resources/css/client/create-project.css', 'resources/js/client/create-project.js'])
 </head>
@@ -113,6 +121,11 @@
             method="POST" enctype="multipart/form-data" novalidate>
             @csrf
             <input type="hidden" name="project_payload" id="archoraPayloadInput" value="" />
+            <input type="hidden" name="location_name" id="archoraLocationNameInput" value="" />
+            <input type="hidden" name="latitude" id="archoraLatitudeInput" value="" />
+            <input type="hidden" name="longitude" id="archoraLongitudeInput" value="" />
+            <input type="hidden" name="north_direction" id="archoraNorthDirectionInput" value="North" />
+            <input type="hidden" name="rooms_breakdown" id="archoraRoomsBreakdownInput" value="" />
             <div id="step-container"></div>
         </form>
     </main>
