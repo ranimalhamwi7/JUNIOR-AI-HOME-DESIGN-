@@ -13,10 +13,10 @@ class Client extends Model
     protected $primaryKey = 'client_id';
 
     protected $fillable = [
-        'city',
-        'preferred_style',
-        'user_id',
-    ];
+    'city',
+    'preferred_style',
+    'user_id',
+];
 
     public function user(): BelongsTo
     {
@@ -30,5 +30,13 @@ class Client extends Model
     public function projects(): HasMany
 {
     return $this->hasMany(Project::class, 'client_id', 'client_id');
+}
+public function costEstimations(): HasMany
+{
+    return $this->hasMany(
+        CostEstimation::class,
+        'client_id',
+        'client_id'
+    );
 }
 }

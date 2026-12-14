@@ -15,7 +15,7 @@ use App\Http\Controllers\EngineerController;
 use App\Http\Controllers\EngineerRecommendationController;
 use App\Http\Controllers\CompanyRecommendationController;
 use App\Http\Controllers\ProductRecommendationController;
-
+use App\Http\Controllers\AI\CostEstimationRequestController;
 
 // ========================================
 // Session Authentication Routes
@@ -105,7 +105,8 @@ Route::middleware(['web', 'auth:web'])->group(function () {
         Route::get('/projects/{projectId}/cost-estimation', [CostEstimationController::class, 'show']);
         Route::put('/projects/{projectId}/cost-estimation', [CostEstimationController::class, 'update']);
         Route::delete('/projects/{projectId}/cost-estimation', [CostEstimationController::class, 'destroy']);
-
+        // AI Cost Estimation Request
+        Route::post('/cost-estimations', [CostEstimationRequestController::class, 'store']);
         // Design Routes
         Route::get('/designs', [DesignController::class, 'index']);
         Route::get('/projects/{projectId}/designs', [DesignController::class, 'show']);
