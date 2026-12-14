@@ -7,30 +7,26 @@ use Illuminate\Support\Facades\Validator;
 class CostEstimationController extends Controller
 {
     // Get all cost estimations belonging to the client
-    public function index(Request $request)
-    {
-        $client = $request->user()->client;
+  public function index(Request $request)
+{
+    $client = $request->user()->client;
 
-        if (!$client) {
-            return response()->json([
-                'message' => 'Client profile not found'
-            ], 404);
-        }
-
-        $projects = $client->projects()
-            ->with('costEstimation')
-            ->get();
-
-        $estimations = $projects
-            ->pluck('costEstimation')
-            ->filter()
-            ->values();
-
+    if (!$client) {
         return response()->json([
-            'message' => 'Cost estimations retrieved successfully',
-            'estimations' => $estimations
-        ], 200);
+            'message' => 'Client profile not found'
+        ], 404);
     }
+
+    $estimations = $client->costEstimations()
+        ->with('project')
+        ->latest()
+        ->get();
+
+    return response()->json([
+        'message' => 'Cost estimations retrieved successfully',
+        'estimations' => $estimations
+    ], 200);
+}
 
     // Get cost estimation for a specific project
     public function show(Request $request, $projectId)
@@ -106,6 +102,7 @@ class CostEstimationController extends Controller
 
         $data = $validator->validated();
 
+        $data['client_id'] = $client->client_id;
         $data['total_cost'] =
             ($data['painting_cost'] ?? 0) +
             ($data['renovation_cost'] ?? 0) +

@@ -96,3 +96,5 @@ Route::view('/ai-chat-demo', 'client.ai-chat-demo')
 Route::get('/project-details-preview', function () {
     return view('client.project-details');
 });
+Route::view('/cost-estimation-demo', 'cost-estimation-demo')
+    ->middleware('auth');

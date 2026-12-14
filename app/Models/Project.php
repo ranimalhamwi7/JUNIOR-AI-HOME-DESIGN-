@@ -45,9 +45,9 @@ class Project extends Model
         'project_id'
     );
 }
-public function costEstimation(): HasOne
+public function costEstimation(): HasMany
 {
-    return $this->hasOne(
+    return $this->hasMany(
         CostEstimation::class,
         'project_id',
         'project_id'
