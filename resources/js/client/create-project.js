@@ -222,7 +222,7 @@ const I18N_DICTIONARY = {
     err_area_required: 'Please enter the total property area.',
     err_area_invalid: 'Enter a valid numeric area between 10 and 50,000.',
     err_rooms_required: 'Please enter the number of rooms.',
-    err_rooms_numeric: 'Number of rooms must be a whole number.',
+    err_rooms_numeric: 'Number of rooms must be a whole number between 1 and 40.',
     err_rooms_min: 'At least 1 room is required.',
     err_room_type_required: 'Select room type.',
     err_room_length_required: 'Enter length.',
@@ -464,7 +464,7 @@ const I18N_DICTIONARY = {
     err_area_required: 'يرجى إدخال إجمالي مساحة العقار.',
     err_area_invalid: 'أدخل مساحة رقمية صحيحة بين 10 و 50,000.',
     err_rooms_required: 'يرجى إدخال عدد الغرف.',
-    err_rooms_numeric: 'يجب أن يكون عدد الغرف رقماً صحيحاً.',
+    err_rooms_numeric: 'يجب أن يكون عدد الغرف رقماً صحيحاً بين 1 و 40.',
     err_rooms_min: 'يجب إدخال غرفة واحدة على الأقل.',
     err_room_type_required: 'اختر نوع الغرفة.',
     err_room_length_required: 'أدخل الطول.',
@@ -737,9 +737,18 @@ function getColorPreferences() {
 }
 
 const SAMPLE_PROPERTY_PHOTOS = [
-  { name: 'Living_Room_Elevation.jpg', url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=75' },
-  { name: 'Kitchen_Spatial_Layout.jpg', url: 'https://images.unsplash.com/photo-1556912173-3bb406ef7e77?auto=format&fit=crop&w=400&q=75' },
-  { name: 'Primary_Room_Daylight.jpg', url: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=400&q=75' },
+  {
+    name: 'Living_Room_Elevation.jpg',
+    url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=75'
+  },
+  {
+    name: 'Kitchen_Spatial_Layout.jpg',
+    url: 'https://images.unsplash.com/photo-1556912173-3bb406ef7e77?auto=format&fit=crop&w=400&q=75'
+  },
+  {
+    name: 'Primary_Room_Daylight.jpg',
+    url: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=400&q=75'
+  }
 ];
 
 const ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -936,8 +945,11 @@ function getArrows() {
 
 function showAtelierToast(title, message) {
   const toast = document.getElementById('atelier-toast');
-  document.getElementById('toast-title').textContent = title;
-  document.getElementById('toast-message').textContent = message;
+  if (!toast) return;
+  const titleEl = document.getElementById('toast-title');
+  const msgEl = document.getElementById('toast-message');
+  if (titleEl) titleEl.textContent = title;
+  if (msgEl) msgEl.textContent = message;
   toast.classList.add('is-visible');
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
@@ -1004,6 +1016,7 @@ function validateRoomsValue(val) {
   if (!/^\d+$/.test(trimmed)) return t('err_rooms_numeric');
   const num = Number(trimmed);
   if (Number.isNaN(num) || num < 1) return t('err_rooms_min');
+  if (num > 40) return t('err_rooms_numeric');
   return '';
 }
 
@@ -1214,7 +1227,7 @@ function syncBackendPayload() {
 }
 
 // =========================================================================
-// LEAFLET + OPENSTREETMAP INTERACTIVE LOCATION PICKER
+// LEAFLET + OPENSTREETMAP INTERACTIVE LOCATION PICKER (SYRIA)
 // =========================================================================
 
 function updateLocationMetaStrip() {
@@ -1256,7 +1269,7 @@ function placeLeafletMarker(lat, lng, shouldPan = true) {
 
 async function reverseGeocodePoint(lat, lng) {
   try {
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=${encodeURIComponent(projectState.lang)}`;
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=${encodeURIComponent(projectState.lang)}&countrycodes=sy`;
     const res = await fetch(url, { headers: { Accept: 'application/json' } });
     if (!res.ok) return;
     const data = await res.json();
@@ -1280,9 +1293,12 @@ async function searchLocationOnMap(query) {
   if (!trimmed) return;
 
   try {
-    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(trimmed)}&accept-language=${encodeURIComponent(projectState.lang)}`;
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=sy&q=${encodeURIComponent(trimmed)}&accept-language=${encodeURIComponent(projectState.lang)}`;
     const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!res.ok) return;
+    if (!res.ok) {
+      showAtelierToast(t('toast_incomplete_title'), t('toast_location_not_found'));
+      return;
+    }
     const results = await res.json();
     if (Array.isArray(results) && results.length > 0) {
       const hit = results[0];
@@ -1319,9 +1335,9 @@ function initLocationMap() {
     leafletMarker = null;
   }
 
-  const defaultLat = projectState.latitude !== null ? projectState.latitude : 52.3676;
-  const defaultLng = projectState.longitude !== null ? projectState.longitude : 4.9041;
-  const initialZoom = projectState.latitude !== null ? 14 : 5;
+  const defaultLat = projectState.latitude !== null ? projectState.latitude : 34.8021;
+  const defaultLng = projectState.longitude !== null ? projectState.longitude : 38.9968;
+  const initialZoom = projectState.latitude !== null ? 14 : 7;
 
   leafletMap = window.L.map(mapEl, {
     center: [defaultLat, defaultLng],
@@ -1359,8 +1375,10 @@ function renderStepper() {
   const stepMeta = getStepMeta();
 
   const activeMeta = stepMeta.find((s) => s.num === projectState.currentStep);
-  if (mobileNum) mobileNum.textContent = activeMeta.code;
-  if (coordEl) coordEl.textContent = activeMeta.coordinate;
+  if (mobileNum && activeMeta) mobileNum.textContent = activeMeta.code;
+  if (coordEl && activeMeta) coordEl.textContent = activeMeta.coordinate;
+
+  if (!nav) return;
 
   nav.innerHTML = stepMeta.map((step, idx) => {
     const isActive = step.num === projectState.currentStep;
@@ -2177,6 +2195,7 @@ function renderStep4() {
 function renderCurrentStep() {
   renderStepper();
   const container = document.getElementById('step-container');
+  if (!container) return;
   if (projectState.currentStep === 1) container.innerHTML = renderStep1();
   if (projectState.currentStep === 2) container.innerHTML = renderStep2();
   if (projectState.currentStep === 3) container.innerHTML = renderStep3();

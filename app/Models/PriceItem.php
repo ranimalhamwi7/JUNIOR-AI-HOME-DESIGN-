@@ -4,14 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-
 class PriceItem extends Model
 {
     protected $table = 'price_items';
 
     protected $fillable = [
         'name',
+        'name_ar',
         'category',
+        'category_ar',
         'unit',
         'min_price',
         'max_price',

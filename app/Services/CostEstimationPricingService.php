@@ -115,7 +115,9 @@ class CostEstimationPricingService
             $result[] = [
                 'price_item_id' => $priceItem->id,
                 'name' => $priceItem->name,
+                'name_ar' => $priceItem->name_ar ?? $priceItem->name,
                 'category' => $priceItem->category,
+                'category_ar' => $priceItem->category_ar ?? $priceItem->category,
                 'unit' => $priceItem->unit,
                 'quantity' => $quantity,
                 'min_unit_price' => $minUnitPrice,
