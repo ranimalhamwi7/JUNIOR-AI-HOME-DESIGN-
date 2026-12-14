@@ -39,4 +39,10 @@ return [
     'api_key' => env('GEMINI_API_KEY'),
     'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
 ],
+'cloudflare' => [
+    'account_id' => env('CLOUDFLARE_ACCOUNT_ID'),
+    'api_token' => env('CLOUDFLARE_API_TOKEN'),
+    'model' => '@cf/black-forest-labs/flux-2-klein-4b',
+],
+    
 ];

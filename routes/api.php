@@ -121,7 +121,7 @@ Route::middleware(['web', 'auth:web'])->group(function () {
         Route::get('/projects/{projectId}/recommended-engineers', [EngineerRecommendationController::class, 'index']);
         Route::get('/projects/{projectId}/recommended-companies', [CompanyRecommendationController::class, 'index']);   
         Route::get('/projects/{projectId}/recommended-products',[ProductRecommendationController::class, 'index']); 
-
+        Route::post('/projects/{projectId}/vision/edit', [\App\Http\Controllers\RoomVisionController::class, 'edit']); 
     
     
     });
