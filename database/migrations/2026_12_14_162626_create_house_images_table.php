@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('house_images', function (Blueprint $table) {
+
+            $table->id('image_id');
+
+            $table->foreignId('house_id')
+                ->constrained('houses', 'house_id')
+                ->cascadeOnDelete();
+
+            $table->string('image_path');
+
+            $table->enum('property_condition', [
+                'new_house',
+                'shell',
+                'semi_finished',
+                'finished',
+                'needs_renovation'
+            ]);
+
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('house_images');
+    }
+};

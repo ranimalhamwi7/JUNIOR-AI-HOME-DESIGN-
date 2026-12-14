@@ -85,7 +85,7 @@ const I18N_DICTIONARY = {
     s1_structural_section_title: 'Structural Condition',
     s1_finishing_section_title: 'Finishing Status',
     s1_upload_title: 'Upload Property Photos',
-    s1_upload_sub: '1 to 5 clear photos (JPG, PNG, WEBP) · Click or drag & drop',
+    s1_upload_sub: 'Up to 5 clear photos (JPG, PNG, WEBP) · Optional · Click or drag & drop',
     s1_load_samples: 'Load Sample Photos',
     s1_replace_photo: 'Replace',
     s1_remove_photo_aria: 'Remove photo',
@@ -129,6 +129,10 @@ const I18N_DICTIONARY = {
     s2_status_selected: 'Selected Scope',
     s2_status_select: 'Select Service',
 
+    srv_full_design_tag: 'Comprehensive Architecture',
+    srv_full_design_title: 'Full Design',
+    srv_full_design_desc: 'End-to-end architectural planning, interior spatial design, material specification, and styling.',
+
     srv_interior_design_tag: 'Spatial & Interior',
     srv_interior_design_title: 'Interior Design',
     srv_interior_design_desc: 'Complete room zoning, custom joinery concepts, lighting hierarchy, and material palettes.',
@@ -139,7 +143,7 @@ const I18N_DICTIONARY = {
 
     srv_painting_tag: 'Surface & Tone',
     srv_painting_title: 'Painting & Wall Finishes',
-    srv_painting_design_desc: 'Limewash, mineral plaster, tonal paint schedules, and sheen calibration across rooms.',
+    srv_painting_desc: 'Limewash, mineral plaster, tonal paint schedules, and sheen calibration across rooms.',
 
     srv_renovation_tag: 'Structural & Spatial',
     srv_renovation_title: 'Renovation & Remodeling',
@@ -203,7 +207,8 @@ const I18N_DICTIONARY = {
     s4_dt_coordinates: 'Map Coordinates',
     s4_dt_budget: 'Estimated Budget',
     s4_dt_prop_type: 'Property Type',
-    s4_dt_condition: 'Property Condition',
+    s4_dt_condition: 'Structural Condition',
+    s4_dt_finishing: 'Finishing Status',
     s4_dt_goal: 'Project Goal & Vision',
     s4_dt_rooms_breakdown: 'Rooms Breakdown',
     s4_photos_prefix: 'Property Photos',
@@ -215,7 +220,7 @@ const I18N_DICTIONARY = {
 
     // Validation & Toasts
     err_area_required: 'Please enter the total property area.',
-    err_area_invalid: 'Enter a valid area between 10 and 50,000.',
+    err_area_invalid: 'Enter a valid numeric area between 10 and 50,000.',
     err_rooms_required: 'Please enter the number of rooms.',
     err_rooms_numeric: 'Number of rooms must be a whole number.',
     err_rooms_min: 'At least 1 room is required.',
@@ -231,8 +236,9 @@ const I18N_DICTIONARY = {
     err_prop_type_required: 'Please select a property type.',
     err_goal_required: 'Please describe your project goal.',
     err_goal_min: 'Please provide at least 10 characters describing your goal.',
-    err_condition_required: 'Please select the property condition.',
-    err_photo_min_required: 'Please upload between 1 and 5 property photos (JPG, PNG, WEBP).',
+    err_condition_required: 'Please select the structural condition.',
+    err_finishing_required: 'Please select the finishing status.',
+    err_photo_max_exceeded: 'You can upload up to 5 property photos (JPG, PNG, WEBP).',
     err_photo_type: 'Only JPG, PNG, and WEBP image formats are allowed.',
     err_service_required: 'Please select a consultation or execution service.',
     err_style_required: 'Please select a preferred architectural style.',
@@ -321,7 +327,7 @@ const I18N_DICTIONARY = {
     s1_structural_section_title: 'Structural Condition',
     s1_finishing_section_title: 'Finishing Status',
     s1_upload_title: 'رفع صور العقار',
-    s1_upload_sub: 'من ١ إلى ٥ صور واضحة (JPG, PNG, WEBP) · انقر أو اسحب وأفلت',
+    s1_upload_sub: 'حتى ٥ صور واضحة (JPG, PNG, WEBP) · اختياري · انقر أو اسحب وأفلت',
     s1_load_samples: 'تحميل صور نموذجية',
     s1_replace_photo: 'استبدال',
     s1_remove_photo_aria: 'حذف الصورة',
@@ -365,6 +371,10 @@ const I18N_DICTIONARY = {
     s2_status_selected: 'النطاق المختار',
     s2_status_select: 'اختر الخدمة',
 
+    srv_full_design_tag: 'تصميم معماري شامل',
+    srv_full_design_title: 'Full Design',
+    srv_full_design_desc: 'تخطيط معماري متكامل، تصميم داخلي، تحديد المواد، وتنسيق نهائي شامل.',
+
     srv_interior_design_tag: 'تصميم مكاني وداخلي',
     srv_interior_design_title: 'Interior Design',
     srv_interior_design_desc: 'توزيع الفراغات، مفاهيم النجارة المخصصة، تدرج الإضاءة، ولوحات المواد.',
@@ -375,7 +385,7 @@ const I18N_DICTIONARY = {
 
     srv_painting_tag: 'أسطح وألوان',
     srv_painting_title: 'Painting & Wall Finishes',
-    srv_painting_design_desc: 'دهانات الجير، التكسية المعدنية، جداول الألوان، وضبط اللمعان بين الغرف.',
+    srv_painting_desc: 'دهانات الجير، التكسية المعدنية، جداول الألوان، وضبط اللمعان بين الغرف.',
 
     srv_renovation_tag: 'إنشائي وتطويري',
     srv_renovation_title: 'Renovation & Remodeling',
@@ -439,7 +449,8 @@ const I18N_DICTIONARY = {
     s4_dt_coordinates: 'إحداثيات الخريطة',
     s4_dt_budget: 'الميزانية التقديرية',
     s4_dt_prop_type: 'نوع العقار',
-    s4_dt_condition: 'حالة العقار',
+    s4_dt_condition: 'الحالة الإنشائية',
+    s4_dt_finishing: 'حالة التشطيب',
     s4_dt_goal: 'هدف المشروع والرؤية',
     s4_dt_rooms_breakdown: 'تفصيل الغرف',
     s4_photos_prefix: 'صور العقار',
@@ -451,7 +462,7 @@ const I18N_DICTIONARY = {
 
     // Validation & Toasts
     err_area_required: 'يرجى إدخال إجمالي مساحة العقار.',
-    err_area_invalid: 'أدخل مساحة صحيحة بين 10 و 50,000.',
+    err_area_invalid: 'أدخل مساحة رقمية صحيحة بين 10 و 50,000.',
     err_rooms_required: 'يرجى إدخال عدد الغرف.',
     err_rooms_numeric: 'يجب أن يكون عدد الغرف رقماً صحيحاً.',
     err_rooms_min: 'يجب إدخال غرفة واحدة على الأقل.',
@@ -467,8 +478,9 @@ const I18N_DICTIONARY = {
     err_prop_type_required: 'يرجى اختيار نوع العقار.',
     err_goal_required: 'يرجى وصف هدف المشروع.',
     err_goal_min: 'يرجى كتابة 10 أحرف على الأقل لوصف هدف المشروع.',
-    err_condition_required: 'يرجى اختيار حالة العقار.',
-    err_photo_min_required: 'يرجى رفع ما بين 1 إلى 5 صور للعقار (JPG, PNG, WEBP).',
+    err_condition_required: 'يرجى اختيار الحالة الإنشائية للعقار.',
+    err_finishing_required: 'يرجى اختيار حالة التشطيب للعقار.',
+    err_photo_max_exceeded: 'يمكنك رفع 5 صور كحد أقصى للعقار (JPG, PNG, WEBP).',
     err_photo_type: 'يُسمح فقط بملفات الصور من نوع JPG و PNG و WEBP.',
     err_service_required: 'يرجى اختيار خدمة استشارية أو تنفيذية.',
     err_style_required: 'يرجى اختيار الطراز المعماري المفضل.',
@@ -490,7 +502,6 @@ const I18N_DICTIONARY = {
   },
 };
 
-const MIN_PROPERTY_PHOTOS = 1;
 const MAX_PROPERTY_PHOTOS = 5;
 
 function getInitialLang() {
@@ -533,7 +544,7 @@ function getRoomTypeOptions() {
   ];
 }
 
-function getPropertyConditions() {
+function getStructuralConditions() {
   return [
     {
       value: 'New House',
@@ -545,6 +556,11 @@ function getPropertyConditions() {
       title: t('cond_needs_renovation_title'),
       description: t('cond_needs_renovation_desc'),
     },
+  ];
+}
+
+function getFinishingStatuses() {
+  return [
     {
       value: 'Shell',
       title: t('cond_shell_title'),
@@ -563,8 +579,24 @@ function getPropertyConditions() {
   ];
 }
 
+function getPropertyConditions() {
+  return [...getStructuralConditions(), ...getFinishingStatuses()];
+}
+
 function getServicesData() {
   return [
+    {
+      id: 'Full Design',
+      title: t('srv_full_design_title'),
+      tag: t('srv_full_design_tag'),
+      description: t('srv_full_design_desc'),
+      svg: `<svg viewBox="0 0 120 84" fill="none" style="width:100%;height:100%">
+        <path d="M22 66V32L60 14L98 32V66" stroke="#4A3525" stroke-width="1.2"/>
+        <rect x="34" y="40" width="22" height="26" stroke="#4A3525" stroke-width="1.2"/>
+        <rect x="64" y="40" width="22" height="16" stroke="#B28C67" stroke-width="1.2"/>
+        <line x1="16" y1="66" x2="104" y2="66" stroke="#B28C67" stroke-width="1.2"/>
+      </svg>`,
+    },
     {
       id: 'Interior Design',
       title: t('srv_interior_design_title'),
@@ -713,6 +745,13 @@ const SAMPLE_PROPERTY_PHOTOS = [
 const ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 const ALLOWED_IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
 
+function sanitizeDecimalInput(raw) {
+  const cleaned = String(raw ?? '').replace(/[^0-9.]/g, '');
+  const dotIdx = cleaned.indexOf('.');
+  if (dotIdx === -1) return cleaned;
+  return cleaned.slice(0, dotIdx + 1) + cleaned.slice(dotIdx + 1).replace(/\./g, '');
+}
+
 function createEmptyRoom(index) {
   return {
     room_number: index + 1,
@@ -771,7 +810,8 @@ const projectState = {
   latitude: null,
   longitude: null,
   budget: '',
-  houseCondition: '',
+  propertyCondition: '',
+  finishingStatus: '',
   propertyType: '',
   projectGoal: '',
   uploadedPhotos: [],
@@ -920,7 +960,12 @@ function getPropertyTypeLabel(val) {
 }
 
 function getPropertyConditionLabel(val) {
-  const found = getPropertyConditions().find((opt) => opt.value === val);
+  const found = getStructuralConditions().find((opt) => opt.value === val);
+  return found ? found.title : val;
+}
+
+function getFinishingStatusLabel(val) {
+  const found = getFinishingStatuses().find((opt) => opt.value === val);
   return found ? found.title : val;
 }
 
@@ -1038,13 +1083,16 @@ function validateStep1() {
   const goalErr = validateProjectGoalValue(projectState.projectGoal);
   if (goalErr) errors.projectGoal = goalErr;
 
-  if (!projectState.houseCondition) {
-    errors.houseCondition = t('err_condition_required');
-  } else if (
-    projectState.uploadedPhotos.length < MIN_PROPERTY_PHOTOS ||
-    projectState.uploadedPhotos.length > MAX_PROPERTY_PHOTOS
-  ) {
-    errors.uploadedPhotos = t('err_photo_min_required');
+  if (!projectState.propertyCondition) {
+    errors.propertyCondition = t('err_condition_required');
+  }
+
+  if (!projectState.finishingStatus) {
+    errors.finishingStatus = t('err_finishing_required');
+  }
+
+  if (projectState.uploadedPhotos.length > MAX_PROPERTY_PHOTOS) {
+    errors.uploadedPhotos = t('err_photo_max_exceeded');
   }
 
   if (realUploadFiles.length > 0) {
@@ -1129,12 +1177,15 @@ function buildAiReadyPayload() {
     budget: projectState.budget ? Number(projectState.budget) : null,
     floor_type: projectState.propertyType,
     project_goal: projectState.projectGoal.trim(),
-    house_condition: projectState.houseCondition,
+    property_condition: projectState.propertyCondition,
+    finishing_status: projectState.finishingStatus,
+    house_condition: projectState.propertyCondition,
     property_images_count: projectState.uploadedPhotos.length,
     property_images: projectState.uploadedPhotos.map((p, idx) => ({
       index: idx + 1,
       name: p.name,
-      condition: projectState.houseCondition || null,
+      condition: projectState.propertyCondition || null,
+      finishing_status: projectState.finishingStatus || null,
     })),
     service_type: projectState.selectedService,
     preferred_style: projectState.preferredStyle,
@@ -1457,8 +1508,6 @@ function renderRoomsBreakdownSection() {
 }
 
 function renderPropertyImagesSection() {
-  if (!projectState.houseCondition) return '';
-
   const err = projectState.validationErrors;
   const photosCount = projectState.uploadedPhotos.length;
   const canAddMore = photosCount < MAX_PROPERTY_PHOTOS;
@@ -1469,7 +1518,7 @@ function renderPropertyImagesSection() {
         <div>
           <h3 class="upload-title">
             ${t('s1_upload_title')}
-            <span class="group-badge optional">${photosCount} / ${MAX_PROPERTY_PHOTOS}</span>
+            <span class="group-badge optional">${t('badge_optional')} · ${photosCount} / ${MAX_PROPERTY_PHOTOS}</span>
           </h3>
           <p class="upload-sub">${t('s1_upload_sub')}</p>
         </div>
@@ -1525,12 +1574,11 @@ function renderPropertyImagesSection() {
   `;
 }
 
-function renderConditionCard(cond, hasError) {
-  const isSelected = projectState.houseCondition === cond.value;
+function renderConditionCard(cond, isSelected, hasError, dataAttr) {
   return `
     <button
       type="button"
-      data-condition="${escapeHtml(cond.value)}"
+      ${dataAttr}="${escapeHtml(cond.value)}"
       class="condition-card ${isSelected ? 'is-active' : ''} ${hasError ? 'has-error' : ''}"
     >
       <div class="condition-icon-box">
@@ -1556,14 +1604,8 @@ function renderStep1() {
   const err = projectState.validationErrors;
   const arrows = getArrows();
   const propertyTypes = getPropertyTypes();
-  const propertyConditions = getPropertyConditions();
-
-  const structuralConditions = propertyConditions.filter(
-    (c) => c.value === 'New House' || c.value === 'Needs Renovation'
-  );
-  const finishingConditions = propertyConditions.filter(
-    (c) => c.value === 'Shell' || c.value === 'Semi Finished' || c.value === 'Finished'
-  );
+  const structuralConditions = getStructuralConditions();
+  const finishingStatuses = getFinishingStatuses();
 
   return `
     <section class="animate-step">
@@ -1593,6 +1635,7 @@ function renderStep1() {
                   name="house_area"
                   type="text"
                   inputmode="decimal"
+                  pattern="^[0-9]+(\\.[0-9]+)?$"
                   placeholder="${escapeHtml(t('s1_area_placeholder'))}"
                   value="${escapeHtml(projectState.houseArea)}"
                   class="area-input"
@@ -1727,20 +1770,40 @@ function renderStep1() {
             <div class="condition-subsection">
               <h3 class="condition-subsection-title">${t('s1_structural_section_title')}</h3>
               <div class="condition-grid-2">
-                ${structuralConditions.map((cond) => renderConditionCard(cond, Boolean(err.houseCondition))).join('')}
+                ${structuralConditions
+                  .map((cond) =>
+                    renderConditionCard(
+                      cond,
+                      projectState.propertyCondition === cond.value,
+                      Boolean(err.propertyCondition),
+                      'data-structural-condition'
+                    )
+                  )
+                  .join('')}
               </div>
+              <input type="hidden" name="property_condition" value="${escapeHtml(projectState.propertyCondition)}" />
+              <input type="hidden" name="house_condition" value="${escapeHtml(projectState.propertyCondition)}" />
+              ${err.propertyCondition ? `<p class="error-text">${err.propertyCondition}</p>` : ''}
             </div>
 
             <div class="condition-subsection">
               <h3 class="condition-subsection-title">${t('s1_finishing_section_title')}</h3>
               <div class="condition-grid-3">
-                ${finishingConditions.map((cond) => renderConditionCard(cond, Boolean(err.houseCondition))).join('')}
+                ${finishingStatuses
+                  .map((cond) =>
+                    renderConditionCard(
+                      cond,
+                      projectState.finishingStatus === cond.value,
+                      Boolean(err.finishingStatus),
+                      'data-finishing-status'
+                    )
+                  )
+                  .join('')}
               </div>
+              <input type="hidden" name="finishing_status" value="${escapeHtml(projectState.finishingStatus)}" />
+              ${err.finishingStatus ? `<p class="error-text">${err.finishingStatus}</p>` : ''}
             </div>
           </div>
-
-          <input type="hidden" name="house_condition" value="${escapeHtml(projectState.houseCondition)}" />
-          ${err.houseCondition ? `<p class="error-text">${err.houseCondition}</p>` : ''}
 
           ${renderPropertyImagesSection()}
         </div>
@@ -1933,7 +1996,8 @@ function renderStep4() {
   const selectedPalette = getColorPreferences().find((c) => c.id === projectState.colorPreference);
   const selectedStyleObj = getStylesData().find((s) => s.id === projectState.preferredStyle);
   const propertyTypeLabel = getPropertyTypeLabel(projectState.propertyType);
-  const conditionLabel = getPropertyConditionLabel(projectState.houseCondition);
+  const conditionLabel = getPropertyConditionLabel(projectState.propertyCondition);
+  const finishingLabel = getFinishingStatusLabel(projectState.finishingStatus);
   const serviceLabel = getServiceLabel(projectState.selectedService);
   const styleLabel = getStyleLabel(projectState.preferredStyle);
   const colorLabel = getColorPreferenceLabel(projectState.colorPreference);
@@ -2000,7 +2064,11 @@ function renderStep4() {
               </div>
               <div class="summary-tile">
                 <dt class="summary-dt">${t('s4_dt_condition')}</dt>
-                <dd class="summary-dd-serif">${projectState.houseCondition ? escapeHtml(conditionLabel) : '—'}</dd>
+                <dd class="summary-dd-serif">${projectState.propertyCondition ? escapeHtml(conditionLabel) : '—'}</dd>
+              </div>
+              <div class="summary-tile">
+                <dt class="summary-dt">${t('s4_dt_finishing')}</dt>
+                <dd class="summary-dd-serif">${projectState.finishingStatus ? escapeHtml(finishingLabel) : '—'}</dd>
               </div>
             </div>
 
@@ -2029,22 +2097,20 @@ function renderStep4() {
               </div>
             ` : ''}
 
-            ${projectState.houseCondition ? `
-              <div style="margin-top:1rem;">
-                <p class="summary-dt" style="margin-bottom:0.5rem;">${t('s4_photos_prefix')} (${projectState.uploadedPhotos.length} / ${MAX_PROPERTY_PHOTOS})</p>
-                ${projectState.uploadedPhotos.length > 0 ? `
-                  <div class="photos-grid">
-                    ${projectState.uploadedPhotos.map((p) => `
-                      <div class="photo-thumb">
-                        <img src="${p.url}" alt="${escapeHtml(p.name)}" />
-                        <div class="photo-overlay"></div>
-                        <span class="photo-name">${escapeHtml(p.name)}</span>
-                      </div>
-                    `).join('')}
-                  </div>
-                ` : `<p class="upload-sub">${t('s4_no_photos')}</p>`}
-              </div>
-            ` : ''}
+            <div style="margin-top:1rem;">
+              <p class="summary-dt" style="margin-bottom:0.5rem;">${t('s4_photos_prefix')} (${projectState.uploadedPhotos.length} / ${MAX_PROPERTY_PHOTOS})</p>
+              ${projectState.uploadedPhotos.length > 0 ? `
+                <div class="photos-grid">
+                  ${projectState.uploadedPhotos.map((p) => `
+                    <div class="photo-thumb">
+                      <img src="${p.url}" alt="${escapeHtml(p.name)}" />
+                      <div class="photo-overlay"></div>
+                      <span class="photo-name">${escapeHtml(p.name)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<p class="upload-sub">${t('s4_no_photos')}</p>`}
+            </div>
           </div>
 
           <div>
@@ -2212,8 +2278,34 @@ function handlePhotoFiles(fileList, targetReplaceIdx = null) {
 }
 
 function attachStepListeners() {
-  document.getElementById('houseAreaInput')?.addEventListener('input', (e) => {
-    projectState.houseArea = e.target.value;
+  const houseAreaEl = document.getElementById('houseAreaInput');
+  houseAreaEl?.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const allowedControlKeys = [
+      'Backspace',
+      'Delete',
+      'Tab',
+      'Escape',
+      'Enter',
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowDown',
+      'Home',
+      'End',
+    ];
+    if (allowedControlKeys.includes(e.key)) return;
+    if (/^[0-9]$/.test(e.key)) return;
+    if (e.key === '.' && !String(e.target.value || '').includes('.')) return;
+    e.preventDefault();
+  });
+
+  houseAreaEl?.addEventListener('input', (e) => {
+    const sanitized = sanitizeDecimalInput(e.target.value);
+    if (e.target.value !== sanitized) {
+      e.target.value = sanitized;
+    }
+    projectState.houseArea = sanitized;
     delete projectState.validationErrors.houseArea;
     syncBackendPayload();
   });
@@ -2287,10 +2379,18 @@ function attachStepListeners() {
     syncBackendPayload();
   });
 
-  document.querySelectorAll('[data-condition]').forEach((btn) => {
+  document.querySelectorAll('[data-structural-condition]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      projectState.houseCondition = btn.dataset.condition;
-      delete projectState.validationErrors.houseCondition;
+      projectState.propertyCondition = btn.dataset.structuralCondition;
+      delete projectState.validationErrors.propertyCondition;
+      renderCurrentStep();
+    });
+  });
+
+  document.querySelectorAll('[data-finishing-status]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      projectState.finishingStatus = btn.dataset.finishingStatus;
+      delete projectState.validationErrors.finishingStatus;
       renderCurrentStep();
     });
   });
