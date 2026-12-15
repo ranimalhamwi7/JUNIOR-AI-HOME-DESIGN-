@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Services\Vision\RoomVisionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Exception;
 
 class RoomVisionController extends Controller
@@ -73,6 +71,7 @@ class RoomVisionController extends Controller
             return response()->json([
                 'message' => 'Room image edited successfully',
                 'project_id' => $project->project_id,
+                'display_description' => $result['display_description'],
                 'results' => $results,
             ], 200);
 

@@ -2,8 +2,6 @@
 
 namespace App\Services\Vision;
 
-use Illuminate\Http\UploadedFile;
-
 class RoomVisionService
 {
     protected VisionGeminiService $geminiService;
@@ -20,22 +18,23 @@ class RoomVisionService
 
     public function editRoom(array $images, string $userRequest): array
     {
-        // Step 1: Generate a detailed editing prompt using Gemini.
-        $editingPrompt = $this->geminiService->analyzeRoom(
+        // Step 1: Analyze room images and generate both descriptions.
+        $geminiResult = $this->geminiService->analyzeRoom(
             $images,
             $userRequest
         );
 
-        // Step 2: Edit the original images using Cloudflare.
+        // Step 2: Use the English editing prompt to edit images.
         $editedImages = $this->cloudflareService->editImages(
             $images,
-            $editingPrompt
+            $geminiResult['editing_prompt']
         );
 
-        // Step 3: Return the editing results.
+        // Step 3: Return the description and edited images.
         return [
             'success' => true,
-            'editing_prompt' => $editingPrompt,
+            'display_description' => $geminiResult['display_description'],
+            'editing_prompt' => $geminiResult['editing_prompt'],
             'results' => $editedImages,
         ];
     }
