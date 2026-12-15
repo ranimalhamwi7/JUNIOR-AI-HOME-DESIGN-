@@ -126,6 +126,8 @@
             <input type="hidden" name="longitude" id="archoraLongitudeInput" value="" />
             <input type="hidden" name="north_direction" id="archoraNorthDirectionInput" value="North" />
             <input type="hidden" name="rooms_breakdown" id="archoraRoomsBreakdownInput" value="" />
+            <input id="persistentPhotoInput" name="house_photos[]" type="file" multiple class="hidden" />
+
             <div id="step-container"></div>
         </form>
     </main>
@@ -142,7 +144,7 @@
         <span data-i18n="ask_ai_assistant">Ask AI Assistant</span>
     </a>
 
-    <!-- Redirect / Transition Overlay ("Generated Design Page") -->
+    <!-- Redirect / Transition Overlay ("Project Details Page") -->
     <div id="redirect-overlay" class="redirect-overlay hidden">
         <div class="redirect-card">
             <div class="corner-tl"></div>
@@ -159,11 +161,11 @@
                 </svg>
             </div>
 
-            <p class="redirect-eyebrow" data-i18n="redirect_eyebrow">Architectural Brief Registered</p>
-            <h2 class="redirect-heading" data-i18n="redirect_heading">Redirecting to Generated Design Page</h2>
+            <p class="redirect-eyebrow" data-i18n="redirect_eyebrow">Architectural Brief Saved</p>
+            <h2 class="redirect-heading" data-i18n="redirect_heading">Redirecting to Project Details</h2>
             <p id="redirect-subtext" class="redirect-subtext" data-i18n="redirect_subtext">
-                Transferring your spatial dimensions, material preferences, and project specifications to the ARCHORA
-                Synthesis Studio...
+                Saving your spatial dimensions, room breakdown, and project specifications to your ARCHORA project
+                record...
             </p>
 
             <div class="progress-track">
@@ -174,7 +176,7 @@
                 <div class="destination-pill">
                     <span class="meta-dot"></span>
                     <span data-i18n="destination_ready_prefix">Destination Ready:</span>
-                    <strong>/generated-design</strong>
+                    <strong id="redirectDestinationLabel">Project Details</strong>
                 </div>
                 <div class="redirect-actions">
                     <button type="button" id="returnToBriefBtn" class="btn-outline-sm" data-i18n="return_to_brief">

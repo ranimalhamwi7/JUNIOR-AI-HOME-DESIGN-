@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\AuthController;
 use App\Models\Project;
+use App\Http\Controllers\CreateProjectController;
 
 Route::view('/', 'landing.index')->name('home');
 
@@ -43,6 +44,10 @@ Route::get('/create-project', function () {
 })->middleware(['auth:web', 'role:client'])
     ->name('client.projects.create');
 
+Route::post('/create-project/save', [CreateProjectController::class, 'store'])
+    ->middleware(['auth:web', 'role:client'])
+    ->name('client.projects.store');
+
 Route::get('/my-projects', function (Request $request) {
 
     $client = $request->user()->client;
@@ -68,16 +73,20 @@ Route::get('/projects/{projectId}', function (Request $request, int $projectId) 
         ->projects()
         ->with([
             'house',
+            'house.images',
             'designs',
             'costEstimation',
             'proposals'
         ])
         ->where('project_id', $projectId)
         ->firstOrFail();
+    $house = $project->house;
+
+    $house->load('images');
 
     return view('client.project-details', [
         'project' => $project,
-        'house' => $project->house,
+        'house' => $house,
         'designs' => $project->designs,
         'costEstimation' => $project->costEstimation,
         'offers' => $project->proposals,

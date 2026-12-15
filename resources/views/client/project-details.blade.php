@@ -15,6 +15,112 @@
     <link
         href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap"
         rel="stylesheet">
+
+    <style>
+        .property-photos-subblock {
+            margin-top: 1.5rem;
+            padding-top: 1.35rem;
+            border-top: 1px solid var(--border-subtle, rgba(45, 42, 38, 0.1));
+        }
+
+        .property-photos-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .property-photos-count {
+            font-family: 'Inter', 'IBM Plex Sans Arabic', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--accent-bronze, #B28C67);
+            background-color: var(--bg-surface-soft, #F8F6F2);
+            border: 1px solid rgba(178, 140, 103, 0.28);
+            border-radius: 999px;
+            padding: 0.15rem 0.6rem;
+            line-height: 1.4;
+        }
+
+        .property-gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .property-gallery-grid--single {
+            grid-template-columns: minmax(220px, 340px);
+        }
+
+        .property-photo-card {
+            margin: 0;
+            background-color: var(--bg-surface-soft, #F8F6F2);
+            border: 1px solid var(--border-subtle, rgba(45, 42, 38, 0.12));
+            border-radius: 12px;
+            padding: 0.35rem;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .property-photo-card:hover {
+            border-color: rgba(178, 140, 103, 0.55);
+            transform: translateY(-1px);
+        }
+
+        .property-photo-card--single {
+            max-width: 340px;
+        }
+
+        .property-photo-frame {
+            width: 100%;
+            height: 200px;
+            min-height: 180px;
+            max-height: 220px;
+            overflow: hidden;
+            border-radius: 9px;
+            background-color: var(--bg-elevated, #E9E1D6);
+        }
+
+        .property-photo-img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 9px;
+        }
+
+        :root[data-theme="dark"] .property-photos-subblock,
+        [data-theme="dark"] .property-photos-subblock {
+            border-top-color: rgba(248, 246, 242, 0.1);
+        }
+
+        :root[data-theme="dark"] .property-photo-card,
+        [data-theme="dark"] .property-photo-card {
+            background-color: rgba(255, 255, 255, 0.03);
+            border-color: rgba(248, 246, 242, 0.12);
+        }
+
+        :root[data-theme="dark"] .property-photos-count,
+        [data-theme="dark"] .property-photos-count {
+            background-color: rgba(178, 140, 103, 0.12);
+        }
+
+        @media (max-width: 640px) {
+
+            .property-gallery-grid,
+            .property-gallery-grid--single {
+                grid-template-columns: 1fr;
+            }
+
+            .property-photo-frame {
+                height: 190px;
+                min-height: 180px;
+                max-height: 210px;
+            }
+        }
+    </style>
 </head>
 
 <body class="archora-body" data-page="project-details">
@@ -138,7 +244,8 @@
                 @endif
             </h1>
             <p class="dossier-page-subtitle" data-i18n="page.subtitle">
-                Architectural specifications, generated designs, cost estimation, client request, and company offers.
+                Architectural specifications, rooms breakdown, vision generation, cost estimation, client request, and
+                company offers.
             </p>
         </div>
 
@@ -331,24 +438,166 @@
                         backend integration.</p>
                 </div>
             @endif
+
+            @if ($house && $house->images()->count())
+                @php
+                    $propertyImages = $house->images()->get();
+                    $isSinglePropertyPhoto = $propertyImages->count() === 1;
+                @endphp
+
+                <div class="property-photos-subblock" id="propertyPhotosGallery">
+                    <div class="property-photos-header">
+                        <span class="spec-label" data-i18n="sec02.photosTitle">Property Photos</span>
+                        <span class="property-photos-count">{{ $propertyImages->count() }}</span>
+                    </div>
+
+                    <div
+                        class="property-gallery-grid {{ $isSinglePropertyPhoto ? 'property-gallery-grid--single' : '' }}">
+                        @foreach ($propertyImages as $image)
+                            <figure
+                                class="property-photo-card {{ $isSinglePropertyPhoto ? 'property-photo-card--single' : '' }}">
+                                <div class="property-photo-frame">
+                                    <img src="{{ asset('storage/' . $image->image_path) }}" alt="Property Photo"
+                                        class="property-photo-img" loading="lazy">
+                                </div>
+                            </figure>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </section>
 
         {{-- =====================================================================
-             SECTION 03: GENERATED DESIGNS (DesignController)
+             SECTION 03: ROOMS BREAKDOWN
              ===================================================================== --}}
-        <section class="dossier-card" id="section-03-designs" aria-labelledby="title-03-designs">
+        <section class="dossier-card" id="section-03-rooms" aria-labelledby="title-03-rooms">
+            <div class="section-header">
+                <span class="section-code">03 //</span>
+                <h2 class="section-title" id="title-03-rooms" data-i18n="sec03Rooms.title">ROOMS BREAKDOWN</h2>
+            </div>
+
+            @php
+                $rawRoomsSource =
+                    $rooms ??
+                    (data_get($project ?? null, 'rooms') ??
+                        (data_get($houseObj ?? null, 'rooms') ??
+                            (data_get($project ?? null, 'rooms_breakdown') ??
+                                data_get($houseObj ?? null, 'rooms_breakdown', []))));
+
+                if (is_string($rawRoomsSource) && trim($rawRoomsSource) !== '') {
+                    $decodedRooms = json_decode($rawRoomsSource, true);
+                    $roomItems = is_array($decodedRooms) ? $decodedRooms : [];
+                } elseif (is_iterable($rawRoomsSource)) {
+                    $roomItems = is_array($rawRoomsSource) ? $rawRoomsSource : iterator_to_array($rawRoomsSource);
+                } else {
+                    $roomItems = [];
+                }
+            @endphp
+
+            @if (count($roomItems) > 0)
+                <div class="rooms-grid" id="roomsBreakdownGrid">
+                    @foreach ($roomItems as $index => $room)
+                        @php
+                            $roomNumber = data_get($room, 'room_number') ?? $index + 1;
+                            $roomType =
+                                data_get($room, 'room_type') ??
+                                (data_get($room, 'type') ?? (data_get($room, 'name') ?? ''));
+                            $roomLength =
+                                data_get($room, 'length_m') ??
+                                (data_get($room, 'length') ?? data_get($room, 'room_length'));
+                            $roomWidth =
+                                data_get($room, 'width_m') ??
+                                (data_get($room, 'width') ?? data_get($room, 'room_width'));
+                            $roomCalcArea =
+                                data_get($room, 'calculated_area_m2') ??
+                                (data_get($room, 'calculated_area') ?? data_get($room, 'area'));
+
+                            if (
+                                ($roomCalcArea === null || $roomCalcArea === '') &&
+                                is_numeric($roomLength) &&
+                                is_numeric($roomWidth)
+                            ) {
+                                $roomCalcArea = round((float) $roomLength * (float) $roomWidth, 2);
+                            }
+
+                            $roomNotes =
+                                data_get($room, 'details') ??
+                                (data_get($room, 'notes') ?? (data_get($room, 'description') ?? ''));
+                        @endphp
+
+                        <article class="room-dossier-card" data-room-index="{{ $index }}">
+                            <div class="room-dossier-top">
+                                <span class="room-dossier-code">
+                                    <span data-i18n="sec03Rooms.roomLabel">Room</span>
+                                    #{{ str_pad((string) $roomNumber, 2, '0', STR_PAD_LEFT) }}
+                                </span>
+                                @if ($roomCalcArea !== null && $roomCalcArea !== '')
+                                    <span class="room-area-pill">{{ $roomCalcArea }} m²</span>
+                                @endif
+                            </div>
+
+                            <div class="room-dossier-type-block">
+                                <span class="spec-label" data-i18n="sec03Rooms.roomType">Room Type</span>
+                                <h3 class="room-dossier-type">{{ $roomType !== '' ? $roomType : '—' }}</h3>
+                            </div>
+
+                            <dl class="room-dimensions-grid">
+                                <div class="room-dim-cell">
+                                    <dt class="spec-label" data-i18n="sec03Rooms.length">Length</dt>
+                                    <dd class="spec-value">
+                                        {{ $roomLength !== null && $roomLength !== '' ? $roomLength . ' m' : '—' }}
+                                    </dd>
+                                </div>
+
+                                <div class="room-dim-cell">
+                                    <dt class="spec-label" data-i18n="sec03Rooms.width">Width</dt>
+                                    <dd class="spec-value">
+                                        {{ $roomWidth !== null && $roomWidth !== '' ? $roomWidth . ' m' : '—' }}
+                                    </dd>
+                                </div>
+
+                                <div class="room-dim-cell room-dim-cell--highlight">
+                                    <dt class="spec-label" data-i18n="sec03Rooms.calculatedArea">Calculated Area</dt>
+                                    <dd class="spec-value spec-value--code">
+                                        {{ $roomCalcArea !== null && $roomCalcArea !== '' ? $roomCalcArea . ' m²' : '—' }}
+                                    </dd>
+                                </div>
+                            </dl>
+
+                            <div class="room-notes-block">
+                                <span class="spec-label" data-i18n="sec03Rooms.notes">Notes &amp; Details</span>
+                                <p class="room-notes-text">
+                                    {{ trim((string) $roomNotes) !== '' ? $roomNotes : '—' }}
+                                </p>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <div class="empty-state-box" id="emptyRoomsState">
+                    <p class="empty-state-title" data-i18n="sec03Rooms.emptyMessage">No room breakdown recorded for
+                        this project yet.</p>
+                </div>
+            @endif
+        </section>
+
+        {{-- =====================================================================
+             SECTION 04: VISION GENERATION (DesignController)
+             ===================================================================== --}}
+        <section class="dossier-card" id="section-04-vision" aria-labelledby="title-04-vision">
             <div class="section-header section-header--with-action">
                 <div class="section-header-left">
-                    <span class="section-code">03 //</span>
-                    <h2 class="section-title" id="title-03-designs" data-i18n="sec03.title">GENERATED DESIGNS</h2>
+                    <span class="section-code">04 //</span>
+                    <h2 class="section-title" id="title-04-vision" data-i18n="sec04Vision.title">VISION GENERATION
+                    </h2>
                 </div>
 
                 <form action="{{ $generateDesignActionUrl }}" method="POST" class="inline-action-form"
                     id="generateDesignForm">
                     @csrf
                     <button type="submit" class="btn-generate-primary" id="generateDesignBtn"
-                        data-i18n="sec03.generateDesign">
-                        Generate Design
+                        data-i18n="sec04Vision.generateVision">
+                        ✨ Generate Vision
                     </button>
                 </form>
             </div>
@@ -389,7 +638,7 @@
                             <div class="design-card-body">
                                 @if (!empty($designTypeVal))
                                     <div class="design-meta-top">
-                                        <span class="design-type-label" data-i18n="sec03.designType">Design
+                                        <span class="design-type-label" data-i18n="sec04Vision.designType">Design
                                             Type</span>
                                         <h3 class="design-type-value">{{ $designTypeVal }}</h3>
                                     </div>
@@ -400,7 +649,7 @@
                                         @if ($genDateFormatted !== '')
                                             <div class="design-date-group">
                                                 <span class="design-date-label"
-                                                    data-i18n="sec03.generatedDate">Generated Date</span>
+                                                    data-i18n="sec04Vision.generatedDate">Generated Date</span>
                                                 <time class="design-date-value"
                                                     datetime="{{ $rawGenDate }}">{{ $genDateFormatted }}</time>
                                             </div>
@@ -408,7 +657,7 @@
 
                                         @if (!empty($model3dUrl))
                                             <a href="{{ $model3dUrl }}" target="_blank" rel="noopener noreferrer"
-                                                class="btn-text-link" data-i18n="sec03.view3dModel">
+                                                class="btn-text-link" data-i18n="sec04Vision.view3dModel">
                                                 View 3D Model &rarr;
                                             </a>
                                         @endif
@@ -420,18 +669,56 @@
                 </div>
             @else
                 <div class="empty-state-box empty-state-box--designs" id="emptyDesignsState">
-                    <p class="empty-state-title" data-i18n="sec03.emptyMessage">No designs generated yet.</p>
+                    <span class="empty-state-rule" aria-hidden="true"></span>
+                    <p class="empty-state-title" data-i18n="sec04Vision.emptyMessage">No vision has been generated
+                        yet.</p>
+                    <p class="empty-state-caption" data-i18n="sec04Vision.emptyCaption">
+                        Use the action above to prepare an architectural vision dossier for this property.
+                    </p>
                 </div>
             @endif
+
+            <div class="vision-placeholders-grid" id="visionPlaceholdersGrid">
+                <div class="vision-preview-placeholder" id="visionPreviewPlaceholder">
+                    <span class="meta-label" data-i18n="sec04Vision.previewLabel">Vision Preview Placeholder</span>
+                    <div class="vision-preview-canvas">
+                        <span class="vision-preview-badge" data-i18n="sec04Vision.previewBadge">AWAITING VISION
+                            RENDER</span>
+                        <p class="vision-preview-title" data-i18n="sec04Vision.previewTitle">Vision Preview
+                            Placeholder</p>
+                        <p class="vision-preview-caption" data-i18n="sec04Vision.previewCaption">
+                            Generated architectural renders and spatial previews will appear here once enabled.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="vision-specs-stack">
+                    <div class="vision-detail-box" id="visionDescriptionPlaceholder">
+                        <span class="meta-label" data-i18n="sec04Vision.descriptionLabel">Vision Description</span>
+                        <p class="vision-detail-copy" data-i18n="sec04Vision.descriptionPlaceholder">
+                            Spatial atmosphere, daylighting composition, and architectural narrative will be presented
+                            here after vision generation.
+                        </p>
+                    </div>
+
+                    <div class="vision-detail-box" id="recommendedMaterialsPlaceholder">
+                        <span class="meta-label" data-i18n="sec04Vision.materialsLabel">Recommended Materials</span>
+                        <p class="vision-detail-copy" data-i18n="sec04Vision.materialsPlaceholder">
+                            Curated stone, timber, wall finishes, and tactile surface recommendations will appear here
+                            once generated.
+                        </p>
+                    </div>
+                </div>
+            </div>
         </section>
 
         {{-- =====================================================================
-             SECTION 04: COST ESTIMATION (CostEstimationController)
+             SECTION 05: COST ESTIMATION (CostEstimationController)
              ===================================================================== --}}
-        <section class="dossier-card" id="section-04-cost" aria-labelledby="title-04-cost">
+        <section class="dossier-card" id="section-05-cost" aria-labelledby="title-05-cost">
             <div class="section-header">
-                <span class="section-code">04 //</span>
-                <h2 class="section-title" id="title-04-cost" data-i18n="sec04.title">COST ESTIMATION</h2>
+                <span class="section-code">05 //</span>
+                <h2 class="section-title" id="title-05-cost" data-i18n="sec05.title">COST ESTIMATION</h2>
             </div>
 
             @php
@@ -457,54 +744,54 @@
                 <div class="cost-breakdown-list">
                     @if ($paintingCostVal !== null && $paintingCostVal !== '')
                         <div class="cost-line">
-                            <span class="cost-line-label" data-i18n="sec04.paintingCost">Painting Cost</span>
+                            <span class="cost-line-label" data-i18n="sec05.paintingCost">Painting Cost</span>
                             <span class="cost-line-amount" id="costPainting">{{ $paintingCostVal }}</span>
                         </div>
                     @endif
 
                     @if ($renovationCostVal !== null && $renovationCostVal !== '')
                         <div class="cost-line">
-                            <span class="cost-line-label" data-i18n="sec04.renovationCost">Renovation Cost</span>
+                            <span class="cost-line-label" data-i18n="sec05.renovationCost">Renovation Cost</span>
                             <span class="cost-line-amount" id="costRenovation">{{ $renovationCostVal }}</span>
                         </div>
                     @endif
 
                     @if ($furnishingCostVal !== null && $furnishingCostVal !== '')
                         <div class="cost-line">
-                            <span class="cost-line-label" data-i18n="sec04.furnishingCost">Furnishing Cost</span>
+                            <span class="cost-line-label" data-i18n="sec05.furnishingCost">Furnishing Cost</span>
                             <span class="cost-line-amount" id="costFurnishing">{{ $furnishingCostVal }}</span>
                         </div>
                     @endif
 
                     @if ($designCostVal !== null && $designCostVal !== '')
                         <div class="cost-line">
-                            <span class="cost-line-label" data-i18n="sec04.designCost">Design Cost</span>
+                            <span class="cost-line-label" data-i18n="sec05.designCost">Design Cost</span>
                             <span class="cost-line-amount" id="costDesign">{{ $designCostVal }}</span>
                         </div>
                     @endif
 
                     @if ($totalCostVal !== null && $totalCostVal !== '')
                         <div class="cost-total-row" id="costTotalRow">
-                            <span class="cost-total-label" data-i18n="sec04.totalCost">Total Cost</span>
+                            <span class="cost-total-label" data-i18n="sec05.totalCost">Total Cost</span>
                             <span class="cost-total-amount" id="costTotal">{{ $totalCostVal }}</span>
                         </div>
                     @endif
                 </div>
             @else
                 <div class="empty-state-box" id="emptyCostState">
-                    <p class="empty-state-title" data-i18n="sec04.emptyMessage">Cost estimation will appear after
+                    <p class="empty-state-title" data-i18n="sec05.emptyMessage">Cost estimation will appear after
                         project analysis.</p>
                 </div>
             @endif
         </section>
 
         {{-- =====================================================================
-             SECTION 05: CLIENT REQUEST
+             SECTION 06: CLIENT REQUEST
              ===================================================================== --}}
-        <section class="dossier-card" id="section-05-request" aria-labelledby="title-05-request">
+        <section class="dossier-card" id="section-06-request" aria-labelledby="title-06-request">
             <div class="section-header">
-                <span class="section-code">05 //</span>
-                <h2 class="section-title" id="title-05-request" data-i18n="sec05.title">CLIENT REQUEST</h2>
+                <span class="section-code">06 //</span>
+                <h2 class="section-title" id="title-06-request" data-i18n="sec06.title">CLIENT REQUEST</h2>
             </div>
 
             @php
@@ -551,7 +838,7 @@
 
                     @if ($reqPublishDate !== '')
                         <div class="request-footer-meta">
-                            <span class="meta-label" data-i18n="sec05.publishDate">Publish Date</span>
+                            <span class="meta-label" data-i18n="sec06.publishDate">Publish Date</span>
                             <time class="meta-value" id="clientRequestPublishDate"
                                 datetime="{{ $reqRawDate }}">{{ $reqPublishDate }}</time>
                         </div>
@@ -559,18 +846,18 @@
                 </div>
             @else
                 <div class="empty-state-box" id="emptyRequestState">
-                    <p class="empty-state-title" data-i18n="sec05.noRequest">No client request available.</p>
+                    <p class="empty-state-title" data-i18n="sec06.noRequest">No client request available.</p>
                 </div>
             @endif
         </section>
 
         {{-- =====================================================================
-             SECTION 06: COMPANY OFFERS (ProposalController)
+             SECTION 07: COMPANY OFFERS (ProposalController)
              ===================================================================== --}}
-        <section class="dossier-card dossier-card--offers" id="section-06-offers" aria-labelledby="title-06-offers">
+        <section class="dossier-card dossier-card--offers" id="section-07-offers" aria-labelledby="title-07-offers">
             <div class="section-header">
-                <span class="section-code">06 //</span>
-                <h2 class="section-title" id="title-06-offers" data-i18n="sec06.title">COMPANY OFFERS</h2>
+                <span class="section-code">07 //</span>
+                <h2 class="section-title" id="title-07-offers" data-i18n="sec07.title">COMPANY OFFERS</h2>
             </div>
 
             @php
@@ -640,7 +927,7 @@
                             <div class="offer-terms-row">
                                 @if ($offeredPrice !== null && $offeredPrice !== '')
                                     <div class="offer-term-cell">
-                                        <span class="meta-label" data-i18n="sec06.offeredPrice">Offered Price</span>
+                                        <span class="meta-label" data-i18n="sec07.offeredPrice">Offered Price</span>
                                         <span class="offer-term-value offer-price"
                                             data-offer-field="offered_price">{{ $offeredPrice }}</span>
                                     </div>
@@ -648,7 +935,7 @@
 
                                 @if (!empty($executionDuration))
                                     <div class="offer-term-cell">
-                                        <span class="meta-label" data-i18n="sec06.executionDuration">Execution
+                                        <span class="meta-label" data-i18n="sec07.executionDuration">Execution
                                             Duration</span>
                                         <span class="offer-term-value"
                                             data-offer-field="execution_duration">{{ $executionDuration }}</span>
@@ -656,7 +943,7 @@
                                 @endif
 
                                 <div class="offer-term-cell">
-                                    <span class="meta-label" data-i18n="sec06.offerStatus">Offer Status</span>
+                                    <span class="meta-label" data-i18n="sec07.offerStatus">Offer Status</span>
                                     <span class="offer-term-value" data-offer-status-text>{{ $offerStatusRaw }}</span>
                                 </div>
                             </div>
@@ -665,13 +952,13 @@
                                 <div class="offer-actions" data-offer-actions>
                                     <button type="button" class="btn-atelier-primary" data-offer-action="accept"
                                         data-offer-id="{{ $offerId ?? '' }}" data-action-url="{{ $acceptEndpoint }}"
-                                        data-i18n="sec06.acceptOffer">
+                                        data-i18n="sec07.acceptOffer">
                                         Accept Offer
                                     </button>
 
                                     <button type="button" class="btn-atelier-outline" data-offer-action="reject"
                                         data-offer-id="{{ $offerId ?? '' }}" data-action-url="{{ $rejectEndpoint }}"
-                                        data-i18n="sec06.rejectOffer">
+                                        data-i18n="sec07.rejectOffer">
                                         Reject Offer
                                     </button>
                                 </div>
@@ -682,8 +969,8 @@
             @else
                 <div class="empty-state-box empty-state-box--offers" id="emptyOffersState">
                     <span class="empty-state-rule" aria-hidden="true"></span>
-                    <p class="empty-state-title" data-i18n="sec06.noOffers">No company offers available.</p>
-                    <p class="empty-state-caption" data-i18n="sec06.noOffersCaption">
+                    <p class="empty-state-title" data-i18n="sec07.noOffers">No company offers available.</p>
+                    <p class="empty-state-caption" data-i18n="sec07.noOffersCaption">
                         Proposals submitted by architectural and contracting studios will be reviewed here once
                         available.
                     </p>

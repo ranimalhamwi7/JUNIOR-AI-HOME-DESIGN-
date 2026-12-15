@@ -1,19 +1,19 @@
 // =========================================================================
-// ARCHORA — CREATE PROJECT STEP WIZARD & AI BRIEF CONTROLLER
+// ARCHORA — CREATE PROJECT STEP WIZARD & PROJECT BRIEF CONTROLLER
 // =========================================================================
 
 const STEP_META_EN = [
   { num: 1, code: '01', label: 'Property & Scope', coordinate: 'SECTION 01 // SPATIAL & PROPERTY PARAMETERS' },
   { num: 2, code: '02', label: 'Services', coordinate: 'SECTION 02 // CONSULTATION & EXECUTION SERVICES' },
   { num: 3, code: '03', label: 'Style & Palette', coordinate: 'SECTION 03 // AESTHETIC & MATERIAL DIRECTION' },
-  { num: 4, code: '04', label: 'Summary', coordinate: 'SECTION 04 // ARCHITECTURAL DOSSIER & SYNTHESIS' },
+  { num: 4, code: '04', label: 'Summary', coordinate: 'SECTION 04 // ARCHITECTURAL DOSSIER & SAVE' },
 ];
 
 const STEP_META_AR = [
   { num: 1, code: '٠١', label: 'العقار والنطاق', coordinate: 'القسم ٠١ // المعايير المكانية والعقارية' },
   { num: 2, code: '٠٢', label: 'الخدمات', coordinate: 'القسم ٠٢ // الخدمات الاستشارية والتنفيذية' },
   { num: 3, code: '٠٣', label: 'الطراز والألوان', coordinate: 'القسم ٠٣ // التوجه الجمالي والمواد' },
-  { num: 4, code: '٠٤', label: 'الملخص', coordinate: 'القسم ٠٤ // الملف المعماري والتوليد' },
+  { num: 4, code: '٠٤', label: 'الملخص', coordinate: 'القسم ٠٤ // الملف المعماري والحفظ' },
 ];
 
 const I18N_DICTIONARY = {
@@ -27,10 +27,10 @@ const I18N_DICTIONARY = {
     dossier_ref: 'DOSSIER REF: ARC-2026-84',
     private_client_onboarding: 'PRIVATE CLIENT ONBOARDING',
     ask_ai_assistant: 'Ask AI Assistant',
-    redirect_eyebrow: 'Architectural Brief Registered',
-    redirect_heading: 'Redirecting to Generated Design Page',
+    redirect_eyebrow: 'Architectural Brief Saved',
+    redirect_heading: 'Redirecting to Project Details',
     redirect_subtext:
-      'Transferring your spatial dimensions, material preferences, and project specifications to the ARCHORA Synthesis Studio...',
+      'Saving your spatial dimensions, room breakdown, and project specifications to your ARCHORA project record...',
     destination_ready_prefix: 'Destination Ready:',
     return_to_brief: 'Return to Project Brief',
     start_fresh: 'Start New Consultation',
@@ -39,7 +39,7 @@ const I18N_DICTIONARY = {
     btn_next_step: 'Next Step',
     btn_back: 'Back',
     btn_edit: 'Edit',
-    btn_generate_design: 'Generate Design',
+    btn_save_project: 'Save Project',
 
     // Step 1
     s1_eyebrow: '01 · Property & Scope',
@@ -193,10 +193,10 @@ const I18N_DICTIONARY = {
 
     // Step 4
     s4_eyebrow: '04 · Summary',
-    s4_title: 'Architectural Dossier & Synthesis',
-    s4_desc: 'Review your project parameters before generating your spatial design brief.',
+    s4_title: 'Architectural Dossier & Save',
+    s4_desc: 'Review your project parameters before saving your project brief.',
     s4_banner_title: 'ARCHORA Project Specification Dossier',
-    s4_banner_tag: 'READY FOR AI SYNTHESIS',
+    s4_banner_tag: 'READY TO SAVE PROJECT',
     s4_badge_verified: 'Brief Verified',
     s4_sec1_title: 'Spatial & Property Parameters',
     s4_sec2_title: 'Selected Service',
@@ -269,10 +269,10 @@ const I18N_DICTIONARY = {
     dossier_ref: 'مرجع الملف: ARC-2026-84',
     private_client_onboarding: 'تسجيل العملاء الخاص',
     ask_ai_assistant: 'اسأل مساعد الذكاء الاصطناعي',
-    redirect_eyebrow: 'تم تسجيل الموجز المعماري',
-    redirect_heading: 'جارٍ الانتقال إلى صفحة التصميم المُولّد',
+    redirect_eyebrow: 'تم حفظ الموجز المعماري',
+    redirect_heading: 'جارٍ الانتقال إلى تفاصيل المشروع',
     redirect_subtext:
-      'يتم الآن نقل الأبعاد المكانية وتفضيلات المواد ومواصفات المشروع إلى استوديو التوليد في أركورا...',
+      'يتم الآن حفظ الأبعاد المكانية وتفاصيل الغرف ومواصفات المشروع في سجل مشروعك على أركورا...',
     destination_ready_prefix: 'الوجهة جاهزة:',
     return_to_brief: 'العودة إلى موجز المشروع',
     start_fresh: 'بدء استشارة جديدة',
@@ -281,7 +281,7 @@ const I18N_DICTIONARY = {
     btn_next_step: 'الخطوة التالية',
     btn_back: 'رجوع',
     btn_edit: 'تعديل',
-    btn_generate_design: 'توليد التصميم',
+    btn_save_project: 'حفظ المشروع',
 
     // Step 1
     s1_eyebrow: '٠١ · العقار والنطاق',
@@ -435,10 +435,10 @@ const I18N_DICTIONARY = {
 
     // Step 4
     s4_eyebrow: '٠٤ · الملخص',
-    s4_title: 'الملف المعماري والتوليد',
-    s4_desc: 'راجع بيانات مشروعك قبل توليد موجز التصميم المكاني.',
+    s4_title: 'الملف المعماري وحفظ المشروع',
+    s4_desc: 'راجع بيانات مشروعك قبل حفظ موجز المشروع.',
     s4_banner_title: 'ملف مواصفات مشروع أركورا',
-    s4_banner_tag: 'جاهز للتوليد بالذكاء الاصطناعي',
+    s4_banner_tag: 'جاهز لحفظ المشروع',
     s4_badge_verified: 'تم التحقق من الموجز',
     s4_sec1_title: 'المعايير المكانية والعقارية',
     s4_sec2_title: 'الخدمة المختارة',
@@ -739,16 +739,16 @@ function getColorPreferences() {
 const SAMPLE_PROPERTY_PHOTOS = [
   {
     name: 'Living_Room_Elevation.jpg',
-    url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=75'
+    url: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=75',
   },
   {
     name: 'Kitchen_Spatial_Layout.jpg',
-    url: 'https://images.unsplash.com/photo-1556912173-3bb406ef7e77?auto=format&fit=crop&w=400&q=75'
+    url: 'https://images.unsplash.com/photo-1556912173-3bb406ef7e77?auto=format&fit=crop&w=400&q=75',
   },
   {
     name: 'Primary_Room_Daylight.jpg',
-    url: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=400&q=75'
-  }
+    url: 'https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=400&q=75',
+  },
 ];
 
 const ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -940,7 +940,7 @@ function getArrows() {
 }
 
 // =========================================================================
-// UTILITIES & VALIDATION (TRIGGERED ONLY ON NEXT STEP / GENERATE DESIGN)
+// UTILITIES & VALIDATION (TRIGGERED ON NEXT STEP / SAVE PROJECT)
 // =========================================================================
 
 function showAtelierToast(title, message) {
@@ -1148,7 +1148,7 @@ function validateStep3() {
   return valid;
 }
 
-function validateAllBeforeGenerate() {
+function validateAllBeforeSave() {
   projectState.validationErrors = {};
   const s1 = validateStep1();
   const s2 = validateStep2();
@@ -2183,9 +2183,9 @@ function renderStep4() {
           <span>${arrows.back}</span>
           <span>${t('btn_back')}</span>
         </button>
-        <button type="button" id="generateDesignBtn" class="btn-generate">
-          <span>${t('btn_generate_design')}</span>
-          <span>✦</span>
+        <button type="button" id="saveProjectBtn" class="btn-save btn-generate">
+          <span>${t('btn_save_project')}</span>
+          <span>✓</span>
         </button>
       </div>
     </section>
@@ -2294,6 +2294,157 @@ function handlePhotoFiles(fileList, targetReplaceIdx = null) {
   });
 
   renderCurrentStep();
+}
+
+function buildProjectFormData(form) {
+  const formData = new FormData();
+  const payload = buildAiReadyPayload();
+
+  const csrfFromMeta = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  const csrfFromForm = form?.querySelector('input[name="_token"]')?.value || '';
+  const csrfToken = csrfFromMeta || csrfFromForm;
+  if (csrfToken) {
+    formData.append('_token', csrfToken);
+  }
+
+  if (form) {
+    form.querySelectorAll('input[name], select[name], textarea[name]').forEach((field) => {
+      if (field.type === 'file' || field.name === '_token') return;
+      if (field.value !== undefined && field.value !== null && field.value !== '') {
+        formData.append(field.name, field.value);
+      }
+    });
+  }
+
+  formData.set('payload', JSON.stringify(payload));
+  formData.set('area', payload.area !== null ? String(payload.area) : '');
+  formData.set('house_area', payload.area !== null ? String(payload.area) : '');
+  formData.set('area_unit', payload.area_unit || 'm²');
+  formData.set('number_of_rooms', payload.numberofrooms !== null ? String(payload.numberofrooms) : '');
+  formData.set('rooms', JSON.stringify(payload.rooms));
+  formData.set('location', payload.location || '');
+  formData.set('location_name', payload.location_name || '');
+  if (payload.latitude !== null) formData.set('latitude', String(payload.latitude));
+  if (payload.longitude !== null) formData.set('longitude', String(payload.longitude));
+  formData.set('budget', payload.budget !== null ? String(payload.budget) : '');
+  formData.set('property_type', payload.floor_type || '');
+  formData.set('floor_type', payload.floor_type || '');
+  formData.set('project_goal', payload.project_goal || '');
+  formData.set('property_condition', payload.property_condition || '');
+  formData.set('house_condition', payload.house_condition || '');
+  formData.set('finishing_status', payload.finishing_status || '');
+  formData.set('service_type', payload.service_type || '');
+  formData.set('preferred_style', payload.preferred_style || '');
+  formData.set('color_preference', payload.color_preference || '');
+
+  const validFiles = realUploadFiles.filter((file) => file instanceof File);
+  validFiles.forEach((file) => {
+    formData.append('house_photos[]', file, file.name);
+  });
+
+  return formData;
+}
+
+async function submitProjectToBackend() {
+  const form = document.getElementById('archoraCreateProjectForm');
+  const saveBtn = document.getElementById('saveProjectBtn');
+  syncBackendPayload();
+
+  const actionAttr = (form?.getAttribute('action') || '').trim();
+  const targetUrl = actionAttr && actionAttr !== '#' ? actionAttr : (form?.dataset.generatedUrl || '');
+
+  if (targetUrl) {
+    if (saveBtn) saveBtn.disabled = true;
+
+    try {
+      const formData = buildProjectFormData(form);
+      const response = await fetch(targetUrl, {
+        method: (form?.getAttribute('method') || 'POST').toUpperCase(),
+        headers: {
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: formData,
+        credentials: 'same-origin',
+      });
+
+      const contentType = response.headers.get('content-type') || '';
+      const responseData = contentType.includes('application/json')
+        ? await response.json().catch(() => ({}))
+        : {};
+
+      if (!response.ok) {
+        const firstValidationError =
+          responseData?.errors && typeof responseData.errors === 'object'
+            ? Object.values(responseData.errors).flat()[0]
+            : null;
+        throw new Error(firstValidationError || responseData?.message || `HTTP ${response.status}`);
+      }
+
+      const redirectTarget =
+        responseData?.redirect_url ||
+        responseData?.redirect ||
+        responseData?.url ||
+        (response.redirected ? response.url : null);
+
+      if (redirectTarget) {
+        window.location.assign(redirectTarget);
+        return;
+      }
+
+      const overlay = document.getElementById('redirect-overlay');
+      const bar = document.getElementById('synthesis-bar');
+      const completeBox = document.getElementById('redirect-complete-box');
+      const destLabel = document.getElementById('redirectDestinationLabel');
+      const fallbackUrl = form?.dataset.generatedUrl || '/my-projects';
+
+      if (destLabel) {
+        destLabel.textContent = fallbackUrl;
+      }
+
+      overlay?.classList.remove('hidden');
+      completeBox?.classList.add('hidden');
+      if (bar) {
+        bar.classList.remove('is-animating');
+        void bar.offsetWidth;
+        bar.classList.add('is-animating');
+      }
+
+      setTimeout(() => {
+        completeBox?.classList.remove('hidden');
+      }, 1400);
+      return;
+    } catch (err) {
+      if (saveBtn) saveBtn.disabled = false;
+      showAtelierToast(
+        t('toast_incomplete_title'),
+        err && err.message ? err.message : t('toast_step1_incomplete')
+      );
+      return;
+    }
+  }
+
+  const overlay = document.getElementById('redirect-overlay');
+  const bar = document.getElementById('synthesis-bar');
+  const completeBox = document.getElementById('redirect-complete-box');
+  const destLabel = document.getElementById('redirectDestinationLabel');
+  const targetFallback = form?.dataset.generatedUrl || '/generated-design';
+
+  if (destLabel) {
+    destLabel.textContent = targetFallback;
+  }
+
+  overlay?.classList.remove('hidden');
+  completeBox?.classList.add('hidden');
+  if (bar) {
+    bar.classList.remove('is-animating');
+    void bar.offsetWidth;
+    bar.classList.add('is-animating');
+  }
+
+  setTimeout(() => {
+    completeBox?.classList.remove('hidden');
+  }, 1400);
 }
 
 function attachStepListeners() {
@@ -2454,7 +2605,9 @@ function attachStepListeners() {
       e.stopPropagation();
       const idx = Number(btn.dataset.removePhoto);
       projectState.uploadedPhotos.splice(idx, 1);
-      if (realUploadFiles[idx]) realUploadFiles.splice(idx, 1);
+      if (idx >= 0 && idx < realUploadFiles.length) {
+        realUploadFiles.splice(idx, 1);
+      }
       renderCurrentStep();
     });
   });
@@ -2525,31 +2678,15 @@ function attachStepListeners() {
   });
 
   document.getElementById('step4BackBtn')?.addEventListener('click', () => goToStep(3));
-  document.getElementById('generateDesignBtn')?.addEventListener('click', () => {
-    const check = validateAllBeforeGenerate();
+  document.getElementById('saveProjectBtn')?.addEventListener('click', () => {
+    const check = validateAllBeforeSave();
     if (!check.ok) {
       showAtelierToast(t('toast_incomplete_title'), check.message);
       goToStep(check.step);
       return;
     }
 
-    syncBackendPayload();
-
-    const overlay = document.getElementById('redirect-overlay');
-    const bar = document.getElementById('synthesis-bar');
-    const completeBox = document.getElementById('redirect-complete-box');
-
-    overlay?.classList.remove('hidden');
-    completeBox?.classList.add('hidden');
-    if (bar) {
-      bar.classList.remove('is-animating');
-      void bar.offsetWidth;
-      bar.classList.add('is-animating');
-    }
-
-    setTimeout(() => {
-      completeBox?.classList.remove('hidden');
-    }, 2800);
+    submitProjectToBackend();
   });
 }
 

@@ -7,6 +7,65 @@ use Illuminate\Support\Facades\Validator;
 
 class HouseController extends Controller
 {
+    private const ALLOWED_PROPERTY_CONDITIONS = [
+        'New House',
+        'Needs Renovation',
+    ];
+
+    private const ALLOWED_FINISHING_STATUSES = [
+        'Shell',
+        'Semi Finished',
+        'Finished',
+    ];
+
+    private const ALLOWED_PREFERRED_STYLES = [
+        'Modern',
+        'Luxury',
+        'Minimal',
+        'Classic',
+        'Contemporary',
+    ];
+
+    private function storeRules(): array
+    {
+        return [
+            'area' => 'required|numeric|min:1',
+            'number_of_rooms' => 'required|integer|min:1',
+            'property_condition' => 'required|in:' . implode(',', self::ALLOWED_PROPERTY_CONDITIONS),
+            'house_condition' => 'nullable|string|max:255',
+            'finishing_status' => 'required|in:' . implode(',', self::ALLOWED_FINISHING_STATUSES),
+            'city' => 'required|string|max:255',
+            'preferred_style' => 'required|in:' . implode(',', self::ALLOWED_PREFERRED_STYLES),
+            'floor_type' => 'nullable|string|max:255',
+            'house_direction' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'address' => 'nullable|string',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+            'images' => 'nullable|string',
+        ];
+    }
+
+    private function updateRules(): array
+    {
+        return [
+            'area' => 'sometimes|required|numeric|min:1',
+            'number_of_rooms' => 'sometimes|required|integer|min:1',
+            'property_condition' => 'sometimes|required|in:' . implode(',', self::ALLOWED_PROPERTY_CONDITIONS),
+            'house_condition' => 'sometimes|nullable|string|max:255',
+            'finishing_status' => 'sometimes|required|in:' . implode(',', self::ALLOWED_FINISHING_STATUSES),
+            'city' => 'sometimes|required|string|max:255',
+            'preferred_style' => 'sometimes|required|in:' . implode(',', self::ALLOWED_PREFERRED_STYLES),
+            'floor_type' => 'nullable|string|max:255',
+            'house_direction' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'address' => 'nullable|string',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+            'images' => 'nullable|string',
+        ];
+    }
+
     // Display all houses belonging to the logged-in client
     public function index(Request $request)
     {
@@ -25,7 +84,6 @@ class HouseController extends Controller
             'houses' => $houses
         ], 200);
     }
-
 
     // Display details of a specific house
     public function show(Request $request, $houseId)
@@ -52,7 +110,6 @@ class HouseController extends Controller
         ], 200);
     }
 
-
     // Create a new house
     public function store(Request $request)
     {
@@ -64,22 +121,7 @@ class HouseController extends Controller
             ], 404);
         }
 
-        $validator = Validator::make($request->all(), [
-            'area' => 'required|numeric|min:1',
-            'number_of_rooms' => 'required|integer|min:1',
-            'property_condition' => 'required|in:new_house,needs_renovation',
-            'city' => 'required|string|max:255',
-            'preferred_style' => 'required|in:modern,classic',
-            'house_condition' => 'nullable|string|max:255',
-            'finishing_status' => 'required|in:shell,semi_finished,finished',
-            'floor_type' => 'nullable|string|max:255',
-            'house_direction' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'address' => 'nullable|string',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
-            'images' => 'nullable|string',
-        ]);
+        $validator = Validator::make($request->all(), $this->storeRules());
 
         if ($validator->fails()) {
             return response()->json([
@@ -97,7 +139,6 @@ class HouseController extends Controller
             'house' => $house
         ], 201);
     }
-
 
     // Update a specific house
     public function update(Request $request, $houseId)
@@ -118,22 +159,7 @@ class HouseController extends Controller
             ], 404);
         }
 
-        $validator = Validator::make($request->all(), [
-            'area' => 'sometimes|required|numeric|min:1',
-            'number_of_rooms' => 'sometimes|required|integer|min:1',
-            'property_condition' => 'sometimes|required|in:new_house,needs_renovation',
-            'city' => 'sometimes|required|string|max:255',
-            'preferred_style' => 'sometimes|required|in:modern,classic',
-            'finishing_status' => 'sometimes|required|in:shell,semi_finished,finished',
-            'floor_type' => 'nullable|string|max:255',
-            'house_direction' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
-            'address' => 'nullable|string',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
-            'images' => 'nullable|string',
-            'house_condition' => 'sometimes|nullable|string|max:255',
-        ]);
+        $validator = Validator::make($request->all(), $this->updateRules());
 
         if ($validator->fails()) {
             return response()->json([
@@ -149,7 +175,6 @@ class HouseController extends Controller
             'house' => $house->fresh()
         ], 200);
     }
-
 
     // Delete a specific house
     public function destroy(Request $request, $houseId)
