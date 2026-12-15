@@ -16,6 +16,7 @@ use App\Http\Controllers\EngineerRecommendationController;
 use App\Http\Controllers\CompanyRecommendationController;
 use App\Http\Controllers\ProductRecommendationController;
 use App\Http\Controllers\AI\CostEstimationRequestController;
+use App\Http\Controllers\RoomVisionController;
 
 // ========================================
 // Session Authentication Routes
@@ -120,11 +121,9 @@ Route::middleware(['web', 'auth:web'])->group(function () {
         Route::put('/offers/{proposalId}/respond', [ProposalController::class, 'respondToOffer']);
 
         Route::get('/projects/{projectId}/recommended-engineers', [EngineerRecommendationController::class, 'index']);
-        Route::get('/projects/{projectId}/recommended-companies', [CompanyRecommendationController::class, 'index']);   
-        Route::get('/projects/{projectId}/recommended-products',[ProductRecommendationController::class, 'index']); 
-
-    
-    
+        Route::get('/projects/{projectId}/recommended-companies', [CompanyRecommendationController::class, 'index']);
+        Route::get('/projects/{projectId}/recommended-products', [ProductRecommendationController::class, 'index']);
+        Route::post('/projects/{projectId}/vision/edit', [RoomVisionController::class, 'edit']);
     });
 
 
@@ -179,5 +178,4 @@ Route::middleware(['web', 'auth:web'])->group(function () {
 
         Route::post('/engineers', [EngineerController::class, 'store']);
     });
-
 });
