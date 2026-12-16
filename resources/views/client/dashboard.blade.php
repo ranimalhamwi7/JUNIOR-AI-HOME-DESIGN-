@@ -297,10 +297,10 @@
                                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div class="space-y-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="text-sm font-bold text-[#2D2A26]" x-text="project.project_goal || formatLabel(project.service_type) || 'Home Project'"></span>
+                                        <span class="min-w-0 break-words [overflow-wrap:anywhere] text-sm font-bold text-[#2D2A26]" x-text="project.project_goal || formatLabel(project.service_type) || 'Home Project'"></span>
                                         <span
                                             x-show="project.status"
-                                            class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-[#E7E1D8] text-[#4A443E] capitalize"
+                                            class="whitespace-nowrap text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-[#E7E1D8] text-[#4A443E] capitalize"
                                             x-text="formatLabel(project.status)"
                                         ></span>
                                     </div>
@@ -350,13 +350,21 @@
                     <article class="rounded-2xl bg-white border border-[#E7E1D8] p-5 flex flex-col justify-between space-y-4">
                         <div class="space-y-3">
                             <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <h3 class="text-sm font-bold text-[#2D2A26]" x-text="house.address || house.location || 'Registered Property'"></h3>
-                                    <p class="text-xs text-[#7A736B]" x-text="house.city || 'Location not specified'"></p>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="break-words [overflow-wrap:anywhere] text-sm font-bold text-[#2D2A26]" x-text="house.address || house.location || 'Registered Property'"></h3>
+                                    <p
+                                        x-show="house.city && house.city !== (house.address || house.location)"
+                                        class="break-words [overflow-wrap:anywhere] text-xs text-[#7A736B]"
+                                        x-text="house.city"
+                                    ></p>
+                                    <p
+                                        x-show="!house.city && !house.address && !house.location"
+                                        class="text-xs text-[#7A736B]"
+                                    >Location not specified</p>
                                 </div>
                                 <span
                                     x-show="house.finishing_status"
-                                    class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize shrink-0"
+                                    class="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize shrink-0"
                                     x-text="formatLabel(house.finishing_status)"
                                 ></span>
                             </div>
@@ -364,7 +372,7 @@
                             <div class="grid grid-cols-3 gap-2 rounded-xl bg-[#FAF8F5] p-3 text-xs border border-[#EFECE6]">
                                 <div>
                                     <span class="block text-[#8A8279]">Area</span>
-                                    <span class="font-semibold text-[#2D2A26]" x-text="house.area ? house.area + ' m²' : '—'"></span>
+                                    <span class="break-words font-semibold text-[#2D2A26]" x-text="house.area ? house.area + ' m²' : '—'"></span>
                                 </div>
                                 <div>
                                     <span class="block text-[#8A8279]">Rooms</span>
@@ -372,23 +380,23 @@
                                 </div>
                                 <div>
                                     <span class="block text-[#8A8279]">Style</span>
-                                    <span class="font-semibold text-[#2D2A26] capitalize" x-text="formatLabel(house.preferred_style) || '—'"></span>
+                                    <span class="break-words font-semibold text-[#2D2A26] capitalize" x-text="formatLabel(house.preferred_style) || '—'"></span>
                                 </div>
                             </div>
                         </div>
 
                         <dl class="pt-2 border-t border-[#EFECE6] space-y-1.5 text-xs text-[#5C554E]">
-                            <div class="flex justify-between">
-                                <dt class="text-[#8A8279]">Condition</dt>
-                                <dd class="font-medium text-[#2D2A26]" x-text="house.house_condition || '—'"></dd>
+                            <div class="flex justify-between gap-3">
+                                <dt class="shrink-0 text-[#8A8279]">Condition</dt>
+                                <dd class="min-w-0 overflow-hidden break-words text-end font-medium text-[#2D2A26] capitalize" x-text="formatLabel(house.property_condition || house.house_condition) || '—'"></dd>
                             </div>
-                            <div class="flex justify-between">
-                                <dt class="text-[#8A8279]">Flooring</dt>
-                                <dd class="font-medium text-[#2D2A26]" x-text="house.floor_type || '—'"></dd>
+                            <div class="flex justify-between gap-3">
+                                <dt class="shrink-0 text-[#8A8279]">Flooring</dt>
+                                <dd class="min-w-0 overflow-hidden break-words text-end font-medium text-[#2D2A26]" x-text="house.floor_type || '—'"></dd>
                             </div>
-                            <div class="flex justify-between">
-                                <dt class="text-[#8A8279]">Orientation</dt>
-                                <dd class="font-medium text-[#2D2A26]" x-text="house.house_direction || '—'"></dd>
+                            <div class="flex justify-between gap-3">
+                                <dt class="shrink-0 text-[#8A8279]">Orientation</dt>
+                                <dd class="min-w-0 overflow-hidden break-words text-end font-medium text-[#2D2A26]" x-text="house.house_direction || '—'"></dd>
                             </div>
                         </dl>
                     </article>
@@ -432,17 +440,19 @@
                         <tbody class="divide-y divide-[#EFECE6]">
                             <template x-for="project in projects" :key="project.project_id">
                                 <tr>
-                                    <td class="py-3.5 pe-4 font-semibold text-[#2D2A26]" x-text="project.project_goal || 'Untitled Project'"></td>
+                                    <td class="max-w-[18rem] overflow-hidden py-3.5 pe-4 font-semibold text-[#2D2A26]">
+                                        <span class="block max-w-full overflow-hidden break-words [overflow-wrap:anywhere]" x-text="project.project_goal || 'Untitled Project'"></span>
+                                    </td>
                                     <td class="py-3.5 px-4 text-[#5C554E] capitalize" x-text="formatLabel(project.service_type) || '—'"></td>
                                     <td class="py-3.5 px-4 text-[#5C554E]" x-text="project.house ? (project.house.address || project.house.city || 'Property') : '—'"></td>
                                     <td class="py-3.5 px-4 font-semibold text-[#2D2A26]" x-text="formatAmount(project.budget)"></td>
                                     <td class="py-3.5 ps-4">
-                                        <span class="px-2.5 py-1 rounded-full text-xs bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize" x-text="formatLabel(project.status) || 'In Progress'"></span>
+                                        <span class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize" x-text="formatLabel(project.status) || 'In Progress'"></span>
                                     </td>
-                                    <td class="py-3.5 ps-4">
+                                    <td class="whitespace-nowrap py-3.5 ps-4">
                                         <a
                                             :href="'/projects/' + encodeURIComponent(project.project_id)"
-                                            class="font-semibold text-[#8C6846] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                                            class="whitespace-nowrap font-semibold text-[#8C6846] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                                         >
                                             View Details
                                         </a>
@@ -564,7 +574,7 @@
                                     <h3 class="text-base font-bold text-[#2D2A26]" x-text="proposal.title || 'Project Execution Request'"></h3>
                                     <span
                                         x-show="proposal.status"
-                                        class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize"
+                                        class="whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize"
                                         x-text="formatLabel(proposal.status)"
                                     ></span>
                                 </div>
@@ -609,7 +619,7 @@
                                                 <span class="text-sm font-bold text-[#2D2A26]" x-text="offer.company?.company_name || offer.company?.name || 'Execution Company'"></span>
                                                 <span
                                                     :class="statusBadgeClass(offer.status)"
-                                                    class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize"
+                                                    class="whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize"
                                                     x-text="formatLabel(offer.status) || 'Pending'"
                                                 ></span>
                                             </div>
