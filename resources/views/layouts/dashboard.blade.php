@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Dashboard — ARCHORA' }}</title>
+    <title>{{ $title ?? 'Client Workspace — ARCHORA' }}</title>
     <meta name="description" content="{{ $description ?? 'ARCHORA workspace dashboard for managing properties, design projects, proposals, and messages.' }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +15,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('head')
+
+    <style>
+        .dashboard-shell a:focus-visible,
+        .dashboard-shell button:focus-visible {
+            outline: 2px solid #B28C67;
+            outline-offset: 2px;
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-[#F8F6F2] text-[#2D2A26] antialiased selection:bg-[#B28C67]/20 selection:text-[#2D2A26]" style="font-family: 'Tajawal', 'Inter', sans-serif;">
     @php
@@ -32,7 +40,8 @@
     <div
         x-data="archoraDashboardShell()"
         @dashboard:section-changed.window="activeSection = $event.detail.section"
-        class="min-h-screen flex"
+        @dashboard:loading.window="refreshing = $event.detail.loading"
+        class="dashboard-shell min-h-screen flex"
     >
         {{-- Mobile Sidebar Backdrop --}}
         <div
@@ -92,7 +101,7 @@
                             $navItems = [
                                 ['key' => 'overview', 'label' => 'Overview', 'sub' => 'Summary & stats'],
                                 ['key' => 'houses', 'label' => 'My Houses', 'sub' => 'Property profiles'],
-                                ['key' => 'projects', 'label' => 'Projects & Cost', 'sub' => 'Budgets, designs & estimates'],
+                                ['key' => 'projects', 'label' => 'Projects & Costs', 'sub' => 'Budgets, designs & estimates'],
                                 ['key' => 'proposals', 'label' => 'Proposals & Offers', 'sub' => 'Bids & execution terms'],
                                 ['key' => 'messages', 'label' => 'Messages & AI', 'sub' => 'Chats & design assistant'],
                                 ['key' => 'notifications', 'label' => 'Notifications', 'sub' => 'Activity updates'],
@@ -166,7 +175,7 @@
 
                     <div>
                         <h1 class="text-base sm:text-lg font-bold text-[#2D2A26] leading-tight">
-                            {{ $pageHeading ?? 'Client Dashboard' }}
+                            {{ $pageHeading ?? 'Client Workspace' }}
                         </h1>
                         @isset($pageSubtitle)
                             <p class="text-xs text-[#7A736B] hidden sm:block">{{ $pageSubtitle }}</p>
@@ -209,6 +218,7 @@
                 sidebarOpen: false,
                 activeSection: @json($initialSection ?? 'overview'),
                 loggingOut: false,
+                refreshing: false,
                 authError: '',
 
                 selectSection(section) {

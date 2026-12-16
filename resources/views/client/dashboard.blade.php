@@ -1,33 +1,32 @@
 @php
-    $authUser = auth()->user();
-    $clientRecord = $authUser?->client;
-
-    $clientProfile = [
-        'name' => $authUser->name ?? 'Client',
-        'email' => $authUser->email ?? '',
-        'phone' => $authUser->phone ?? null,
-        'city' => $clientRecord->city ?? ($city ?? null),
-        'preferred_style' => $clientRecord->preferred_style ?? ($preferred_style ?? null),
-    ];
+    $clientProfile = array_merge([
+        'name' => 'Client',
+        'email' => '',
+        'phone' => null,
+        'city' => null,
+        'preferred_style' => null,
+    ], is_array($clientProfile ?? null) ? $clientProfile : []);
 @endphp
 
 <x-layouts.dashboard
-    :title="'Client Dashboard — ARCHORA'"
-    :description="'Manage your properties, design projects, cost estimations, contractor offers, and messages in ARCHORA.'"
+    :title="'Client Workspace — ARCHORA'"
+    :description="'Manage your projects, properties, estimates, and offers in ARCHORA.'"
     :pageHeading="'Client Workspace'"
-    :pageSubtitle="'Overview of your properties, interior & renovation projects, and contractor proposals'"
+    :pageSubtitle="'Your projects, properties, estimates, and offers in one place.'"
     :initialSection="'overview'"
 >
     <x-slot:headerActions>
         <button
             type="button"
             @click="window.dispatchEvent(new CustomEvent('dashboard:refresh'))"
-            class="px-3 py-1.5 rounded-xl border border-[#E7E1D8] bg-white hover:bg-[#F8F6F2] text-xs font-semibold text-[#2D2A26] transition inline-flex items-center gap-1.5"
+            :disabled="refreshing"
+            :aria-label="refreshing ? 'Refreshing workspace' : 'Refresh workspace'"
+            class="px-3 py-1.5 rounded-xl border border-[#E7E1D8] bg-white hover:bg-[#F8F6F2] text-xs font-semibold text-[#2D2A26] transition inline-flex items-center gap-1.5 disabled:cursor-wait disabled:opacity-60"
         >
-            <svg class="w-3.5 h-3.5 text-[#8C6846]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg :class="refreshing ? 'animate-spin' : ''" class="w-3.5 h-3.5 text-[#8C6846]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span>Refresh</span>
+            <span x-text="refreshing ? 'Refreshing...' : 'Refresh'">Refresh</span>
         </button>
     </x-slot:headerActions>
 
@@ -43,27 +42,43 @@
             <div class="space-y-1">
                 <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#8C6846]">
                     <span class="w-2 h-2 rounded-full bg-[#B28C67]"></span>
-                    <span>ARCHORA Client Portal</span>
+                    <span>ARCHORA Client Workspace</span>
                 </span>
                 <h2 class="text-lg sm:text-xl font-bold text-[#2D2A26]">
                     Welcome back, <span x-text="profile.name"></span>
                 </h2>
                 <p class="text-xs sm:text-sm text-[#6E675F]">
-                    Track your registered properties, follow design and renovation progress, review cost estimates, and respond to company offers.
+                    Start a project brief, follow its progress, and review estimates and company offers.
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <template x-if="profile.preferred_style">
-                    <span class="px-3.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E7E1D8] text-xs font-medium text-[#4A443E]">
-                        Preferred Style: <strong class="capitalize text-[#2D2A26]" x-text="profile.preferred_style"></strong>
-                    </span>
-                </template>
-                <template x-if="profile.city">
-                    <span class="px-3.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E7E1D8] text-xs font-medium text-[#4A443E]">
-                        City: <strong class="text-[#2D2A26]" x-text="profile.city"></strong>
-                    </span>
-                </template>
+            <div class="flex flex-col items-start gap-3 md:items-end">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <template x-if="profile.preferred_style">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E7E1D8] text-xs font-medium text-[#4A443E]">
+                            Preferred Style: <strong class="capitalize text-[#2D2A26]" x-text="profile.preferred_style"></strong>
+                        </span>
+                    </template>
+                    <template x-if="profile.city">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E7E1D8] text-xs font-medium text-[#4A443E]">
+                            City: <strong class="text-[#2D2A26]" x-text="profile.city"></strong>
+                        </span>
+                    </template>
+                </div>
+                <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-nowrap">
+                    <a
+                        href="{{ route('client.projects.create') }}"
+                        class="inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                    >
+                        Create Project
+                    </a>
+                    <a
+                        href="{{ route('client.projects.index') }}"
+                        class="inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-[#E7E1D8] bg-[#FAF8F5] px-4 py-2.5 text-xs font-semibold text-[#2D2A26] transition hover:border-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                    >
+                        My Projects
+                    </a>
+                </div>
             </div>
         </div>
 
@@ -77,6 +92,38 @@
             >
                 <span x-text="feedbackMessage"></span>
                 <button type="button" @click="feedbackMessage = ''" class="font-semibold underline ms-4">Dismiss</button>
+            </div>
+        </template>
+
+        <template x-if="errorMessage">
+            <div
+                role="alert"
+                class="rounded-xl border border-[#E6B8B2] bg-[#FDF2F0] px-4 py-3 text-xs sm:text-sm text-[#9E2A2B] flex flex-wrap items-center justify-between gap-3"
+            >
+                <div class="min-w-0 flex-1 space-y-2">
+                    <p x-text="errorMessage"></p>
+                    <div class="flex flex-wrap gap-2" x-show="failedResources.length > 0">
+                        <template x-for="resource in failedResources" :key="resource">
+                            <span
+                                class="rounded-full border border-[#E6B8B2] bg-white/70 px-2.5 py-1 text-[11px] font-medium text-[#7F2828]"
+                                x-text="resource"
+                            ></span>
+                        </template>
+                    </div>
+                </div>
+                <div class="flex shrink-0 items-center gap-3">
+                    <button
+                        type="button"
+                        @click="loadDashboardData()"
+                        :disabled="loading"
+                        class="rounded-lg bg-[#2D2A26] px-3 py-1.5 font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] disabled:cursor-wait disabled:opacity-60"
+                    >
+                        Retry
+                    </button>
+                    <button type="button" @click="errorMessage = ''" class="font-semibold underline">
+                        Dismiss
+                    </button>
+                </div>
             </div>
         </template>
 
@@ -120,11 +167,11 @@
 
         {{-- Loading Indicator --}}
         <div x-show="loading" class="rounded-2xl bg-white border border-[#E7E1D8] p-6 text-center text-xs sm:text-sm text-[#7A736B]">
-            Loading your workspace data...
+            <span x-text="initialLoadComplete ? 'Refreshing your workspace data...' : 'Loading your workspace data...'"></span>
         </div>
 
         {{-- ==================== 1. OVERVIEW ==================== --}}
-        <section x-show="activeSection === 'overview' && !loading" class="space-y-6">
+        <section x-show="activeSection === 'overview' && initialLoadComplete" class="space-y-6">
             {{-- KPI Cards --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <button
@@ -133,7 +180,7 @@
                     class="text-start rounded-2xl bg-white border border-[#E7E1D8] hover:border-[#B28C67]/60 p-5 transition"
                 >
                     <p class="text-xs font-medium text-[#7A736B]">Registered Houses</p>
-                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="houses.length"></p>
+                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.houses ? houses.length : '—'"></p>
                     <p class="mt-1 text-xs text-[#8A8279]">Properties added to your account</p>
                 </button>
 
@@ -143,9 +190,9 @@
                     class="text-start rounded-2xl bg-white border border-[#E7E1D8] hover:border-[#B28C67]/60 p-5 transition"
                 >
                     <p class="text-xs font-medium text-[#7A736B]">Design &amp; Renovation Projects</p>
-                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="projects.length"></p>
+                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.projects ? projects.length : '—'"></p>
                     <p class="mt-1 text-xs text-[#8A8279]">
-                        <span x-text="designs.length"></span> designs · <span x-text="costEstimations.length"></span> estimates
+                        <span x-text="resourceHasLoaded.designs ? designs.length : '—'"></span> designs · <span x-text="resourceHasLoaded.costEstimations ? costEstimations.length : '—'"></span> estimates
                     </p>
                 </button>
 
@@ -154,10 +201,10 @@
                     @click="switchTab('proposals')"
                     class="text-start rounded-2xl bg-white border border-[#E7E1D8] hover:border-[#B28C67]/60 p-5 transition"
                 >
-                    <p class="text-xs font-medium text-[#7A736B]">Proposals &amp; Company Offers</p>
-                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="proposals.length"></p>
+                    <p class="text-xs font-medium text-[#7A736B]">Project Requests</p>
+                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.proposals ? proposals.length : '—'"></p>
                     <p class="mt-1 text-xs text-[#8A8279]">
-                        <span x-text="totalCompanyOffers"></span> company offers received
+                        <span x-text="resourceHasLoaded.proposals ? totalCompanyOffers : '—'"></span> company offers received
                     </p>
                 </button>
 
@@ -167,9 +214,12 @@
                     class="text-start rounded-2xl bg-white border border-[#E7E1D8] hover:border-[#B28C67]/60 p-5 transition"
                 >
                     <p class="text-xs font-medium text-[#7A736B]">Unread Updates</p>
-                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="unreadNotificationsCount + unreadMessagesCount"></p>
+                    <p
+                        class="mt-2 text-2xl font-bold text-[#2D2A26]"
+                        x-text="resourceHasLoaded.unreadNotifications && resourceHasLoaded.unreadMessages ? unreadNotificationsCount + unreadMessagesCount : '—'"
+                    ></p>
                     <p class="mt-1 text-xs text-[#8A8279]">
-                        <span x-text="unreadNotificationsCount"></span> notifications · <span x-text="unreadMessagesCount"></span> messages
+                        <span x-text="resourceHasLoaded.unreadNotifications ? unreadNotificationsCount : '—'"></span> notifications · <span x-text="resourceHasLoaded.unreadMessages ? unreadMessagesCount : '—'"></span> messages
                     </p>
                 </button>
             </div>
@@ -206,32 +256,45 @@
                             <dd class="font-medium text-[#2D2A26] capitalize" x-text="profile.preferred_style || 'Not specified'"></dd>
                         </div>
                     </dl>
+                    <p class="inline-flex items-center rounded-full border border-[#E7E1D8] bg-[#FAF8F5] px-3 py-1 text-[11px] font-medium text-[#7A736B]">
+                        Profile editing coming soon.
+                    </p>
                 </div>
 
                 <div class="lg:col-span-2 rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
                     <div class="flex items-center justify-between border-b border-[#EFECE6] pb-3">
                         <h3 class="text-sm font-bold text-[#2D2A26]">Recent Projects</h3>
-                        <button
-                            type="button"
-                            @click="switchTab('projects')"
+                        <a
+                            href="{{ route('client.projects.index') }}"
                             class="text-xs font-semibold text-[#8C6846] hover:underline"
                         >
                             View all projects →
-                        </button>
+                        </a>
                     </div>
 
-                    <template x-if="projects.length === 0">
+                    <template x-if="resourceStatus.projects === 'success' && projects.length === 0">
                         <div class="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD5C9] p-8 text-center space-y-1.5">
                             <p class="text-sm font-semibold text-[#2D2A26]">No projects yet</p>
                             <p class="text-xs text-[#7A736B] max-w-md mx-auto">
-                                Once you create a design or renovation project for one of your properties, its progress, budget, and recommendations will appear here.
+                                Your project progress, budget, and recommendations will appear here after you create a brief.
                             </p>
+                            <a
+                                href="{{ route('client.projects.create') }}"
+                                class="mt-3 inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                            >
+                                Create Project
+                            </a>
                         </div>
                     </template>
 
                     <div x-show="projects.length > 0" class="space-y-3">
                         <template x-for="project in projects.slice(0, 3)" :key="project.project_id">
-                            <div class="rounded-xl border border-[#EFECE6] bg-[#FAF8F5] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <a
+                                :href="'/projects/' + encodeURIComponent(project.project_id)"
+                                :aria-label="'Open project ' + (project.project_goal || project.project_id)"
+                                class="block rounded-xl border border-[#EFECE6] bg-[#FAF8F5] p-4 transition hover:border-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                            >
+                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div class="space-y-1">
                                     <div class="flex flex-wrap items-center gap-2">
                                         <span class="text-sm font-bold text-[#2D2A26]" x-text="project.project_goal || formatLabel(project.service_type) || 'Home Project'"></span>
@@ -252,7 +315,8 @@
                                     <p class="text-[11px] text-[#7A736B]">Estimated Budget</p>
                                     <p class="text-sm font-bold text-[#2D2A26]" x-text="formatAmount(project.budget)"></p>
                                 </div>
-                            </div>
+                                </div>
+                            </a>
                         </template>
                     </div>
                 </div>
@@ -260,18 +324,24 @@
         </section>
 
         {{-- ==================== 2. MY HOUSES ==================== --}}
-        <section x-show="activeSection === 'houses' && !loading" class="space-y-4" style="display: none;">
+        <section x-show="activeSection === 'houses' && initialLoadComplete" class="space-y-4" style="display: none;">
             <div>
                 <h2 class="text-base font-bold text-[#2D2A26]">My Houses</h2>
                 <p class="text-xs text-[#7A736B]">Your registered properties, room layouts, finishing status, and architectural preferences.</p>
             </div>
 
-            <template x-if="houses.length === 0">
+            <template x-if="resourceStatus.houses === 'success' && houses.length === 0">
                 <div class="rounded-2xl bg-white border border-[#E7E1D8] p-10 text-center space-y-2">
                     <p class="text-sm font-bold text-[#2D2A26]">No properties added yet</p>
                     <p class="text-xs text-[#7A736B] max-w-md mx-auto">
-                        Add your home or apartment details to start generating interior designs, estimating renovation costs, and requesting company offers.
+                        Property profiles are created automatically when you start a project brief.
                     </p>
+                    <a
+                        href="{{ route('client.projects.create') }}"
+                        class="mt-3 inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                    >
+                        Create Project
+                    </a>
                 </div>
             </template>
 
@@ -327,7 +397,7 @@
         </section>
 
         {{-- ==================== 3. PROJECTS, DESIGNS & COST ESTIMATIONS ==================== --}}
-        <section x-show="activeSection === 'projects' && !loading" class="space-y-6" style="display: none;">
+        <section x-show="activeSection === 'projects' && initialLoadComplete" class="space-y-6" style="display: none;">
             {{-- Projects List --}}
             <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
                 <div>
@@ -335,9 +405,15 @@
                     <p class="text-xs text-[#7A736B]">Active and completed design, renovation, and furnishing projects.</p>
                 </div>
 
-                <template x-if="projects.length === 0">
-                    <div class="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD5C9] p-8 text-center text-xs text-[#7A736B]">
-                        You have no projects yet. Create a project to define your goals, budget, and preferred service type.
+                <template x-if="resourceStatus.projects === 'success' && projects.length === 0">
+                    <div class="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD5C9] p-8 text-center text-xs text-[#7A736B] space-y-3">
+                        <p>You have no projects yet. Start a brief to define your goals, budget, and service needs.</p>
+                        <a
+                            href="{{ route('client.projects.create') }}"
+                            class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                        >
+                            Create Project
+                        </a>
                     </div>
                 </template>
 
@@ -350,6 +426,7 @@
                                 <th class="py-2.5 px-4 text-start font-semibold">Property</th>
                                 <th class="py-2.5 px-4 text-start font-semibold">Budget</th>
                                 <th class="py-2.5 ps-4 text-start font-semibold">Status</th>
+                                <th class="py-2.5 ps-4 text-start font-semibold">Details</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#EFECE6]">
@@ -361,6 +438,14 @@
                                     <td class="py-3.5 px-4 font-semibold text-[#2D2A26]" x-text="formatAmount(project.budget)"></td>
                                     <td class="py-3.5 ps-4">
                                         <span class="px-2.5 py-1 rounded-full text-xs bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize" x-text="formatLabel(project.status) || 'In Progress'"></span>
+                                    </td>
+                                    <td class="py-3.5 ps-4">
+                                        <a
+                                            :href="'/projects/' + encodeURIComponent(project.project_id)"
+                                            class="font-semibold text-[#8C6846] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                                        >
+                                            View Details
+                                        </a>
                                     </td>
                                 </tr>
                             </template>
@@ -377,7 +462,7 @@
                         <p class="text-xs text-[#7A736B]">2D concepts and 3D interior layouts created for your projects.</p>
                     </div>
 
-                    <template x-if="designs.length === 0">
+                    <template x-if="resourceStatus.designs === 'success' && designs.length === 0">
                         <div class="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD5C9] p-6 text-center text-xs text-[#7A736B]">
                             No designs have been generated for your projects yet.
                         </div>
@@ -404,9 +489,15 @@
                         <p class="text-xs text-[#7A736B]">Detailed budget breakdown across painting, renovation, furnishing, and design.</p>
                     </div>
 
-                    <template x-if="costEstimations.length === 0">
-                        <div class="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD5C9] p-6 text-center text-xs text-[#7A736B]">
-                            No cost estimations calculated yet.
+                    <template x-if="resourceStatus.costEstimations === 'success' && costEstimations.length === 0">
+                        <div class="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD5C9] p-6 text-center text-xs text-[#7A736B] space-y-3">
+                            <p>No cost estimations calculated yet.</p>
+                            <a
+                                href="{{ url('/cost-estimation-demo') }}"
+                                class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                            >
+                                Estimate Project Cost
+                            </a>
                         </div>
                     </template>
 
@@ -443,18 +534,24 @@
         </section>
 
         {{-- ==================== 4. PROPOSALS & COMPANY OFFERS ==================== --}}
-        <section x-show="activeSection === 'proposals' && !loading" class="space-y-4" style="display: none;">
+        <section x-show="activeSection === 'proposals' && initialLoadComplete" class="space-y-4" style="display: none;">
             <div>
-                <h2 class="text-base font-bold text-[#2D2A26]">Published Proposals &amp; Company Offers</h2>
-                <p class="text-xs text-[#7A736B]">Review your published project requests and compare incoming offers from execution companies.</p>
+                <h2 class="text-base font-bold text-[#2D2A26]">Project Requests &amp; Company Offers</h2>
+                <p class="text-xs text-[#7A736B]">Review project requests and compare incoming company offers.</p>
             </div>
 
-            <template x-if="proposals.length === 0">
+            <template x-if="resourceStatus.proposals === 'success' && proposals.length === 0">
                 <div class="rounded-2xl bg-white border border-[#E7E1D8] p-10 text-center space-y-2">
-                    <p class="text-sm font-bold text-[#2D2A26]">No proposals published yet</p>
+                    <p class="text-sm font-bold text-[#2D2A26]">No project requests yet</p>
                     <p class="text-xs text-[#7A736B] max-w-md mx-auto">
-                        When you publish a project proposal for execution, bids and pricing offers from verified companies will appear here for you to accept or decline.
+                        Company offers for your projects will appear here when available.
                     </p>
+                    <a
+                        href="{{ route('client.projects.index') }}"
+                        class="mt-3 inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                    >
+                        View My Projects
+                    </a>
                 </div>
             </template>
 
@@ -492,10 +589,16 @@
                                 Company Offers (<span x-text="(proposal.company_offers || []).length"></span>)
                             </p>
 
-                            <template x-if="!proposal.company_offers || proposal.company_offers.length === 0">
-                                <p class="text-xs text-[#8A8279] bg-[#FAF8F5] rounded-xl p-3.5">
-                                    No company offers submitted for this proposal yet.
-                                </p>
+                            <template x-if="resourceStatus.proposals === 'success' && (!proposal.company_offers || proposal.company_offers.length === 0)">
+                                <div class="rounded-xl bg-[#FAF8F5] p-3.5 space-y-2">
+                                    <p class="text-xs text-[#8A8279]">No company offers submitted for this project yet.</p>
+                                    <a
+                                        href="{{ route('client.projects.index') }}"
+                                        class="inline-flex items-center justify-center rounded-xl border border-[#E7E1D8] bg-white px-3 py-2 text-xs font-semibold text-[#2D2A26] transition hover:border-[#B28C67]"
+                                    >
+                                        View My Projects
+                                    </a>
+                                </div>
                             </template>
 
                             <div x-show="proposal.company_offers && proposal.company_offers.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -542,7 +645,7 @@
         </section>
 
         {{-- ==================== 5. MESSAGES & AI ASSISTANT ==================== --}}
-        <section x-show="activeSection === 'messages' && !loading" class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="display: none;">
+        <section x-show="activeSection === 'messages' && initialLoadComplete" class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="display: none;">
             <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
@@ -557,7 +660,7 @@
                     ></span>
                 </div>
 
-                <template x-if="conversations.length === 0">
+                <template x-if="resourceStatus.conversations === 'success' && conversations.length === 0">
                     <div class="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD5C9] p-8 text-center text-xs text-[#7A736B]">
                         No direct conversations started yet.
                     </div>
@@ -577,14 +680,22 @@
             </div>
 
             <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
-                <div>
-                    <h2 class="text-base font-bold text-[#2D2A26]">AI Design Assistant</h2>
-                    <p class="text-xs text-[#7A736B]">Your saved interior design and renovation brainstorming sessions.</p>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold text-[#2D2A26]">AI Design Assistant</h2>
+                        <p class="text-xs text-[#7A736B]">Your saved interior design and renovation sessions.</p>
+                    </div>
+                    <a
+                        href="{{ route('client.ai.chat') }}"
+                        class="inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-[#E7E1D8] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#2D2A26] transition hover:border-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                    >
+                        Open AI Assistant
+                    </a>
                 </div>
 
-                <template x-if="aiConversations.length === 0">
+                <template x-if="resourceStatus.aiConversations === 'success' && aiConversations.length === 0">
                     <div class="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD5C9] p-8 text-center text-xs text-[#7A736B]">
-                        No AI assistant sessions yet. Start a conversation to explore room layouts, color palettes, and materials.
+                        No AI sessions yet. Open the assistant to explore layouts, palettes, and materials.
                     </div>
                 </template>
 
@@ -605,7 +716,7 @@
         </section>
 
         {{-- ==================== 6. NOTIFICATIONS ==================== --}}
-        <section x-show="activeSection === 'notifications' && !loading" class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4" style="display: none;">
+        <section x-show="activeSection === 'notifications' && initialLoadComplete" class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4" style="display: none;">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h2 class="text-base font-bold text-[#2D2A26]">Notifications</h2>
@@ -623,7 +734,7 @@
                 </button>
             </div>
 
-            <template x-if="notifications.length === 0">
+            <template x-if="resourceStatus.notifications === 'success' && notifications.length === 0">
                 <div class="rounded-xl bg-[#FAF8F5] border border-dashed border-[#DDD5C9] p-8 text-center text-xs text-[#7A736B]">
                     You're all caught up — no notifications right now.
                 </div>
@@ -652,10 +763,37 @@
             return {
                 activeSection: 'overview',
                 loading: false,
+                initialLoadComplete: false,
                 feedbackMessage: '',
                 feedbackType: 'success',
+                errorMessage: '',
+                failedResources: [],
 
                 profile: @json($clientProfile),
+                resourceStatus: {
+                    houses: 'loading',
+                    projects: 'loading',
+                    proposals: 'loading',
+                    costEstimations: 'loading',
+                    designs: 'loading',
+                    conversations: 'loading',
+                    unreadMessages: 'loading',
+                    aiConversations: 'loading',
+                    notifications: 'loading',
+                    unreadNotifications: 'loading',
+                },
+                resourceHasLoaded: {
+                    houses: false,
+                    projects: false,
+                    proposals: false,
+                    costEstimations: false,
+                    designs: false,
+                    conversations: false,
+                    unreadMessages: false,
+                    aiConversations: false,
+                    notifications: false,
+                    unreadNotifications: false,
+                },
                 houses: [],
                 projects: [],
                 designs: [],
@@ -677,6 +815,9 @@
 
                 switchTab(section) {
                     this.activeSection = section;
+                    window.dispatchEvent(new CustomEvent('dashboard:section-changed', {
+                        detail: { section },
+                    }));
                 },
 
                 getCsrfToken() {
@@ -684,64 +825,91 @@
                 },
 
                 async fetchJson(url) {
-                    try {
-                        const response = await fetch(url, {
-                            method: 'GET',
-                            credentials: 'same-origin',
-                            headers: {
-                                'Accept': 'application/json',
-                            },
-                        });
-                        if (!response.ok) return null;
-                        return await response.json();
-                    } catch (e) {
-                        return null;
+                    const response = await fetch(url, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Accept': 'application/json',
+                        },
+                    });
+                    if (!response.ok) {
+                        throw new Error(`Request failed with status ${response.status}.`);
                     }
+                    return response.json();
                 },
 
                 async loadDashboardData() {
+                    if (this.loading) return;
+
                     this.loading = true;
+                    window.dispatchEvent(new CustomEvent('dashboard:loading', {
+                        detail: { loading: true },
+                    }));
 
-                    const [
-                        housesRes,
-                        projectsRes,
-                        proposalsRes,
-                        estimationsRes,
-                        designsRes,
-                        conversationsRes,
-                        unreadMessagesRes,
-                        aiConversationsRes,
-                        notificationsRes,
-                        unreadNotificationsRes,
-                    ] = await Promise.all([
-                        this.fetchJson('/api/client/houses'),
-                        this.fetchJson('/api/client/projects'),
-                        this.fetchJson('/api/client/proposals'),
-                        this.fetchJson('/api/client/cost-estimations'),
-                        this.fetchJson('/api/client/designs'),
-                        this.fetchJson('/api/conversations'),
-                        this.fetchJson('/api/messages/unread-count'),
-                        this.fetchJson('/api/ai-chat/conversations'),
-                        this.fetchJson('/api/notifications'),
-                        this.fetchJson('/api/notifications/unread-count'),
-                    ]);
+                    const resources = [
+                        { key: 'houses', label: 'Houses', url: '/api/client/houses', responseKey: 'houses', dataKey: 'houses', type: 'array' },
+                        { key: 'projects', label: 'Projects', url: '/api/client/projects', responseKey: 'projects', dataKey: 'projects', type: 'array' },
+                        { key: 'proposals', label: 'Project requests', url: '/api/client/proposals', responseKey: 'requests', dataKey: 'proposals', type: 'array' },
+                        { key: 'costEstimations', label: 'Cost estimates', url: '/api/client/cost-estimations', responseKey: 'estimations', dataKey: 'costEstimations', type: 'array' },
+                        { key: 'designs', label: 'Designs', url: '/api/client/designs', responseKey: 'designs', dataKey: 'designs', type: 'array' },
+                        { key: 'conversations', label: 'Direct conversations', url: '/api/conversations', responseKey: 'data', dataKey: 'conversations', type: 'array' },
+                        { key: 'unreadMessages', label: 'Unread message count', url: '/api/messages/unread-count', responseKey: 'unread_messages_count', dataKey: 'unreadMessagesCount', type: 'count' },
+                        { key: 'aiConversations', label: 'AI sessions', url: '/api/ai-chat/conversations', responseKey: 'conversations', dataKey: 'aiConversations', type: 'array' },
+                        { key: 'notifications', label: 'Notifications', url: '/api/notifications', responseKey: 'notifications', dataKey: 'notifications', type: 'array' },
+                        { key: 'unreadNotifications', label: 'Unread notification count', url: '/api/notifications/unread-count', responseKey: 'unread_count', dataKey: 'unreadNotificationsCount', type: 'count' },
+                    ];
 
-                    this.houses = Array.isArray(housesRes?.houses) ? housesRes.houses : [];
-                    this.projects = Array.isArray(projectsRes?.projects) ? projectsRes.projects : [];
-                    this.proposals = Array.isArray(proposalsRes?.requests) ? proposalsRes.requests : [];
-                    this.costEstimations = Array.isArray(estimationsRes?.estimations) ? estimationsRes.estimations : [];
-                    this.designs = Array.isArray(designsRes?.designs) ? designsRes.designs : [];
-                    this.conversations = Array.isArray(conversationsRes?.data) ? conversationsRes.data : [];
-                    this.unreadMessagesCount = Number(unreadMessagesRes?.unread_messages_count ?? 0);
-                    this.aiConversations = Array.isArray(aiConversationsRes?.conversations) ? aiConversationsRes.conversations : [];
-                    this.notifications = Array.isArray(notificationsRes?.notifications) ? notificationsRes.notifications : [];
-                    this.unreadNotificationsCount = Number(unreadNotificationsRes?.unread_count ?? 0);
+                    try {
+                        const results = await Promise.allSettled(
+                            resources.map(resource => this.fetchJson(resource.url))
+                        );
+                        const failedResources = [];
 
-                    this.loading = false;
+                        resources.forEach((resource, index) => {
+                            const result = results[index];
+                            const value = result.status === 'fulfilled'
+                                ? result.value?.[resource.responseKey]
+                                : undefined;
+                            const validValue = resource.type === 'array'
+                                ? Array.isArray(value)
+                                : value !== undefined
+                                    && value !== null
+                                    && value !== ''
+                                    && Number.isFinite(Number(value));
+
+                            if (result.status === 'rejected' || !validValue) {
+                                this.resourceStatus[resource.key] = 'error';
+                                failedResources.push(resource.label);
+                                return;
+                            }
+
+                            this[resource.dataKey] = resource.type === 'count' ? Number(value) : value;
+                            this.resourceStatus[resource.key] = 'success';
+                            this.resourceHasLoaded[resource.key] = true;
+                        });
+
+                        this.failedResources = failedResources;
+                        this.errorMessage = failedResources.length > 0
+                            ? "Some workspace data couldn't be loaded. Click Retry to try again."
+                            : '';
+                    } catch (error) {
+                        this.failedResources = ['Workspace data'];
+                        this.errorMessage = "Some workspace data couldn't be loaded. Click Retry to try again.";
+                    } finally {
+                        this.initialLoadComplete = true;
+                        this.loading = false;
+                        window.dispatchEvent(new CustomEvent('dashboard:loading', {
+                            detail: { loading: false },
+                        }));
+                    }
                 },
 
                 async respondToOffer(proposalId, status) {
-                    if (!proposalId) return;
+                    if (!proposalId) {
+                        this.feedbackType = 'error';
+                        this.feedbackMessage = 'This offer could not be identified.';
+                        return;
+                    }
                     this.feedbackMessage = '';
 
                     try {
@@ -775,6 +943,7 @@
                 },
 
                 async markAllNotificationsRead() {
+                    this.feedbackMessage = '';
                     try {
                         const response = await fetch('/api/notifications/read-all', {
                             method: 'PUT',
@@ -785,12 +954,18 @@
                             },
                         });
 
-                        if (response.ok) {
-                            this.unreadNotificationsCount = 0;
-                            this.notifications = this.notifications.map(n => ({ ...n, read_at: n.read_at || new Date().toISOString() }));
+                        const data = await response.json().catch(() => ({}));
+                        if (!response.ok) {
+                            throw new Error(data.message || 'Could not mark notifications as read.');
                         }
-                    } catch (e) {
-                        // Silent fallback
+
+                        this.unreadNotificationsCount = 0;
+                        this.notifications = this.notifications.map(n => ({ ...n, read_at: n.read_at || new Date().toISOString() }));
+                        this.feedbackType = 'success';
+                        this.feedbackMessage = 'Notifications marked as read.';
+                    } catch (error) {
+                        this.feedbackType = 'error';
+                        this.feedbackMessage = error.message || 'Network error while updating notifications.';
                     }
                 },
 

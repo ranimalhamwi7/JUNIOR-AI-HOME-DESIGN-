@@ -1,7 +1,7 @@
 @props([
-    'title' => 'Dashboard — ARCHORA',
-    'description' => 'ARCHORA workspace dashboard for managing properties, design projects, proposals, and messages.',
-    'pageHeading' => 'Client Dashboard',
+    'title' => 'Client Workspace — ARCHORA',
+    'description' => 'Manage your projects, properties, estimates, and offers in ARCHORA.',
+    'pageHeading' => 'Client Workspace',
     'pageSubtitle' => null,
     'initialSection' => 'overview',
 ])
