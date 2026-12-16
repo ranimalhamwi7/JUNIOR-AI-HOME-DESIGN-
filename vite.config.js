@@ -20,6 +20,9 @@ export default defineConfig({
 
                 'resources/css/client/ai-chat-demo.blade.css',
                 'resources/js/client/ai-chat-demo.blade.js',
+
+                'resources/css/cost-estimation-demo.css',
+                'resources/js/cost-estimation-demo.js',
             ],
             refresh: true,
         }),
