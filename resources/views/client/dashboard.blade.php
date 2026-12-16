@@ -23,9 +23,9 @@
             :aria-label="refreshing ? 'Refreshing workspace' : 'Refresh workspace'"
             class="px-3 py-1.5 rounded-xl border border-[#E7E1D8] bg-white hover:bg-[#F8F6F2] text-xs font-semibold text-[#2D2A26] transition inline-flex items-center gap-1.5 disabled:cursor-wait disabled:opacity-60"
         >
-            <svg :class="refreshing ? 'animate-spin' : ''" class="w-3.5 h-3.5 text-[#8C6846]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
+            <span :class="refreshing ? 'animate-spin' : ''" class="inline-flex">
+                <x-dashboard-icon name="refresh" class="h-3.5 w-3.5" />
+            </span>
             <span x-text="refreshing ? 'Refreshing...' : 'Refresh'">Refresh</span>
         </button>
     </x-slot:headerActions>
@@ -35,38 +35,36 @@
         x-init="init()"
         @dashboard:section-changed.window="activeSection = $event.detail.section"
         @dashboard:refresh.window="loadDashboardData()"
-        class="space-y-6"
+        class="space-y-7 lg:space-y-8"
     >
         {{-- Welcome Banner --}}
-        <div class="rounded-2xl bg-white border border-[#E7E1D8] p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div class="space-y-1">
-                <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#8C6846]">
+        <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 sm:p-7 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
+            <div class="max-w-3xl space-y-2.5">
+                <span class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8C6846]">
                     <span class="w-2 h-2 rounded-full bg-[#B28C67]"></span>
                     <span>ARCHORA Client Workspace</span>
                 </span>
-                <h2 class="text-lg sm:text-xl font-bold text-[#2D2A26]">
+                <h2 class="text-xl sm:text-2xl font-semibold leading-tight text-[#2D2A26]" style="font-family: 'Playfair Display', 'Inter', serif;">
                     Welcome back, <span x-text="profile.name"></span>
                 </h2>
-                <p class="text-xs sm:text-sm text-[#6E675F]">
-                    Start a project brief, follow its progress, and review estimates and company offers.
+                <p class="max-w-2xl text-sm leading-relaxed text-[#6E675F]">
+                    Shape your home project, follow its progress, and review estimates and company offers.
                 </p>
-            </div>
 
-            <div class="flex flex-col items-start gap-3 md:items-end">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <template x-if="profile.city">
-                        <span class="px-3.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E7E1D8] text-xs font-medium text-[#4A443E]">
-                            City: <strong class="text-[#2D2A26]" x-text="profile.city"></strong>
-                        </span>
-                    </template>
-                </div>
-                <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-nowrap">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-3 pt-1">
                     <a
                         href="{{ route('client.projects.create') }}"
-                        class="inline-flex items-center justify-center whitespace-nowrap rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                        class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#B28C67] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#9A7352] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                     >
+                        <x-dashboard-icon name="plus" class="h-4 w-4" />
                         Create Project
                     </a>
+                    <template x-if="profile.city">
+                        <span class="inline-flex items-center gap-1.5 text-xs text-[#7A736B]">
+                            <x-dashboard-icon name="map-pin" class="h-3.5 w-3.5" />
+                            <span>Based in <strong class="font-medium text-[#4A443E]" x-text="profile.city"></strong></span>
+                        </span>
+                    </template>
                 </div>
             </div>
         </div>
@@ -105,7 +103,7 @@
                         type="button"
                         @click="loadDashboardData()"
                         :disabled="loading"
-                        class="rounded-lg bg-[#2D2A26] px-3 py-1.5 font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] disabled:cursor-wait disabled:opacity-60"
+                        class="rounded-xl bg-[#2D2A26] px-3 py-1.5 font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] disabled:cursor-wait disabled:opacity-60"
                     >
                         Retry
                     </button>
@@ -118,6 +116,16 @@
 
         {{-- Section Navigation Pills --}}
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            @php
+                $tabIcons = [
+                    'overview' => 'house',
+                    'houses' => 'house',
+                    'projects' => 'wallet',
+                    'proposals' => 'send',
+                    'messages' => 'message-circle',
+                    'notifications' => 'bell',
+                ];
+            @endphp
             @foreach ([
                 'overview' => 'Overview',
                 'houses' => 'My Houses',
@@ -130,10 +138,11 @@
                     type="button"
                     @click="switchTab('{{ $tabKey }}')"
                     :class="activeSection === '{{ $tabKey }}'
-                        ? 'bg-[#2D2A26] text-white border-[#2D2A26]'
+                        ? 'bg-[#B28C67]/12 text-[#2D2A26] border-[#B28C67]/40'
                         : 'bg-white text-[#5C554E] border-[#E7E1D8] hover:bg-[#F8F6F2] hover:text-[#2D2A26]'"
                     class="px-4 py-2 rounded-xl border text-xs font-semibold whitespace-nowrap transition inline-flex items-center gap-2"
                 >
+                    <x-dashboard-icon :name="$tabIcons[$tabKey]" class="h-4 w-4" />
                     <span>{{ $tabLabel }}</span>
                     @if ($tabKey === 'notifications')
                         <span
@@ -155,7 +164,7 @@
         </div>
 
         {{-- Loading Indicator --}}
-        <div x-show="loading" class="rounded-2xl bg-white border border-[#E7E1D8] p-6 text-center text-xs sm:text-sm text-[#7A736B]">
+        <div x-show="loading" class="rounded-xl bg-white border border-[#E9E1D6] p-6 text-center text-xs sm:text-sm text-[#7A736B] shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
             <span x-text="initialLoadComplete ? 'Refreshing your workspace data...' : 'Loading your workspace data...'"></span>
         </div>
 
@@ -166,9 +175,12 @@
                 <button
                     type="button"
                     @click="switchTab('houses')"
-                    class="text-start rounded-2xl bg-white border border-[#E7E1D8] hover:border-[#B28C67]/60 p-5 transition"
+                    class="text-start rounded-xl bg-white border border-[#E9E1D6] hover:border-[#B28C67]/60 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition"
                 >
-                    <p class="text-xs font-medium text-[#7A736B]">Registered Houses</p>
+                    <p class="flex items-center gap-2 text-xs font-medium text-[#7A736B]">
+                        <x-dashboard-icon name="house" class="h-4 w-4" />
+                        Registered Houses
+                    </p>
                     <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.houses ? houses.length : '—'"></p>
                     <p class="mt-1 text-xs text-[#8A8279]">Properties added to your account</p>
                 </button>
@@ -176,9 +188,12 @@
                 <button
                     type="button"
                     @click="switchTab('projects')"
-                    class="text-start rounded-2xl bg-white border border-[#E7E1D8] hover:border-[#B28C67]/60 p-5 transition"
+                    class="text-start rounded-xl bg-white border border-[#E9E1D6] hover:border-[#B28C67]/60 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition"
                 >
-                    <p class="text-xs font-medium text-[#7A736B]">Design &amp; Renovation Projects</p>
+                    <p class="flex items-center gap-2 text-xs font-medium text-[#7A736B]">
+                        <x-dashboard-icon name="drafting-compass" class="h-4 w-4" />
+                        Design &amp; Renovation Projects
+                    </p>
                     <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.projects ? projects.length : '—'"></p>
                     <p class="mt-1 text-xs text-[#8A8279]">
                         <span x-text="resourceHasLoaded.designs ? designs.length : '—'"></span> designs · <span x-text="resourceHasLoaded.costEstimations ? costEstimations.length : '—'"></span> estimates
@@ -188,9 +203,12 @@
                 <button
                     type="button"
                     @click="switchTab('proposals')"
-                    class="text-start rounded-2xl bg-white border border-[#E7E1D8] hover:border-[#B28C67]/60 p-5 transition"
+                    class="text-start rounded-xl bg-white border border-[#E9E1D6] hover:border-[#B28C67]/60 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition"
                 >
-                    <p class="text-xs font-medium text-[#7A736B]">Project Requests</p>
+                    <p class="flex items-center gap-2 text-xs font-medium text-[#7A736B]">
+                        <x-dashboard-icon name="handshake" class="h-4 w-4" />
+                        Project Requests
+                    </p>
                     <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.proposals ? proposals.length : '—'"></p>
                     <p class="mt-1 text-xs text-[#8A8279]">
                         <span x-text="resourceHasLoaded.proposals ? totalCompanyOffers : '—'"></span> company offers received
@@ -200,9 +218,12 @@
                 <button
                     type="button"
                     @click="switchTab('notifications')"
-                    class="text-start rounded-2xl bg-white border border-[#E7E1D8] hover:border-[#B28C67]/60 p-5 transition"
+                    class="text-start rounded-xl bg-white border border-[#E9E1D6] hover:border-[#B28C67]/60 p-5 shadow-[0_10px_30px_rgba(0,0,0,0.05)] transition"
                 >
-                    <p class="text-xs font-medium text-[#7A736B]">Unread Updates</p>
+                    <p class="flex items-center gap-2 text-xs font-medium text-[#7A736B]">
+                        <x-dashboard-icon name="bell" class="h-4 w-4" />
+                        Unread Updates
+                    </p>
                     <p
                         class="mt-2 text-2xl font-bold text-[#2D2A26]"
                         x-text="resourceHasLoaded.unreadNotifications && resourceHasLoaded.unreadMessages ? unreadNotificationsCount + unreadMessagesCount : '—'"
@@ -215,9 +236,12 @@
 
             {{-- Profile Summary & Recent Projects --}}
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
+                <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                     <div class="flex items-center justify-between border-b border-[#EFECE6] pb-3">
-                        <h3 class="text-sm font-bold text-[#2D2A26]">Account Details</h3>
+                        <h3 class="flex items-center gap-2 text-sm font-bold text-[#2D2A26]">
+                            <x-dashboard-icon name="user" class="h-4 w-4" />
+                            Account Details
+                        </h3>
                         <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E7E1D8] text-[#6E675F]">
                             Client
                         </span>
@@ -225,23 +249,23 @@
 
                     <dl class="space-y-3 text-xs sm:text-sm">
                         <div class="flex items-center justify-between gap-4">
-                            <dt class="text-[#7A736B]">Full Name</dt>
+                            <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="user" class="h-3.5 w-3.5" />Full Name</dt>
                             <dd class="font-semibold text-[#2D2A26]" x-text="profile.name || '—'"></dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
-                            <dt class="text-[#7A736B]">Email</dt>
+                            <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="mail" class="h-3.5 w-3.5" />Email</dt>
                             <dd class="font-medium text-[#2D2A26] truncate" x-text="profile.email || '—'"></dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
-                            <dt class="text-[#7A736B]">Phone</dt>
+                            <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="phone" class="h-3.5 w-3.5" />Phone</dt>
                             <dd class="font-medium text-[#2D2A26]" x-text="profile.phone || 'Not provided'"></dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
-                            <dt class="text-[#7A736B]">City</dt>
+                            <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="map-pin" class="h-3.5 w-3.5" />City</dt>
                             <dd class="font-medium text-[#2D2A26]" x-text="profile.city || 'Not specified'"></dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
-                            <dt class="text-[#7A736B]">Preferred Style</dt>
+                            <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="star" class="h-3.5 w-3.5" />Preferred Style</dt>
                             <dd class="font-medium text-[#2D2A26] capitalize" x-text="profile.preferred_style || 'Not specified'"></dd>
                         </div>
                     </dl>
@@ -250,14 +274,18 @@
                     </p>
                 </div>
 
-                <div class="lg:col-span-2 rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
+                <div class="lg:col-span-2 rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                     <div class="flex items-center justify-between border-b border-[#EFECE6] pb-3">
-                        <h3 class="text-sm font-bold text-[#2D2A26]">Recent Projects</h3>
+                        <h3 class="flex items-center gap-2 text-sm font-bold text-[#2D2A26]">
+                            <x-dashboard-icon name="briefcase" class="h-4 w-4" />
+                            Recent Projects
+                        </h3>
                         <a
                             href="{{ route('client.projects.index') }}"
-                            class="text-xs font-semibold text-[#8C6846] hover:underline"
+                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#8C6846] hover:underline"
                         >
-                            View all projects →
+                            <span>View all projects</span>
+                            <x-dashboard-icon name="arrow-right" class="h-3.5 w-3.5" />
                         </a>
                     </div>
 
@@ -269,8 +297,9 @@
                             </p>
                             <a
                                 href="{{ route('client.projects.create') }}"
-                                class="mt-3 inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                                class="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-[#B28C67] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#9A7352] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                             >
+                                <x-dashboard-icon name="plus" class="h-4 w-4" />
                                 Create Project
                             </a>
                         </div>
@@ -320,15 +349,16 @@
             </div>
 
             <template x-if="resourceStatus.houses === 'success' && houses.length === 0">
-                <div class="rounded-2xl bg-white border border-[#E7E1D8] p-10 text-center space-y-2">
+                <div class="rounded-xl bg-white border border-[#E9E1D6] p-10 text-center space-y-2 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                     <p class="text-sm font-bold text-[#2D2A26]">No properties added yet</p>
                     <p class="text-xs text-[#7A736B] max-w-md mx-auto">
                         Property profiles are created automatically when you start a project brief.
                     </p>
                     <a
                         href="{{ route('client.projects.create') }}"
-                        class="mt-3 inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                        class="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-[#B28C67] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#9A7352] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                     >
+                        <x-dashboard-icon name="plus" class="h-4 w-4" />
                         Create Project
                     </a>
                 </div>
@@ -336,7 +366,7 @@
 
             <div x-show="houses.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                 <template x-for="house in houses" :key="house.house_id">
-                    <article class="rounded-2xl bg-white border border-[#E7E1D8] p-5 flex flex-col justify-between space-y-4">
+                    <article class="rounded-xl bg-white border border-[#E9E1D6] p-5 flex flex-col justify-between space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                         <div class="space-y-3">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0 flex-1">
@@ -396,7 +426,7 @@
         {{-- ==================== 3. PROJECTS, DESIGNS & COST ESTIMATIONS ==================== --}}
         <section x-show="activeSection === 'projects' && initialLoadComplete" class="space-y-6" style="display: none;">
             {{-- Projects List --}}
-            <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
+            <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                 <div>
                     <h2 class="text-base font-bold text-[#2D2A26]">Projects</h2>
                     <p class="text-xs text-[#7A736B]">Active and completed design, renovation, and furnishing projects.</p>
@@ -407,8 +437,9 @@
                         <p>You have no projects yet. Start a brief to define your goals, budget, and service needs.</p>
                         <a
                             href="{{ route('client.projects.create') }}"
-                            class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B28C67] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#9A7352] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                         >
+                            <x-dashboard-icon name="plus" class="h-4 w-4" />
                             Create Project
                         </a>
                     </div>
@@ -441,9 +472,10 @@
                                     <td class="whitespace-nowrap py-3.5 ps-4">
                                         <a
                                             :href="'/projects/' + encodeURIComponent(project.project_id)"
-                                            class="whitespace-nowrap font-semibold text-[#8C6846] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                                            class="inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-[#8C6846] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                                         >
                                             View Details
+                                            <x-dashboard-icon name="arrow-up-right" class="h-3.5 w-3.5" />
                                         </a>
                                     </td>
                                 </tr>
@@ -455,7 +487,7 @@
 
             {{-- Designs & Cost Estimations --}}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
+                <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                     <div>
                         <h3 class="text-sm font-bold text-[#2D2A26]">Generated Designs</h3>
                         <p class="text-xs text-[#7A736B]">2D concepts and 3D interior layouts created for your projects.</p>
@@ -482,7 +514,7 @@
                     </div>
                 </div>
 
-                <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
+                <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                     <div>
                         <h3 class="text-sm font-bold text-[#2D2A26]">Cost Estimations</h3>
                         <p class="text-xs text-[#7A736B]">Detailed budget breakdown across painting, renovation, furnishing, and design.</p>
@@ -493,8 +525,9 @@
                             <p>No cost estimations calculated yet.</p>
                             <a
                                 href="{{ url('/cost-estimation-demo') }}"
-                                class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B28C67] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#9A7352] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                             >
+                                <x-dashboard-icon name="wallet" class="h-4 w-4" />
                                 Estimate Project Cost
                             </a>
                         </div>
@@ -540,15 +573,16 @@
             </div>
 
             <template x-if="resourceStatus.proposals === 'success' && proposals.length === 0">
-                <div class="rounded-2xl bg-white border border-[#E7E1D8] p-10 text-center space-y-2">
+                <div class="rounded-xl bg-white border border-[#E9E1D6] p-10 text-center space-y-2 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                     <p class="text-sm font-bold text-[#2D2A26]">No project requests yet</p>
                     <p class="text-xs text-[#7A736B] max-w-md mx-auto">
                         Company offers for your projects will appear here when available.
                     </p>
                     <a
                         href="{{ route('client.projects.index') }}"
-                        class="mt-3 inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-4 py-2.5 text-xs font-semibold text-[#FAF8F5] transition hover:bg-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                        class="mt-3 inline-flex items-center justify-center gap-2 rounded-xl bg-[#B28C67] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#9A7352] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                     >
+                        <x-dashboard-icon name="briefcase" class="h-4 w-4" />
                         View My Projects
                     </a>
                 </div>
@@ -556,7 +590,7 @@
 
             <div x-show="proposals.length > 0" class="space-y-4">
                 <template x-for="proposal in proposals" :key="proposal.proposal_id">
-                    <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
+                    <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -593,8 +627,9 @@
                                     <p class="text-xs text-[#8A8279]">No company offers submitted for this project yet.</p>
                                     <a
                                         href="{{ route('client.projects.index') }}"
-                                        class="inline-flex items-center justify-center rounded-xl border border-[#E7E1D8] bg-white px-3 py-2 text-xs font-semibold text-[#2D2A26] transition hover:border-[#B28C67]"
+                                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E7E1D8] bg-white px-3 py-2 text-xs font-semibold text-[#2D2A26] transition hover:border-[#B28C67]"
                                     >
+                                        <x-dashboard-icon name="briefcase" class="h-4 w-4" />
                                         View My Projects
                                     </a>
                                 </div>
@@ -621,14 +656,14 @@
                                                 <button
                                                     type="button"
                                                     @click="respondToOffer(offer.proposal_id || proposal.proposal_id, 'accepted')"
-                                                    class="flex-1 py-1.5 px-3 rounded-lg bg-[#2D2A26] hover:bg-[#1E1C19] text-white text-xs font-semibold transition"
+                                                    class="flex-1 py-1.5 px-3 rounded-xl bg-[#2D2A26] hover:bg-[#1E1C19] text-white text-xs font-semibold transition"
                                                 >
                                                     Accept Offer
                                                 </button>
                                                 <button
                                                     type="button"
                                                     @click="respondToOffer(offer.proposal_id || proposal.proposal_id, 'rejected')"
-                                                    class="flex-1 py-1.5 px-3 rounded-lg border border-[#DDD5C9] bg-white hover:bg-[#FDF2F0] hover:text-[#9E2A2B] text-[#4A443E] text-xs font-semibold transition"
+                                                    class="flex-1 py-1.5 px-3 rounded-xl border border-[#D8CEC0] bg-white hover:bg-[#FDF2F0] hover:text-[#9E2A2B] text-[#4A443E] text-xs font-semibold transition"
                                                 >
                                                     Decline
                                                 </button>
@@ -645,7 +680,7 @@
 
         {{-- ==================== 5. MESSAGES & AI ASSISTANT ==================== --}}
         <section x-show="activeSection === 'messages' && initialLoadComplete" class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="display: none;">
-            <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
+            <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="text-base font-bold text-[#2D2A26]">Direct Conversations</h2>
@@ -678,7 +713,7 @@
                 </div>
             </div>
 
-            <div class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4">
+            <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h2 class="text-base font-bold text-[#2D2A26]">AI Design Assistant</h2>
@@ -686,8 +721,9 @@
                     </div>
                     <a
                         href="{{ route('client.ai.chat') }}"
-                        class="inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-[#E7E1D8] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#2D2A26] transition hover:border-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                        class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#E7E1D8] bg-[#FAF8F5] px-3.5 py-2 text-xs font-semibold text-[#2D2A26] transition hover:border-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                     >
+                        <x-dashboard-icon name="message-circle" class="h-4 w-4" />
                         Open AI Assistant
                     </a>
                 </div>
@@ -715,7 +751,7 @@
         </section>
 
         {{-- ==================== 6. NOTIFICATIONS ==================== --}}
-        <section x-show="activeSection === 'notifications' && initialLoadComplete" class="rounded-2xl bg-white border border-[#E7E1D8] p-6 space-y-4" style="display: none;">
+        <section x-show="activeSection === 'notifications' && initialLoadComplete" class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]" style="display: none;">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h2 class="text-base font-bold text-[#2D2A26]">Notifications</h2>

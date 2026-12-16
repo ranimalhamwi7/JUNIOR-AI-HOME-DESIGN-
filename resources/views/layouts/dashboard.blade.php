@@ -86,9 +86,7 @@
                         class="lg:hidden p-1.5 rounded-lg text-[#7A736B] hover:bg-[#F8F6F2] hover:text-[#2D2A26]"
                         aria-label="Close sidebar"
                     >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <x-dashboard-icon name="close" class="h-5 w-5" />
                     </button>
                 </div>
 
@@ -99,12 +97,12 @@
                     @else
                         @php
                             $navItems = [
-                                ['key' => 'overview', 'label' => 'Overview', 'sub' => 'Summary & stats'],
-                                ['key' => 'houses', 'label' => 'My Houses', 'sub' => 'Property profiles'],
-                                ['key' => 'projects', 'label' => 'Projects & Costs', 'sub' => 'Budgets, designs & estimates'],
-                                ['key' => 'proposals', 'label' => 'Proposals & Offers', 'sub' => 'Bids & execution terms'],
-                                ['key' => 'messages', 'label' => 'Messages & AI', 'sub' => 'Chats & design assistant'],
-                                ['key' => 'notifications', 'label' => 'Notifications', 'sub' => 'Activity updates'],
+                                ['key' => 'overview', 'label' => 'Overview', 'sub' => 'Summary & stats', 'icon' => 'house'],
+                                ['key' => 'houses', 'label' => 'My Houses', 'sub' => 'Property profiles', 'icon' => 'house'],
+                                ['key' => 'projects', 'label' => 'Projects & Costs', 'sub' => 'Budgets, designs & estimates', 'icon' => 'wallet'],
+                                ['key' => 'proposals', 'label' => 'Proposals & Offers', 'sub' => 'Bids & execution terms', 'icon' => 'send'],
+                                ['key' => 'messages', 'label' => 'Messages & AI', 'sub' => 'Chats & design assistant', 'icon' => 'message-circle'],
+                                ['key' => 'notifications', 'label' => 'Notifications', 'sub' => 'Activity updates', 'icon' => 'bell'],
                             ];
                         @endphp
 
@@ -117,9 +115,12 @@
                                     : 'text-[#5C554E] hover:bg-[#F8F6F2] hover:text-[#2D2A26] border-transparent'"
                                 class="w-full text-start px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between"
                             >
-                                <div>
-                                    <div class="text-sm font-semibold">{{ $item['label'] }}</div>
-                                    <div class="text-[11px] text-[#8A8279]">{{ $item['sub'] }}</div>
+                                <div class="flex items-center gap-3">
+                                    <x-dashboard-icon :name="$item['icon']" class="h-4 w-4" />
+                                    <div>
+                                        <div class="text-sm font-semibold">{{ $item['label'] }}</div>
+                                        <div class="text-[11px] text-[#8A8279]">{{ $item['sub'] }}</div>
+                                    </div>
                                 </div>
                                 <span
                                     :class="activeSection === '{{ $item['key'] }}' ? 'bg-[#B28C67]' : 'bg-transparent'"
@@ -149,9 +150,7 @@
                     :disabled="loggingOut"
                     class="w-full py-2 px-3 rounded-xl border border-[#DDD5C9] bg-white hover:bg-[#FDF2F0] hover:border-[#E6B8B2] hover:text-[#9E2A2B] text-xs font-semibold text-[#4A443E] transition flex items-center justify-center gap-2 disabled:opacity-60"
                 >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
-                    </svg>
+                    <x-dashboard-icon name="log-out" class="h-4 w-4" />
                     <span x-text="loggingOut ? 'Signing out...' : 'Sign Out'"></span>
                 </button>
             </div>
@@ -168,13 +167,11 @@
                         class="lg:hidden p-2 rounded-xl border border-[#E7E1D8] text-[#4A443E] hover:bg-[#F8F6F2]"
                         aria-label="Open menu"
                     >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
+                        <x-dashboard-icon name="menu" class="h-5 w-5" />
                     </button>
 
                     <div>
-                        <h1 class="text-base sm:text-lg font-bold text-[#2D2A26] leading-tight">
+                        <h1 class="text-base sm:text-lg font-semibold text-[#2D2A26] leading-tight" style="font-family: 'Playfair Display', 'Inter', serif;">
                             {{ $pageHeading ?? 'Client Workspace' }}
                         </h1>
                         @isset($pageSubtitle)
