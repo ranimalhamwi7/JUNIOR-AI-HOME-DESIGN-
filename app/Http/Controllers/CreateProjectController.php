@@ -31,7 +31,13 @@ class CreateProjectController extends Controller
                 ? 'new_house'
                 : 'needs_renovation',
             'house_condition' => $payload['house_condition'] ?? null,
-            'finishing_status' => 'finished',
+            'finishing_status' =>
+            match ($payload['finishing_status']) {
+                'Shell' => 'shell',
+                'Semi Finished' => 'semi_finished',
+                'Finished' => 'finished',
+                default => 'shell',
+            },
             'floor_type' => $payload['floor_type'] ?? null,
             'preferred_style' => $payload['preferred_style'] ?? null,
             'city' => $payload['location_name'] ?? 'Unknown',
