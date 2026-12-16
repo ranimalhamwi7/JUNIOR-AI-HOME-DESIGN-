@@ -521,19 +521,19 @@
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#E7E1D8] text-[#5C554E]">
                                     <div>
                                         <span class="block text-[11px] text-[#8A8279]">Painting</span>
-                                        <strong class="text-[#2D2A26]" x-text="formatAmount(est.painting_cost)"></strong>
+                                        <strong class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).painting)"></strong>
                                     </div>
                                     <div>
                                         <span class="block text-[11px] text-[#8A8279]">Renovation</span>
-                                        <strong class="text-[#2D2A26]" x-text="formatAmount(est.renovation_cost)"></strong>
+                                        <strong class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).renovation)"></strong>
                                     </div>
                                     <div>
                                         <span class="block text-[11px] text-[#8A8279]">Furnishing</span>
-                                        <strong class="text-[#2D2A26]" x-text="formatAmount(est.furnishing_cost)"></strong>
+                                        <strong class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).furnishing)"></strong>
                                     </div>
                                     <div>
                                         <span class="block text-[11px] text-[#8A8279]">Design</span>
-                                        <strong class="text-[#2D2A26]" x-text="formatAmount(est.design_cost)"></strong>
+                                        <strong class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).design)"></strong>
                                     </div>
                                 </div>
                             </div>
@@ -984,6 +984,85 @@
                     const num = Number(value);
                     if (Number.isNaN(num)) return String(value);
                     return '$' + new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(num);
+                },
+
+                costCategoryAmounts(estimation) {
+                    const items = Array.isArray(estimation.items) ? estimation.items : [];
+                    if (items.length === 0) {
+                        return {
+                            painting: estimation.painting_cost || 0,
+                            renovation: estimation.renovation_cost || 0,
+                            furnishing: estimation.furnishing_cost || 0,
+                            design: estimation.design_cost || 0,
+                        };
+                    }
+
+                    const totals = {
+                        painting: 0,
+                        renovation: 0,
+                        furnishing: 0,
+                        design: 0,
+                    };
+                    const categoryGroups = {
+                        bedroom: 'furnishing',
+                        living_room: 'furnishing',
+                        dining: 'furnishing',
+                        dining_room: 'furnishing',
+                        kitchen: 'furnishing',
+                        bathroom: 'furnishing',
+                        appliances: 'furnishing',
+                        furniture: 'furnishing',
+                        furnishing: 'furnishing',
+                        other_furniture: 'furnishing',
+                        decoration: 'design',
+                        design: 'design',
+                        interior_design: 'design',
+                        architectural_design: 'design',
+                        construction: 'renovation',
+                        finishing: 'renovation',
+                        labor: 'renovation',
+                        electrical: 'renovation',
+                        plumbing: 'renovation',
+                        doors_windows: 'renovation',
+                        renovation: 'renovation',
+                        painting: 'painting',
+                    };
+
+                    items.forEach(item => {
+                        const category = String(item.category || '')
+                            .trim()
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]+/g, '_')
+                            .replace(/^_+|_+$/g, '');
+                        const name = String(item.name || '')
+                            .trim()
+                            .toLowerCase()
+                            .replace(/[^a-z0-9]+/g, ' ');
+                        let group = categoryGroups[category];
+
+                        if (
+                            (category === 'finishing' || category === 'labor' || category === 'painting')
+                            && /\b(paint|painting|wallpaper|wall putty)\b/.test(name)
+                        ) {
+                            group = 'painting';
+                        } else if (category === 'outdoor') {
+                            group = /\b(tile|fence|paving|construction)\b/.test(name)
+                                ? 'renovation'
+                                : 'furnishing';
+                        }
+
+                        const quantity = Number(item.quantity);
+                        const unitPrice = Number(item.min_unit_price);
+                        const amount = Number(
+                            item.min_total_price ?? unitPrice * quantity
+                        );
+
+                        if (Number.isFinite(amount)) {
+                            totals[group || 'renovation'] += amount;
+                        }
+                    });
+
+                    return totals;
                 },
 
                 formatLabel(value) {
