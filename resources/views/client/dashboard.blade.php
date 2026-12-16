@@ -54,10 +54,10 @@
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-3 pt-1">
                     <a
                         href="{{ route('client.projects.create') }}"
-                        class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#B28C67] px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#9A7352] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                        class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#95613F] px-5 py-3 text-[13px] font-semibold text-white shadow-[0_4px_12px_rgba(80,48,30,0.16)] transition-colors duration-200 hover:bg-[#7D4F32] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95613F]/50"
                     >
-                        <x-dashboard-icon name="plus" class="h-4 w-4" />
                         Create Project
+                        <x-dashboard-icon name="arrow-right" class="h-4 w-4 text-white" />
                     </a>
                     <template x-if="profile.city">
                         <span class="inline-flex items-center gap-1.5 text-xs text-[#7A736B]">
