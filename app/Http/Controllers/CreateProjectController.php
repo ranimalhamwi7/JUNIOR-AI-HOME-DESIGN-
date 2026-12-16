@@ -24,7 +24,6 @@ class CreateProjectController extends Controller
             'area' => $payload['area'] ?? 0,
             'number_of_rooms' => $payload['numberofrooms'] ?? 0,
             'location' => $payload['location'] ?? null,
-            'location_name' => $payload['location_name'] ?? null,
             'latitude' => $payload['latitude'] ?? null,
             'longitude' => $payload['longitude'] ?? null,
             'property_condition' =>
@@ -72,7 +71,7 @@ class CreateProjectController extends Controller
                     'house-images',
                     'public'
                 );
-                $house->images()->create([
+                $house->propertyImages()->create([
                     'image_path' => $path,
                     'property_condition' =>
                     $payload['property_condition'] === 'New House'

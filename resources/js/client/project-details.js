@@ -386,15 +386,15 @@
     /* ----------------------------------------------------------------------
        Generate Vision Button State
        ---------------------------------------------------------------------- */
-    function initGenerateDesignForm() {
-        const form = document.getElementById('generateDesignForm');
-        const btn = document.getElementById('generateDesignBtn');
-        if (!form || !btn) return;
+   function initGenerateDesignForm() {
+    const form = document.getElementById('generateVisionForm');
+    const btn = document.getElementById('generateVisionBtn');
+    if (!form || !btn) return;
 
-        form.addEventListener('submit', () => {
-            btn.disabled = true;
-        });
-    }
+    form.addEventListener('submit', () => {
+        btn.disabled = true;
+    });
+}
 
     document.addEventListener('DOMContentLoaded', () => {
         initTheme();
