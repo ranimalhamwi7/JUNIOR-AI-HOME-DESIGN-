@@ -142,7 +142,7 @@
             ? route('client.account')
             : url('/account');
 
-        $projectId = data_get($project ?? null, 'project_id');
+        $projectId = data_get($project ?? null, 'project_id') ?? data_get($project ?? null, 'id');
 
         $defaultGenerateUrl = $projectId
             ? url('/client/projects/' . $projectId . '/designs/generate')
@@ -234,7 +234,7 @@
         </div>
     </header>
 
-    <main class="dossier-container">
+    <main class="dossier-container" @if (!empty($projectId)) data-project-id="{{ $projectId }}" @endif>
         {{-- Page Title Header --}}
         <div class="dossier-page-header">
             <h1 class="dossier-page-title">
@@ -244,8 +244,8 @@
                 @endif
             </h1>
             <p class="dossier-page-subtitle" data-i18n="page.subtitle">
-                Architectural specifications, rooms breakdown, vision generation, cost estimation, client request, and
-                company offers.
+                Architectural specifications, rooms breakdown, vision generation, and tailored studio, product, and
+                engineering recommendations.
             </p>
         </div>
 
@@ -582,394 +582,230 @@
         </section>
 
         {{-- =====================================================================
-             SECTION 04: VISION GENERATION (DesignController)
+             SECTION 04: VISION GENERATION
              ===================================================================== --}}
-       
-<section class="dossier-card" id="section-04-vision" aria-labelledby="title-04-vision">
-    <div class="section-header section-header--with-action">
-        <div class="section-header-left">
-            <span class="section-code">04 //</span>
-            <h2 class="section-title" id="title-04-vision">
-                VISION GENERATION
-            </h2>
-        </div>
-
-        <form action="{{ route('client.projects.vision.generate', ['projectId' => $project->project_id]) }}"
-            method="POST" class="inline-action-form" id="generateVisionForm">
-            @csrf
-            <button type="submit" class="btn-generate-primary" id="generateVisionBtn">
-                ✨ Generate Vision
-            </button>
-        </form>
-    </div>
-
-    @if (session('success'))
-        <div class="alert alert-success" role="status">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="alert alert-danger" role="alert">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    @if ($vision ?? $project->vision ?? null)
-        @php
-            $visionResult = $vision ?? $project->vision;
-
-            $roomVisionImages = $visionResult->images
-                ->where('image_type', 'room');
-        @endphp
-
-        <div class="vision-result" id="visionResult">
-
-            <div class="vision-result-content">
-                <h3 class="design-type-value">
-                    {{ $visionResult->vision_title }}
-                </h3>
-
-                <div class="design-date-group">
-                    <span class="design-date-label">Generated Date</span>
-                    <time class="design-date-value" datetime="{{ $visionResult->created_at }}">
-                        {{ $visionResult->created_at->format('d M Y') }}
-                    </time>
+        <section class="dossier-card" id="section-04-vision" aria-labelledby="title-04-vision">
+            <div class="section-header section-header--with-action">
+                <div class="section-header-left">
+                    <span class="section-code">04 //</span>
+                    <h2 class="section-title" id="title-04-vision">
+                        VISION GENERATION
+                    </h2>
                 </div>
+
+                @if (!empty($projectId))
+                    <form action="{{ route('client.projects.vision.generate', ['projectId' => $projectId]) }}"
+                        method="POST" class="inline-action-form" id="generateVisionForm">
+                        @csrf
+                        <button type="submit" class="btn-generate-primary" id="generateVisionBtn">
+                            ✨ Generate Vision
+                        </button>
+                    </form>
+                @endif
             </div>
 
-            {{-- Individual Room Designs --}}
-            @if ($roomVisionImages->isNotEmpty())
-                <div class="vision-rooms-gallery">
-                    <h3 class="design-type-value">Individual Room Designs</h3>
-
-                    <div class="vision-rooms-grid">
-                        @foreach ($roomVisionImages as $roomImage)
-                            <div class="vision-room-card">
-
-                                <div class="vision-room-image-frame">
-                                    <img
-                                        src="{{ asset('storage/' . $roomImage->image_path) }}"
-                                        alt="{{ $roomImage->room?->room_type ?? 'Room Design' }}"
-                                        class="vision-room-image"
-                                        loading="lazy">
-                                </div>
-
-                                <h4 class="vision-room-title">
-                                    {{ $roomImage->room?->room_type ?? 'Room Design' }}
-                                </h4>
-
-                               
-{{-- Room Vision Description and Recommended Materials --}}
-<div class="vision-room-details">
-
-    <div class="vision-detail-box">
-        <span class="meta-label">Vision Description</span>
-
-        <p class="vision-detail-copy">
-            {{ $roomImage->room_description ?? 'No description available.' }}
-        </p>
-    </div>
-
-    <div class="vision-detail-box">
-        <span class="meta-label">Recommended Materials</span>
-
-        @if (!empty($roomImage->recommended_materials))
-            <ul class="recommended-materials-list">
-                @foreach ($roomImage->recommended_materials as $material)
-                    <li>{{ $material }}</li>
-                @endforeach
-            </ul>
-        @else
-            <p class="vision-detail-copy">
-                No materials available.
-            </p>
-        @endif
-    </div>
-
-</div>
-
-</div>
-@endforeach
-</div>
-</div>
-@endif
-</div>
-@else
-    <div class="empty-state-box empty-state-box--designs" id="emptyVisionState">
-        <span class="empty-state-rule" aria-hidden="true"></span>
-        <p class="empty-state-title">No vision has been generated yet.</p>
-        <p class="empty-state-caption">
-            Use the action above to generate an architectural vision for this property.
-        </p>
-    </div>
-@endif
-</section>
-
-        {{-- =====================================================================
-             SECTION 05: COST ESTIMATION (CostEstimationController)
-             ===================================================================== --}}
-        <section class="dossier-card" id="section-05-cost" aria-labelledby="title-05-cost">
-            <div class="section-header">
-                <span class="section-code">05 //</span>
-                <h2 class="section-title" id="title-05-cost" data-i18n="sec05.title">COST ESTIMATION</h2>
-            </div>
-
-            @php
-                $costObj =
-                    $costEstimation ??
-                    (data_get($project ?? null, 'costEstimation') ?? data_get($project ?? null, 'cost_estimation'));
-
-                $paintingCostVal = data_get($costObj, 'painting_cost');
-                $renovationCostVal = data_get($costObj, 'renovation_cost');
-                $furnishingCostVal = data_get($costObj, 'furnishing_cost');
-                $designCostVal = data_get($costObj, 'design_cost');
-                $totalCostVal = data_get($costObj, 'total_cost');
-
-                $hasCostData =
-                    ($paintingCostVal !== null && $paintingCostVal !== '') ||
-                    ($renovationCostVal !== null && $renovationCostVal !== '') ||
-                    ($furnishingCostVal !== null && $furnishingCostVal !== '') ||
-                    ($designCostVal !== null && $designCostVal !== '') ||
-                    ($totalCostVal !== null && $totalCostVal !== '');
-            @endphp
-
-            @if ($hasCostData)
-                <div class="cost-breakdown-list">
-                    @if ($paintingCostVal !== null && $paintingCostVal !== '')
-                        <div class="cost-line">
-                            <span class="cost-line-label" data-i18n="sec05.paintingCost">Painting Cost</span>
-                            <span class="cost-line-amount" id="costPainting">{{ $paintingCostVal }}</span>
-                        </div>
-                    @endif
-
-                    @if ($renovationCostVal !== null && $renovationCostVal !== '')
-                        <div class="cost-line">
-                            <span class="cost-line-label" data-i18n="sec05.renovationCost">Renovation Cost</span>
-                            <span class="cost-line-amount" id="costRenovation">{{ $renovationCostVal }}</span>
-                        </div>
-                    @endif
-
-                    @if ($furnishingCostVal !== null && $furnishingCostVal !== '')
-                        <div class="cost-line">
-                            <span class="cost-line-label" data-i18n="sec05.furnishingCost">Furnishing Cost</span>
-                            <span class="cost-line-amount" id="costFurnishing">{{ $furnishingCostVal }}</span>
-                        </div>
-                    @endif
-
-                    @if ($designCostVal !== null && $designCostVal !== '')
-                        <div class="cost-line">
-                            <span class="cost-line-label" data-i18n="sec05.designCost">Design Cost</span>
-                            <span class="cost-line-amount" id="costDesign">{{ $designCostVal }}</span>
-                        </div>
-                    @endif
-
-                    @if ($totalCostVal !== null && $totalCostVal !== '')
-                        <div class="cost-total-row" id="costTotalRow">
-                            <span class="cost-total-label" data-i18n="sec05.totalCost">Total Cost</span>
-                            <span class="cost-total-amount" id="costTotal">{{ $totalCostVal }}</span>
-                        </div>
-                    @endif
-                </div>
-            @else
-                <div class="empty-state-box" id="emptyCostState">
-                    <p class="empty-state-title" data-i18n="sec05.emptyMessage">Cost estimation will appear after
-                        project analysis.</p>
+            @if (session('success'))
+                <div class="alert alert-success" role="status">
+                    {{ session('success') }}
                 </div>
             @endif
-        </section>
 
-        {{-- =====================================================================
-             SECTION 06: CLIENT REQUEST
-             ===================================================================== --}}
-        <section class="dossier-card" id="section-06-request" aria-labelledby="title-06-request">
-            <div class="section-header">
-                <span class="section-code">06 //</span>
-                <h2 class="section-title" id="title-06-request" data-i18n="sec06.title">CLIENT REQUEST</h2>
-            </div>
+            @if (session('error'))
+                <div class="alert alert-danger" role="alert">
+                    {{ session('error') }}
+                </div>
+            @endif
 
-            @php
-                $requestObj =
-                    $clientRequest ??
-                    (data_get($project ?? null, 'clientRequest') ?? data_get($project ?? null, 'client_request'));
+            @if ($vision ?? ($project->vision ?? null))
+                @php
+                    $visionResult = $vision ?? $project->vision;
 
-                $reqTitle = data_get($requestObj, 'title');
-                $reqDescription = data_get($requestObj, 'description');
-                $reqStatus = data_get($requestObj, 'status');
-                $reqRawDate =
-                    data_get($requestObj, 'publish_date') ??
-                    (data_get($requestObj, 'published_at') ?? (data_get($requestObj, 'created_at') ?? ''));
+                    $roomVisionImages = $visionResult->images->where('image_type', 'room');
+                @endphp
 
-                $reqPublishDate = '';
-                if (!empty($reqRawDate)) {
-                    try {
-                        $reqPublishDate = \Illuminate\Support\Carbon::parse($reqRawDate)->format('d M Y');
-                    } catch (\Throwable $e) {
-                        $reqPublishDate = (string) $reqRawDate;
-                    }
-                }
+                <div class="vision-result" id="visionResult">
 
-                $hasRequest =
-                    !empty($reqTitle) || !empty($reqDescription) || !empty($reqStatus) || $reqPublishDate !== '';
-            @endphp
+                    <div class="vision-result-content">
+                        <h3 class="design-type-value">
+                            {{ $visionResult->vision_title }}
+                        </h3>
 
-            @if ($hasRequest)
-                <div class="client-request-panel">
-                    <div class="request-top-row">
-                        @if (!empty($reqTitle))
-                            <h3 class="request-title" id="clientRequestTitle">{{ $reqTitle }}</h3>
-                        @endif
-
-                        @if (!empty($reqStatus))
-                            <span class="status-badge status-badge--request"
-                                id="clientRequestStatus">{{ $reqStatus }}</span>
-                        @endif
+                        <div class="design-date-group">
+                            <span class="design-date-label">Generated Date</span>
+                            <time class="design-date-value" datetime="{{ $visionResult->created_at }}">
+                                {{ $visionResult->created_at->format('d M Y') }}
+                            </time>
+                        </div>
                     </div>
 
-                    @if (!empty($reqDescription))
-                        <p class="request-description" id="clientRequestDescription">{{ $reqDescription }}</p>
-                    @endif
+                    {{-- Individual Room Designs --}}
+                    @if ($roomVisionImages->isNotEmpty())
+                        <div class="vision-rooms-gallery">
+                            <h3 class="design-type-value">Individual Room Designs</h3>
 
-                    @if ($reqPublishDate !== '')
-                        <div class="request-footer-meta">
-                            <span class="meta-label" data-i18n="sec06.publishDate">Publish Date</span>
-                            <time class="meta-value" id="clientRequestPublishDate"
-                                datetime="{{ $reqRawDate }}">{{ $reqPublishDate }}</time>
+                            <div class="vision-rooms-grid">
+                                @foreach ($roomVisionImages as $roomImage)
+                                    <div class="vision-room-card">
+
+                                        <div class="vision-room-image-frame">
+                                            <img src="{{ asset('storage/' . $roomImage->image_path) }}"
+                                                alt="{{ $roomImage->room?->room_type ?? 'Room Design' }}"
+                                                class="vision-room-image" loading="lazy">
+                                        </div>
+
+                                        <h4 class="vision-room-title">
+                                            {{ $roomImage->room?->room_type ?? 'Room Design' }}
+                                        </h4>
+
+                                        {{-- Room Vision Description and Recommended Materials --}}
+                                        <div class="vision-room-details">
+
+                                            <div class="vision-detail-box">
+                                                <span class="meta-label">Vision Description</span>
+
+                                                <p class="vision-detail-copy">
+                                                    {{ $roomImage->room_description ?? 'No description available.' }}
+                                                </p>
+                                            </div>
+
+                                            <div class="vision-detail-box">
+                                                <span class="meta-label">Recommended Materials</span>
+
+                                                @if (!empty($roomImage->recommended_materials))
+                                                    <ul class="recommended-materials-list">
+                                                        @foreach ($roomImage->recommended_materials as $material)
+                                                            <li>{{ $material }}</li>
+                                                        @endforeach
+                                                    </ul>
+                                                @else
+                                                    <p class="vision-detail-copy">
+                                                        No materials available.
+                                                    </p>
+                                                @endif
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
                     @endif
                 </div>
             @else
-                <div class="empty-state-box" id="emptyRequestState">
-                    <p class="empty-state-title" data-i18n="sec06.noRequest">No client request available.</p>
-                </div>
-            @endif
-        </section>
-
-        {{-- =====================================================================
-             SECTION 07: COMPANY OFFERS (ProposalController)
-             ===================================================================== --}}
-        <section class="dossier-card dossier-card--offers" id="section-07-offers" aria-labelledby="title-07-offers">
-            <div class="section-header">
-                <span class="section-code">07 //</span>
-                <h2 class="section-title" id="title-07-offers" data-i18n="sec07.title">COMPANY OFFERS</h2>
-            </div>
-
-            @php
-                $offerItems =
-                    $offers ??
-                    (data_get($project ?? null, 'proposals') ?? (data_get($project ?? null, 'offers') ?? []));
-                $offerCount = is_countable($offerItems) ? count($offerItems) : 0;
-            @endphp
-
-            @if ($offerCount > 0)
-                <div class="offers-stack" id="offersStack">
-                    @foreach ($offerItems as $offer)
-                        @php
-                            $offerId = data_get($offer, 'id');
-                            $companyName = data_get($offer, 'company_name') ?? (data_get($offer, 'company.name') ?? '');
-                            $offerTitle = data_get($offer, 'title') ?? '';
-                            $offerDescription = data_get($offer, 'description') ?? '';
-                            $offeredPrice = data_get($offer, 'offered_price') ?? '';
-                            $executionDuration = data_get($offer, 'execution_duration') ?? '';
-
-                            $offerStatusRaw = trim((string) (data_get($offer, 'status') ?? 'Pending'));
-                            $offerStatusLower = strtolower($offerStatusRaw);
-                            $isPending = $offerStatusLower === 'pending';
-
-                            $acceptEndpoint =
-                                data_get($offer, 'accept_url') ??
-                                (\Illuminate\Support\Facades\Route::has('client.offers.accept') && $offerId
-                                    ? route('client.offers.accept', ['offer' => $offerId])
-                                    : (\Illuminate\Support\Facades\Route::has('client.proposals.accept') && $offerId
-                                        ? route('client.proposals.accept', ['proposal' => $offerId])
-                                        : url('/client/offers/' . ($offerId ?? 0) . '/accept')));
-
-                            $rejectEndpoint =
-                                data_get($offer, 'reject_url') ??
-                                (\Illuminate\Support\Facades\Route::has('client.offers.reject') && $offerId
-                                    ? route('client.offers.reject', ['offer' => $offerId])
-                                    : (\Illuminate\Support\Facades\Route::has('client.proposals.reject') && $offerId
-                                        ? route('client.proposals.reject', ['proposal' => $offerId])
-                                        : url('/client/offers/' . ($offerId ?? 0) . '/reject')));
-                        @endphp
-
-                        <article class="offer-card offer-card--{{ $offerStatusLower }}"
-                            data-offer-id="{{ $offerId ?? '' }}" data-offer-status="{{ $offerStatusLower }}">
-                            <div class="offer-card-header">
-                                <div class="offer-identity">
-                                    @if (!empty($companyName))
-                                        <span class="offer-company"
-                                            data-offer-field="company_name">{{ $companyName }}</span>
-                                    @endif
-
-                                    @if (!empty($offerTitle))
-                                        <h3 class="offer-title" data-offer-field="title">{{ $offerTitle }}</h3>
-                                    @endif
-                                </div>
-
-                                <span class="status-badge status-badge--offer offer-status--{{ $offerStatusLower }}"
-                                    data-offer-status-badge>
-                                    {{ $offerStatusRaw }}
-                                </span>
-                            </div>
-
-                            @if (!empty($offerDescription))
-                                <p class="offer-description" data-offer-field="description">{{ $offerDescription }}
-                                </p>
-                            @endif
-
-                            <div class="offer-terms-row">
-                                @if ($offeredPrice !== null && $offeredPrice !== '')
-                                    <div class="offer-term-cell">
-                                        <span class="meta-label" data-i18n="sec07.offeredPrice">Offered Price</span>
-                                        <span class="offer-term-value offer-price"
-                                            data-offer-field="offered_price">{{ $offeredPrice }}</span>
-                                    </div>
-                                @endif
-
-                                @if (!empty($executionDuration))
-                                    <div class="offer-term-cell">
-                                        <span class="meta-label" data-i18n="sec07.executionDuration">Execution
-                                            Duration</span>
-                                        <span class="offer-term-value"
-                                            data-offer-field="execution_duration">{{ $executionDuration }}</span>
-                                    </div>
-                                @endif
-
-                                <div class="offer-term-cell">
-                                    <span class="meta-label" data-i18n="sec07.offerStatus">Offer Status</span>
-                                    <span class="offer-term-value" data-offer-status-text>{{ $offerStatusRaw }}</span>
-                                </div>
-                            </div>
-
-                            @if ($isPending)
-                                <div class="offer-actions" data-offer-actions>
-                                    <button type="button" class="btn-atelier-primary" data-offer-action="accept"
-                                        data-offer-id="{{ $offerId ?? '' }}" data-action-url="{{ $acceptEndpoint }}"
-                                        data-i18n="sec07.acceptOffer">
-                                        Accept Offer
-                                    </button>
-
-                                    <button type="button" class="btn-atelier-outline" data-offer-action="reject"
-                                        data-offer-id="{{ $offerId ?? '' }}" data-action-url="{{ $rejectEndpoint }}"
-                                        data-i18n="sec07.rejectOffer">
-                                        Reject Offer
-                                    </button>
-                                </div>
-                            @endif
-                        </article>
-                    @endforeach
-                </div>
-            @else
-                <div class="empty-state-box empty-state-box--offers" id="emptyOffersState">
+                <div class="empty-state-box empty-state-box--designs" id="emptyVisionState">
                     <span class="empty-state-rule" aria-hidden="true"></span>
-                    <p class="empty-state-title" data-i18n="sec07.noOffers">No company offers available.</p>
-                    <p class="empty-state-caption" data-i18n="sec07.noOffersCaption">
-                        Proposals submitted by architectural and contracting studios will be reviewed here once
-                        available.
+                    <p class="empty-state-title">No vision has been generated yet.</p>
+                    <p class="empty-state-caption">
+                        Use the action above to generate an architectural vision for this property.
                     </p>
                 </div>
             @endif
+        </section>
+
+        {{-- =====================================================================
+             SECTION 05: RECOMMENDED PRODUCTS (ProductRecommendationController)
+             ===================================================================== --}}
+        <section class="dossier-card" id="section-05-recommended-products"
+            aria-labelledby="title-05-recommended-products"
+            @if (!empty($projectId)) data-project-id="{{ $projectId }}" @endif>
+            <div class="section-header section-header--with-action">
+                <div class="section-header-left">
+                    <span class="section-code">05 //</span>
+                    <h2 class="section-title" id="title-05-recommended-products" data-i18n="sec05RecProducts.title">
+                        RECOMMENDED PRODUCTS
+                    </h2>
+                </div>
+
+                <button type="button" class="btn-atelier-outline" id="loadRecommendedProductsBtn"
+                    data-recommendation-trigger="products" data-i18n="sec05RecProducts.loadAction">
+                    Load Recommended Products
+                </button>
+            </div>
+
+            <div class="recommendation-section-body" id="recommendedProductsContent"
+                data-recommendation-state="idle">
+                <div class="empty-state-box" id="emptyRecommendedProductsState">
+                    <span class="empty-state-rule" aria-hidden="true"></span>
+                    <p class="empty-state-title" data-i18n="sec05RecProducts.idleMessage">
+                        Recommended products tailored to your project brief are ready to load.
+                    </p>
+                    <p class="empty-state-caption" data-i18n="sec05RecProducts.idleCaption">
+                        Select "Load Recommended Products" to retrieve matching products from your project
+                        specifications.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        {{-- =====================================================================
+             SECTION 06: RECOMMENDED COMPANIES (CompanyRecommendationController)
+             ===================================================================== --}}
+        <section class="dossier-card" id="section-06-recommended-companies"
+            aria-labelledby="title-06-recommended-companies"
+            @if (!empty($projectId)) data-project-id="{{ $projectId }}" @endif>
+            <div class="section-header section-header--with-action">
+                <div class="section-header-left">
+                    <span class="section-code">06 //</span>
+                    <h2 class="section-title" id="title-06-recommended-companies"
+                        data-i18n="sec06RecCompanies.title">
+                        RECOMMENDED COMPANIES
+                    </h2>
+                </div>
+
+                <button type="button" class="btn-atelier-outline" id="loadRecommendedCompaniesBtn"
+                    data-recommendation-trigger="companies" data-i18n="sec06RecCompanies.loadAction">
+                    Load Recommended Companies
+                </button>
+            </div>
+
+            <div class="recommendation-section-body" id="recommendedCompaniesContent"
+                data-recommendation-state="idle">
+                <div class="empty-state-box" id="emptyRecommendedCompaniesState">
+                    <span class="empty-state-rule" aria-hidden="true"></span>
+                    <p class="empty-state-title" data-i18n="sec06RecCompanies.idleMessage">
+                        Recommended design and execution companies are ready to load.
+                    </p>
+                    <p class="empty-state-caption" data-i18n="sec06RecCompanies.idleCaption">
+                        Select "Load Recommended Companies" to view studios aligned with your scope and budget.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        {{-- =====================================================================
+             SECTION 07: RECOMMENDED ENGINEERS (EngineerRecommendationController)
+             ===================================================================== --}}
+        <section class="dossier-card" id="section-07-recommended-engineers"
+            aria-labelledby="title-07-recommended-engineers"
+            @if (!empty($projectId)) data-project-id="{{ $projectId }}" @endif>
+            <div class="section-header section-header--with-action">
+                <div class="section-header-left">
+                    <span class="section-code">07 //</span>
+                    <h2 class="section-title" id="title-07-recommended-engineers"
+                        data-i18n="sec07RecEngineers.title">
+                        RECOMMENDED ENGINEERS
+                    </h2>
+                </div>
+
+                <button type="button" class="btn-atelier-outline" id="loadRecommendedEngineersBtn"
+                    data-recommendation-trigger="engineers" data-i18n="sec07RecEngineers.loadAction">
+                    Load Recommended Engineers
+                </button>
+            </div>
+
+            <div class="recommendation-section-body" id="recommendedEngineersContent"
+                data-recommendation-state="idle">
+                <div class="empty-state-box" id="emptyRecommendedEngineersState">
+                    <span class="empty-state-rule" aria-hidden="true"></span>
+                    <p class="empty-state-title" data-i18n="sec07RecEngineers.idleMessage">
+                        Recommended engineers matching your project profile are ready to load.
+                    </p>
+                    <p class="empty-state-caption" data-i18n="sec07RecEngineers.idleCaption">
+                        Select "Load Recommended Engineers" to inspect specialists suited to this property.
+                    </p>
+                </div>
+            </div>
         </section>
     </main>
 
