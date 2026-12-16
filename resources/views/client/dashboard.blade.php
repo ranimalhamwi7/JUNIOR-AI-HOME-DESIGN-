@@ -21,9 +21,9 @@
             @click="window.dispatchEvent(new CustomEvent('dashboard:refresh'))"
             :disabled="refreshing"
             :aria-label="refreshing ? 'Refreshing workspace' : 'Refresh workspace'"
-            class="px-3 py-1.5 rounded-xl border border-[#E7E1D8] bg-white hover:bg-[#F8F6F2] text-xs font-semibold text-[#2D2A26] transition inline-flex items-center gap-1.5 disabled:cursor-wait disabled:opacity-60"
+            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#E9DDD3] bg-[#F7F1EC] px-3 py-1.5 text-xs font-semibold text-[#5B3829] shadow-[0_2px_6px_rgba(91,56,41,0.08)] transition-all duration-200 hover:bg-[#EFE5DC] hover:shadow-[0_4px_10px_rgba(91,56,41,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B3829]/40 disabled:cursor-wait disabled:opacity-60"
         >
-            <span :class="refreshing ? 'animate-spin' : ''" class="inline-flex">
+            <span :class="refreshing ? 'animate-[spin_1.2s_linear_infinite]' : ''" class="inline-flex">
                 <x-dashboard-icon name="refresh" class="h-3.5 w-3.5" />
             </span>
             <span x-text="refreshing ? 'Refreshing...' : 'Refresh'">Refresh</span>
@@ -57,7 +57,7 @@
                         class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-[#95613F] px-5 py-3 text-[13px] font-semibold text-white shadow-[0_4px_12px_rgba(80,48,30,0.16)] transition-colors duration-200 hover:bg-[#7D4F32] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#95613F]/50"
                     >
                         Create Project
-                        <x-dashboard-icon name="arrow-right" class="h-4 w-4 text-white" />
+                        <x-dashboard-icon name="arrow-right" stroke="#FFFFFF" class="h-4 w-4" />
                     </a>
                     <template x-if="profile.city">
                         <span class="inline-flex items-center gap-1.5 text-xs text-[#7A736B]">

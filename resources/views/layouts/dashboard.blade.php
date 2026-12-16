@@ -110,20 +110,27 @@
                             <button
                                 type="button"
                                 @click="selectSection('{{ $item['key'] }}')"
+                                :aria-pressed="activeSection === '{{ $item['key'] }}'"
                                 :class="activeSection === '{{ $item['key'] }}'
-                                    ? 'bg-[#B28C67]/12 text-[#2D2A26] border-[#B28C67]/40'
-                                    : 'text-[#5C554E] hover:bg-[#F8F6F2] hover:text-[#2D2A26] border-transparent'"
-                                class="w-full text-start px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between"
+                                    ? 'bg-[#F1E5DC] text-[#5B3829]'
+                                    : 'bg-transparent text-[#5B3829] hover:bg-[#F7F0EA] hover:text-[#3F281D]'"
+                                class="group w-full text-start px-3.5 py-2.5 rounded-[15px] border border-transparent transition-colors duration-200 flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                             >
                                 <div class="flex items-center gap-3">
-                                    <x-dashboard-icon :name="$item['icon']" class="h-4 w-4" />
+                                    <x-dashboard-icon
+                                        :name="$item['icon']"
+                                        ::class="activeSection === '{{ $item['key'] }}' ? 'h-4 w-4' : 'h-4 w-4 group-hover:stroke-[#3F281D]'"
+                                    />
                                     <div>
                                         <div class="text-sm font-semibold">{{ $item['label'] }}</div>
-                                        <div class="text-[11px] text-[#8A8279]">{{ $item['sub'] }}</div>
+                                        <div
+                                            :class="activeSection === '{{ $item['key'] }}' ? 'text-[#7A6558]' : 'text-[#A3978D]'"
+                                            class="text-[11px]"
+                                        >{{ $item['sub'] }}</div>
                                     </div>
                                 </div>
                                 <span
-                                    :class="activeSection === '{{ $item['key'] }}' ? 'bg-[#B28C67]' : 'bg-transparent'"
+                                    :class="activeSection === '{{ $item['key'] }}' ? 'bg-[#95613F]' : 'bg-transparent'"
                                     class="w-2 h-2 rounded-full transition"
                                 ></span>
                             </button>
@@ -187,9 +194,10 @@
 
                     <a
                         href="{{ url('/') }}"
-                        class="px-3 py-1.5 rounded-xl border border-[#E7E1D8] bg-[#F8F6F2] hover:bg-[#EFECE6] text-xs font-medium text-[#4A443E] transition"
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#E9DDD3] bg-[#F7F1EC] px-3 py-1.5 text-xs font-medium text-[#5B3829] shadow-[0_2px_6px_rgba(91,56,41,0.08)] transition-all duration-200 hover:bg-[#EFE5DC] hover:shadow-[0_4px_10px_rgba(91,56,41,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B3829]/40"
                     >
                         Landing Page
+                        <x-dashboard-icon name="external-link" class="h-3.5 w-3.5" />
                     </a>
                 </div>
             </header>

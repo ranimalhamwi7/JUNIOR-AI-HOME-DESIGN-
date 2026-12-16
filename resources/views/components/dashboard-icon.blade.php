@@ -1,10 +1,10 @@
-@props(['name'])
+@props(['name', 'stroke' => '#5B3829'])
 
 <svg
     {{ $attributes->merge(['class' => 'shrink-0']) }}
     viewBox="0 0 24 24"
     fill="none"
-    stroke="#5B3829"
+    stroke="{{ $stroke }}"
     stroke-width="1.8"
     stroke-linecap="round"
     stroke-linejoin="round"
@@ -89,6 +89,11 @@
         @case('arrow-up-right')
             <path d="M7 17 17 7" />
             <path d="M7 7h10v10" />
+            @break
+        @case('external-link')
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
             @break
         @case('menu')
             <path d="M4 6h16M4 12h16M4 18h16" />
