@@ -138,9 +138,9 @@
             ? route('client.ai.chat')
             : url('/client/ai/chat');
 
-        $accountUrl = \Illuminate\Support\Facades\Route::has('client.account')
-            ? route('client.account')
-            : url('/account');
+        $createProjectUrl = \Illuminate\Support\Facades\Route::has('client.projects.create')
+            ? route('client.projects.create')
+            : url('/create-project');
 
         $projectId = data_get($project ?? null, 'project_id');
 
@@ -157,7 +157,7 @@
     {{-- Top Atelier Header --}}
     <header class="archora-header">
         <div class="header-container">
-            <a href="{{ $myProjectsUrl }}" class="brand-identity">
+            <a href="{{ url('/') }}" class="brand-identity">
                 <x-logo
                     class="brand-monogram"
                     style="width: 40px; height: 40px; border: 0; background: transparent;"
@@ -178,8 +178,9 @@
                 <a href="{{ $aiConsultantUrl }}"
                     class="nav-link {{ request()->is('client/ai/chat*') ? 'is-active' : '' }}"
                     data-i18n="nav.aiConsultant">AI Consultant</a>
-                <a href="{{ $accountUrl }}" class="nav-link {{ request()->is('account*') ? 'is-active' : '' }}"
-                    data-i18n="nav.account">Account</a>
+                <a href="{{ $createProjectUrl }}"
+                    class="nav-link {{ request()->is('create-project*') ? 'is-active' : '' }}"
+                    data-i18n="nav.createProject">Create Project</a>
             </nav>
 
             <div class="header-controls">
@@ -189,6 +190,7 @@
                     <span class="mobile-menu-label" data-i18n="controls.menu">Menu</span>
                 </button>
 
+                {{--
                 <button type="button" class="control-pill theme-toggle-btn" id="themeToggleBtn"
                     aria-label="Toggle Dark or Light Mode">
                     <svg id="themeIconMoon" class="theme-icon" width="14" height="14" viewBox="0 0 24 24"
@@ -209,6 +211,7 @@
                     <span class="lang-divider" aria-hidden="true">|</span>
                     <button type="button" class="lang-btn" data-lang="ar">عربي</button>
                 </div>
+                --}}
             </div>
         </div>
 
@@ -223,9 +226,9 @@
                 <a href="{{ $aiConsultantUrl }}"
                     class="mobile-nav-link {{ request()->is('client/ai/chat*') ? 'is-active' : '' }}"
                     data-i18n="nav.aiConsultant">AI Consultant</a>
-                <a href="{{ $accountUrl }}"
-                    class="mobile-nav-link {{ request()->is('account*') ? 'is-active' : '' }}"
-                    data-i18n="nav.account">Account</a>
+                <a href="{{ $createProjectUrl }}"
+                    class="mobile-nav-link {{ request()->is('create-project*') ? 'is-active' : '' }}"
+                    data-i18n="nav.createProject">Create Project</a>
             </nav>
         </div>
     </header>
@@ -971,6 +974,22 @@
 
     {{-- Minimal Feedback Toast --}}
     <div class="dossier-toast" id="dossierToast" role="status" aria-live="polite" hidden></div>
+
+    <footer class="archora-editorial-footer" style="border-top: 1px solid #E9E1D6; background: #FAF8F5; color: #2D2A26; padding: 1.5rem 1.25rem;">
+        <div style="max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <a href="{{ url('/') }}" class="brand-identity" style="text-decoration: none;">
+                <x-logo style="width: 32px; height: 32px;" />
+                <span class="brand-text-group"><span class="brand-name">ARCHORA</span><span class="brand-tagline">Architectural Intelligence</span></span>
+            </a>
+            <nav aria-label="Footer Navigation" style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+                <a href="{{ url('/') }}" style="color: inherit; text-decoration: none;">Home</a>
+                <a href="{{ $dashboardUrl }}" style="color: inherit; text-decoration: none;">Dashboard</a>
+                <a href="{{ $myProjectsUrl }}" style="color: inherit; text-decoration: none;">My Projects</a>
+                <a href="{{ $createProjectUrl }}" style="color: inherit; text-decoration: none;">Create Project</a>
+            </nav>
+            <span style="font-size: 0.8rem; color: #756B62;">ARCHORA · Architectural Intelligence</span>
+        </div>
+    </footer>
 
 </body>
 

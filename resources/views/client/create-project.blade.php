@@ -31,7 +31,7 @@
     <!-- Top Minimalist Atelier Header -->
     <header class="archora-header">
         <div class="header-container">
-            <div class="header-top-row">
+            <div class="header-top-row" style="flex-wrap: wrap;">
                 <a href="{{ route('home') }}" id="brandResetLink" class="brand-link" aria-label="ARCHORA Home">
                     <x-logo
                         class="brand-monogram"
@@ -43,18 +43,13 @@
                     </div>
                 </a>
 
-                <div class="header-right-cluster">
-                    <!-- Language Switch (EN | عربي) -->
-                    <div id="dirToggleBtn" class="utility-btn lang-switch" role="group" aria-label="Language Switch"
-                        title="Switch Language (EN / عربي)">
-                        <button type="button" id="langSwitchEn" class="lang-option is-active" data-lang="en"
-                            data-dir="ltr" aria-pressed="true">EN</button>
-                        <span class="lang-divider" aria-hidden="true">|</span>
-                        <button type="button" id="langSwitchAr" class="lang-option" data-lang="ar" data-dir="rtl"
-                            aria-pressed="false">عربي</button>
-                        <span id="dirToggleLabel" class="sr-only" data-i18n="dir_toggle_rtl">RTL</span>
-                    </div>
+                <div class="header-right-cluster" style="flex-wrap: wrap; justify-content: flex-end;">
+                    <nav aria-label="Client Navigation" style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; justify-content: flex-end;">
+                        <a href="{{ url('/client/dashboard') }}" class="utility-btn">Dashboard</a>
+                        <a href="{{ url('/my-projects') }}" class="utility-btn">My Projects</a>
+                    </nav>
 
+                    {{--
                     <!-- Theme Toggle Button (Dark / Light Mode) -->
                     <button type="button" id="themeToggleBtn" class="utility-btn"
                         aria-label="Toggle Dark or Light Mode" title="Switch Dark / Light Mode">
@@ -71,6 +66,7 @@
                         <span id="themeToggleLabel" data-i18n="theme_dark">Dark</span>
                     </button>
 
+                    --}}
                     <!-- Mobile Step Counter Badge -->
                     <div class="mobile-step-badge">
                         <span id="mobile-step-num">01</span> / <span id="mobile-step-total">04</span>

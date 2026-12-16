@@ -11,7 +11,7 @@
             nav_dashboard: 'Dashboard',
             nav_my_projects: 'My Projects',
             nav_ai_consultant: 'AI Consultant',
-            nav_account: 'Account',
+            nav_create_project: 'Create Project',
             mobile_menu_btn: 'Menu',
             client_portal: 'CLIENT PORTAL',
             page_eyebrow: 'SECTION 05 // CLIENT PROJECT PORTFOLIO',
@@ -45,7 +45,7 @@
             nav_dashboard: 'لوحة التحكم',
             nav_my_projects: 'مشاريعي',
             nav_ai_consultant: 'المستشار الذكي',
-            nav_account: 'الحساب',
+            nav_create_project: 'إنشاء مشروع',
             mobile_menu_btn: 'القائمة',
             client_portal: 'بوابة العميل',
             page_eyebrow: 'القسم 05 // محفظة مشاريع العميل',
@@ -125,8 +125,7 @@
     }
 
     function initHeaderControls() {
-        const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
-        applyTheme(savedTheme || document.documentElement.getAttribute('data-theme') || 'light');
+        applyTheme('light');
 
         const themeBtn = document.getElementById('themeToggleBtn');
         if (themeBtn) {
