@@ -32,19 +32,14 @@
     <header class="archora-header">
         <div class="header-container">
             <div class="header-top-row">
-                <a href="#" id="brandResetLink" class="brand-link">
-                    <div class="brand-monogram">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.4">
-                            <path d="M3 21H21" />
-                            <path d="M5 21V9L12 3L19 9V21" />
-                            <path d="M9 21V13H15V21" />
-                        </svg>
-                    </div>
+                <a href="{{ route('home') }}" id="brandResetLink" class="brand-link" aria-label="ARCHORA Home">
+                    <x-logo
+                        class="brand-monogram"
+                        style="width: 2.5rem; height: 2.5rem; border: 0; background: transparent;"
+                    />
                     <div>
                         <span class="brand-title">ARCHORA</span>
-                        <span class="brand-subtitle" data-i18n="brand_subtitle">Atelier &amp; AI Spatial
-                            Consultation</span>
+                        <span class="brand-subtitle">Architectural Intelligence</span>
                     </div>
                 </a>
 
