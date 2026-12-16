@@ -146,25 +146,22 @@
                 {{-- Desktop Auth Actions --}}
                 <div class="archora-desktop-actions shrink-0 items-center gap-4 whitespace-nowrap">
                     @auth
-                        <div x-data="archoraLogoutForm()" class="flex items-center gap-3">
-                        @if(Route::has('dashboard'))
+                        <div class="flex items-center gap-3">
                             <a
-                                href="{{ route('dashboard') }}"
+                                href="{{ auth()->user()?->role === 'client' ? url('/client/dashboard') : url('/') }}"
                                 class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-5 py-2.5 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-sm transition-all duration-200 hover:bg-[#B28C67]"
                             >
-                                Studio Workspace
+                                Dashboard
                             </a>
-                        @endif
-                            <button
-                                type="button"
-                                @click="submitLogout"
-                                :disabled="submitting"
-                                class="rounded-xl px-3 py-2.5 text-sm font-medium text-[#2D2A26]/80 transition-colors hover:text-[#B28C67] disabled:opacity-60"
-                            >
-                                <span x-show="!submitting">Sign Out</span>
-                                <span x-show="submitting" x-cloak>Signing Out...</span>
-                            </button>
-                            <span x-show="error" x-text="error" role="alert" class="max-w-40 text-xs text-red-700"></span>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="rounded-xl px-3 py-2.5 text-sm font-medium text-[#2D2A26]/80 transition-colors hover:text-[#B28C67]"
+                                >
+                                    Sign Out
+                                </button>
+                            </form>
                         </div>
                     @else
                         <a
@@ -239,46 +236,39 @@
                 >
                     Projects
                 </a>
-                @if(Route::has('companies.index'))
-                    <a
-                        href="{{ route('companies.index') }}"
-                        @click="mobileMenuOpen = false"
-                        class="rounded-xl px-3.5 py-2.5 text-sm font-medium {{ request()->routeIs('companies.*') ? 'bg-[#E9E1D6]/70 text-[#B28C67]' : 'text-[#2D2A26] hover:bg-[#E9E1D6]/40' }}"
-                    >
-                        Companies
-                    </a>
-                @endif
-                @if(Route::has('engineers.index'))
-                    <a
-                        href="{{ route('engineers.index') }}"
-                        @click="mobileMenuOpen = false"
-                        class="rounded-xl px-3.5 py-2.5 text-sm font-medium {{ request()->routeIs('engineers.*') ? 'bg-[#E9E1D6]/70 text-[#B28C67]' : 'text-[#2D2A26] hover:bg-[#E9E1D6]/40' }}"
-                    >
-                        Engineers
-                    </a>
-                @endif
+                <a
+                    href="{{ url('/#services') }}"
+                    @click="mobileMenuOpen = false"
+                    class="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#2D2A26] hover:bg-[#E9E1D6]/40"
+                >
+                    Companies
+                </a>
+                <a
+                    href="{{ url('/#services') }}"
+                    @click="mobileMenuOpen = false"
+                    class="rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#2D2A26] hover:bg-[#E9E1D6]/40"
+                >
+                    Engineers
+                </a>
 
                 <div class="my-2 border-t border-[#D8CEC0]/70 pt-4 flex flex-col sm:flex-row gap-3">
                     @auth
-                        <div x-data="archoraLogoutForm()" class="flex w-full flex-col gap-2">
-                        @if(Route::has('dashboard'))
+                        <div class="flex w-full flex-col gap-2">
                             <a
-                                href="{{ route('dashboard') }}"
+                                href="{{ auth()->user()?->role === 'client' ? url('/client/dashboard') : url('/') }}"
                                 class="w-full rounded-xl bg-[#2D2A26] px-4 py-2.5 text-center text-sm font-medium text-[#F8F6F2] transition hover:bg-[#B28C67]"
                             >
-                                Studio Workspace
+                                Dashboard
                             </a>
-                        @endif
-                            <button
-                                type="button"
-                                @click="submitLogout"
-                                :disabled="submitting"
-                                class="w-full rounded-xl border border-[#D8CEC0] px-4 py-2.5 text-sm font-medium text-[#2D2A26] transition hover:border-[#B28C67] disabled:opacity-60"
-                            >
-                                <span x-show="!submitting">Sign Out</span>
-                                <span x-show="submitting" x-cloak>Signing Out...</span>
-                            </button>
-                            <p x-show="error" x-text="error" role="alert" class="text-xs text-red-700"></p>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    class="w-full rounded-xl border border-[#D8CEC0] px-4 py-2.5 text-sm font-medium text-[#2D2A26] transition hover:border-[#B28C67]"
+                                >
+                                    Sign Out
+                                </button>
+                            </form>
                         </div>
                     @else
                         <a
@@ -305,7 +295,7 @@
     </main>
 
     {{-- Architectural Footer --}}
-    <footer class="border-t border-[#D8CEC0] bg-[#E9E1D6]/55 text-[#2D2A26]">
+    <footer id="footer" class="border-t border-[#D8CEC0] bg-[#E9E1D6]/55 text-[#2D2A26]">
         <div class="mx-auto max-w-[1440px] px-6 py-16 sm:px-10 lg:px-14">
             <div class="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12">
 
@@ -344,20 +334,16 @@
                                 Services
                             </a>
                         </li>
-                        @if(Route::has('companies.index'))
-                            <li>
-                                <a href="{{ route('companies.index') }}" class="transition-colors hover:text-[#B28C67]">
-                                    Companies
-                                </a>
-                            </li>
-                        @endif
-                        @if(Route::has('engineers.index'))
-                            <li>
-                                <a href="{{ route('engineers.index') }}" class="transition-colors hover:text-[#B28C67]">
-                                    Engineers
-                                </a>
-                            </li>
-                        @endif
+                        <li>
+                            <a href="{{ url('/#services') }}" class="transition-colors hover:text-[#B28C67]">
+                                Companies
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url('/#services') }}" class="transition-colors hover:text-[#B28C67]">
+                                Engineers
+                            </a>
+                        </li>
                     </ul>
                 </div>
 
@@ -411,12 +397,8 @@
                     &copy; {{ date('Y') }} ARCHORA Architectural Platform. All rights reserved.
                 </p>
                 <div class="flex items-center gap-6">
-                    @if(Route::has('privacy'))
-                        <a href="{{ route('privacy') }}" class="transition-colors hover:text-[#2D2A26]">Privacy Policy</a>
-                    @endif
-                    @if(Route::has('terms'))
-                        <a href="{{ route('terms') }}" class="transition-colors hover:text-[#2D2A26]">Terms of Engagement</a>
-                    @endif
+                    <a href="#footer" class="transition-colors hover:text-[#2D2A26]">Privacy Policy</a>
+                    <a href="#footer" class="transition-colors hover:text-[#2D2A26]">Terms of Engagement</a>
                     <span class="text-[#B28C67]">12-Column Grid · Design System v1</span>
                 </div>
             </div>
@@ -424,49 +406,5 @@
     </footer>
 
     @stack('scripts')
-    <script>
-        function archoraLogoutForm() {
-            return {
-                submitting: false,
-                error: '',
-
-                async submitLogout() {
-                    if (this.submitting) {
-                        return;
-                    }
-
-                    this.submitting = true;
-                    this.error = '';
-
-                    try {
-                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-                        if (!csrfToken) {
-                            throw new Error('The CSRF token is unavailable.');
-                        }
-
-                        const response = await fetch(@json(route('logout')), {
-                            method: 'POST',
-                            headers: {
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': csrfToken,
-                            },
-                            credentials: 'same-origin',
-                        });
-                        const data = await response.json();
-
-                        if (!response.ok) {
-                            throw new Error(data.message || 'Sign out could not be completed.');
-                        }
-
-                        window.location.assign(@json(route('home')));
-                    } catch (error) {
-                        this.error = error.message || 'Sign out could not be completed. Check your connection and try again.';
-                    } finally {
-                        this.submitting = false;
-                    }
-                },
-            };
-        }
-    </script>
 </body>
 </html>

@@ -247,7 +247,7 @@
                             return;
                         }
 
-                        window.location.href = data.redirect_url || @json(url('/login'));
+                        window.location.href = @json(url('/'));
                     } catch (error) {
                         this.authError = 'Network error while signing out. Please check your connection.';
                         this.loggingOut = false;

@@ -150,4 +150,21 @@ class SessionAuthenticationTest extends TestCase
 
         $this->assertGuest('web');
     }
+
+    public function test_browser_logout_redirects_to_the_landing_page(): void
+    {
+        $user = User::create([
+            'name' => 'Test User',
+            'email' => 'client@example.com',
+            'password' => Hash::make('Password123!'),
+            'role' => 'client',
+        ]);
+
+        Auth::login($user);
+
+        $this->post('/logout')
+            ->assertRedirect('/');
+
+        $this->assertGuest('web');
+    }
 }

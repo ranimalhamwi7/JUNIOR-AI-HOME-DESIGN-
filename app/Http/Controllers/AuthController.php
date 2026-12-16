@@ -128,6 +128,10 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        if (!$request->expectsJson()) {
+            return redirect('/');
+        }
+
         return response()->json([
             'message' => 'Logout successful.',
         ], 200);
