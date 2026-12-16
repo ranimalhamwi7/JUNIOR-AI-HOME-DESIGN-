@@ -158,17 +158,13 @@
     <header class="archora-header">
         <div class="header-container">
             <a href="{{ $myProjectsUrl }}" class="brand-identity">
-                <div class="brand-monogram" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.5">
-                        <path d="M3 21H21" />
-                        <path d="M5 21V9L12 3L19 9V21" />
-                        <path d="M9 21V13H15V21" />
-                    </svg>
-                </div>
+                <x-logo
+                    class="brand-monogram"
+                    style="width: 40px; height: 40px; border: 0; background: transparent;"
+                />
                 <div class="brand-text-group">
                     <span class="brand-name" data-i18n="brand.name">ARCHORA</span>
-                    <span class="brand-tagline" data-i18n="brand.tagline">ARCHITECTURAL STUDIO &amp; CONSULTANCY</span>
+                    <span class="brand-tagline">Architectural Intelligence</span>
                 </div>
             </a>
 
