@@ -439,9 +439,9 @@
                 </div>
             @endif
 
-            @if ($house && $house->images()->count())
+            @if ($house && $house->propertyImages()->count())
                 @php
-                    $propertyImages = $house->images()->get();
+                    $propertyImages = $house->propertyImages()->get();
                     $isSinglePropertyPhoto = $propertyImages->count() === 1;
                 @endphp
 
@@ -584,133 +584,127 @@
         {{-- =====================================================================
              SECTION 04: VISION GENERATION (DesignController)
              ===================================================================== --}}
-        <section class="dossier-card" id="section-04-vision" aria-labelledby="title-04-vision">
-            <div class="section-header section-header--with-action">
-                <div class="section-header-left">
-                    <span class="section-code">04 //</span>
-                    <h2 class="section-title" id="title-04-vision" data-i18n="sec04Vision.title">VISION GENERATION
-                    </h2>
-                </div>
+       
+<section class="dossier-card" id="section-04-vision" aria-labelledby="title-04-vision">
+    <div class="section-header section-header--with-action">
+        <div class="section-header-left">
+            <span class="section-code">04 //</span>
+            <h2 class="section-title" id="title-04-vision">
+                VISION GENERATION
+            </h2>
+        </div>
 
-                <form action="{{ $generateDesignActionUrl }}" method="POST" class="inline-action-form"
-                    id="generateDesignForm">
-                    @csrf
-                    <button type="submit" class="btn-generate-primary" id="generateDesignBtn"
-                        data-i18n="sec04Vision.generateVision">
-                        ✨ Generate Vision
-                    </button>
-                </form>
+        <form action="{{ route('client.projects.vision.generate', ['projectId' => $project->project_id]) }}"
+            method="POST" class="inline-action-form" id="generateVisionForm">
+            @csrf
+            <button type="submit" class="btn-generate-primary" id="generateVisionBtn">
+                ✨ Generate Vision
+            </button>
+        </form>
+    </div>
+
+    @if (session('success'))
+        <div class="alert alert-success" role="status">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div class="alert alert-danger" role="alert">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if ($vision ?? $project->vision ?? null)
+        @php
+            $visionResult = $vision ?? $project->vision;
+
+            $roomVisionImages = $visionResult->images
+                ->where('image_type', 'room');
+        @endphp
+
+        <div class="vision-result" id="visionResult">
+
+            <div class="vision-result-content">
+                <h3 class="design-type-value">
+                    {{ $visionResult->vision_title }}
+                </h3>
+
+                <div class="design-date-group">
+                    <span class="design-date-label">Generated Date</span>
+                    <time class="design-date-value" datetime="{{ $visionResult->created_at }}">
+                        {{ $visionResult->created_at->format('d M Y') }}
+                    </time>
+                </div>
             </div>
 
-            @php
-                $designItems = $designs ?? data_get($project ?? null, 'designs', []);
-                $designCount = is_countable($designItems) ? count($designItems) : 0;
-            @endphp
+            {{-- Individual Room Designs --}}
+            @if ($roomVisionImages->isNotEmpty())
+                <div class="vision-rooms-gallery">
+                    <h3 class="design-type-value">Individual Room Designs</h3>
 
-            @if ($designCount > 0)
-                <div class="designs-grid" id="designsGrid">
-                    @foreach ($designItems as $design)
-                        @php
-                            $designId = data_get($design, 'design_id');
-                            $designImageUrl = data_get($design, 'design_image') ?? '';
-                            $designTypeVal = data_get($design, 'design_type') ?? '';
-                            $model3dUrl = data_get($design, 'model_3d') ?? '';
-                            $rawGenDate = data_get($design, 'generated_date') ?? '';
-                            $genDateFormatted = '';
-                            if (!empty($rawGenDate)) {
-                                try {
-                                    $genDateFormatted = \Illuminate\Support\Carbon::parse($rawGenDate)->format('d M Y');
-                                } catch (\Throwable $e) {
-                                    $genDateFormatted = (string) $rawGenDate;
-                                }
-                            }
-                        @endphp
+                    <div class="vision-rooms-grid">
+                        @foreach ($roomVisionImages as $roomImage)
+                            <div class="vision-room-card">
 
-                        <article class="design-card"
-                            @if (!empty($designId)) data-design-id="{{ $designId }}" @endif>
-                            @if (!empty($designImageUrl))
-                                <div class="design-image-frame">
-                                    <img src="{{ $designImageUrl }}" alt="{{ $designTypeVal }}"
-                                        class="design-image" loading="lazy">
+                                <div class="vision-room-image-frame">
+                                    <img
+                                        src="{{ asset('storage/' . $roomImage->image_path) }}"
+                                        alt="{{ $roomImage->room?->room_type ?? 'Room Design' }}"
+                                        class="vision-room-image"
+                                        loading="lazy">
                                 </div>
-                            @endif
 
-                            <div class="design-card-body">
-                                @if (!empty($designTypeVal))
-                                    <div class="design-meta-top">
-                                        <span class="design-type-label" data-i18n="sec04Vision.designType">Design
-                                            Type</span>
-                                        <h3 class="design-type-value">{{ $designTypeVal }}</h3>
-                                    </div>
-                                @endif
+                                <h4 class="vision-room-title">
+                                    {{ $roomImage->room?->room_type ?? 'Room Design' }}
+                                </h4>
 
-                                @if ($genDateFormatted !== '' || !empty($model3dUrl))
-                                    <div class="design-meta-bottom">
-                                        @if ($genDateFormatted !== '')
-                                            <div class="design-date-group">
-                                                <span class="design-date-label"
-                                                    data-i18n="sec04Vision.generatedDate">Generated Date</span>
-                                                <time class="design-date-value"
-                                                    datetime="{{ $rawGenDate }}">{{ $genDateFormatted }}</time>
-                                            </div>
-                                        @endif
+                               
+{{-- Room Vision Description and Recommended Materials --}}
+<div class="vision-room-details">
 
-                                        @if (!empty($model3dUrl))
-                                            <a href="{{ $model3dUrl }}" target="_blank" rel="noopener noreferrer"
-                                                class="btn-text-link" data-i18n="sec04Vision.view3dModel">
-                                                View 3D Model &rarr;
-                                            </a>
-                                        @endif
-                                    </div>
-                                @endif
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            @else
-                <div class="empty-state-box empty-state-box--designs" id="emptyDesignsState">
-                    <span class="empty-state-rule" aria-hidden="true"></span>
-                    <p class="empty-state-title" data-i18n="sec04Vision.emptyMessage">No vision has been generated
-                        yet.</p>
-                    <p class="empty-state-caption" data-i18n="sec04Vision.emptyCaption">
-                        Use the action above to prepare an architectural vision dossier for this property.
-                    </p>
-                </div>
-            @endif
+    <div class="vision-detail-box">
+        <span class="meta-label">Vision Description</span>
 
-            <div class="vision-placeholders-grid" id="visionPlaceholdersGrid">
-                <div class="vision-preview-placeholder" id="visionPreviewPlaceholder">
-                    <span class="meta-label" data-i18n="sec04Vision.previewLabel">Vision Preview Placeholder</span>
-                    <div class="vision-preview-canvas">
-                        <span class="vision-preview-badge" data-i18n="sec04Vision.previewBadge">AWAITING VISION
-                            RENDER</span>
-                        <p class="vision-preview-title" data-i18n="sec04Vision.previewTitle">Vision Preview
-                            Placeholder</p>
-                        <p class="vision-preview-caption" data-i18n="sec04Vision.previewCaption">
-                            Generated architectural renders and spatial previews will appear here once enabled.
-                        </p>
-                    </div>
-                </div>
+        <p class="vision-detail-copy">
+            {{ $roomImage->room_description ?? 'No description available.' }}
+        </p>
+    </div>
 
-                <div class="vision-specs-stack">
-                    <div class="vision-detail-box" id="visionDescriptionPlaceholder">
-                        <span class="meta-label" data-i18n="sec04Vision.descriptionLabel">Vision Description</span>
-                        <p class="vision-detail-copy" data-i18n="sec04Vision.descriptionPlaceholder">
-                            Spatial atmosphere, daylighting composition, and architectural narrative will be presented
-                            here after vision generation.
-                        </p>
-                    </div>
+    <div class="vision-detail-box">
+        <span class="meta-label">Recommended Materials</span>
 
-                    <div class="vision-detail-box" id="recommendedMaterialsPlaceholder">
-                        <span class="meta-label" data-i18n="sec04Vision.materialsLabel">Recommended Materials</span>
-                        <p class="vision-detail-copy" data-i18n="sec04Vision.materialsPlaceholder">
-                            Curated stone, timber, wall finishes, and tactile surface recommendations will appear here
-                            once generated.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
+        @if (!empty($roomImage->recommended_materials))
+            <ul class="recommended-materials-list">
+                @foreach ($roomImage->recommended_materials as $material)
+                    <li>{{ $material }}</li>
+                @endforeach
+            </ul>
+        @else
+            <p class="vision-detail-copy">
+                No materials available.
+            </p>
+        @endif
+    </div>
+
+</div>
+
+</div>
+@endforeach
+</div>
+</div>
+@endif
+</div>
+@else
+    <div class="empty-state-box empty-state-box--designs" id="emptyVisionState">
+        <span class="empty-state-rule" aria-hidden="true"></span>
+        <p class="empty-state-title">No vision has been generated yet.</p>
+        <p class="empty-state-caption">
+            Use the action above to generate an architectural vision for this property.
+        </p>
+    </div>
+@endif
+</section>
 
         {{-- =====================================================================
              SECTION 05: COST ESTIMATION (CostEstimationController)

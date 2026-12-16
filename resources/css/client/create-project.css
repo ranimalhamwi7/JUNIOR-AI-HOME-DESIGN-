@@ -2513,3 +2513,64 @@ html[dir="rtl"] .btn-primary-sm {
     width: 1.45rem;
   }
 }
+/* =========================================================================
+   VISION ROOM IMAGES GALLERY
+========================================================================= */
+.vision-rooms-gallery {
+    margin-top: 2.25rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--stone);
+}
+
+.vision-rooms-gallery > .design-type-value {
+    margin-bottom: 1.35rem;
+}
+
+.vision-rooms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.35rem;
+}
+
+.vision-room-card {
+    overflow: hidden;
+    background-color: var(--bg-card);
+    border: 1px solid var(--stone);
+    border-radius: 1rem;
+    box-shadow: var(--shadow-atelier);
+    transition: var(--transition);
+}
+
+.vision-room-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--bronze);
+    box-shadow: var(--shadow-hover);
+}
+
+.vision-room-image-frame {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: var(--beige);
+}
+
+.vision-room-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vision-room-title {
+    margin: 0;
+    padding: 1rem 1.15rem;
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--ink-strong);
+}
+
+@media (max-width: 639px) {
+    .vision-rooms-grid {
+        grid-template-columns: 1fr;
+    }
+}

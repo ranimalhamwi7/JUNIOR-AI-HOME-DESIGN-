@@ -46,8 +46,8 @@ class House extends Model
         return $this->hasMany(Room::class, 'house_id', 'house_id');
     }
 
-    public function images(): HasMany
-    {
-        return $this->hasMany(HouseImage::class, 'house_id', 'house_id');
-    }
+    public function propertyImages(): HasMany
+{
+    return $this->hasMany(HouseImage::class, 'house_id', 'house_id');
+}
 }

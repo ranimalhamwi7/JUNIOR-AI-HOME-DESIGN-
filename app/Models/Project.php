@@ -72,4 +72,14 @@ public function engineers(): BelongsToMany
         'engineer_id'
     )->withTimestamps();
 }
+
+public function vision(): HasOne
+{
+    return $this->hasOne(
+        Vision::class,
+        'project_id',
+        'project_id'
+    );
+}
+
 }
