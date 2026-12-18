@@ -93,8 +93,20 @@ class SessionAuthenticationTest extends TestCase
             ->get(route('client.dashboard'))
             ->assertOk()
             ->assertSee('Client Workspace')
+            ->assertSee('ARCHORA Client Workspace')
+            ->assertSee(route('client.projects.create'), false)
+            ->assertSee(route('client.projects.index'), false)
+            ->assertSee(route('client.ai.chat'), false)
+            ->assertSee('Open AI Assistant')
+            ->assertSee('Project Requests')
+            ->assertSee('Profile editing coming soon')
+            ->assertSee('View Details')
             ->assertSee('Damascus')
-            ->assertSee('clientDashboardPage');
+            ->assertSee('clientDashboardPage')
+            ->assertSee('resourceStatus', false)
+            ->assertSee('failedResources', false)
+            ->assertSee("Some workspace data couldn't be loaded. Click Retry to try again.", false)
+            ->assertSee('Refreshing...', false);
 
         $engineer = User::create([
             'name' => 'Test Engineer',
@@ -147,6 +159,23 @@ class SessionAuthenticationTest extends TestCase
         $this->postJson('/logout')
             ->assertOk()
             ->assertJsonPath('message', 'Logout successful.');
+
+        $this->assertGuest('web');
+    }
+
+    public function test_browser_logout_redirects_to_the_landing_page(): void
+    {
+        $user = User::create([
+            'name' => 'Test User',
+            'email' => 'client@example.com',
+            'password' => Hash::make('Password123!'),
+            'role' => 'client',
+        ]);
+
+        Auth::login($user);
+
+        $this->post('/logout')
+            ->assertRedirect('/');
 
         $this->assertGuest('web');
     }

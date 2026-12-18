@@ -807,7 +807,7 @@ function syncRoomsArrayWithCount(rawCount) {
 const initialLang = getInitialLang();
 
 const projectState = {
-  theme: localStorage.getItem('archora_theme') || 'light',
+  theme: 'light',
   lang: initialLang,
   dir: initialLang === 'ar' ? 'rtl' : 'ltr',
   currentStep: 1,

@@ -1,5 +1,9 @@
 @extends('layouts.guest')
 
+@php
+    $isClient = auth()->check() && auth()->user()?->role === 'client';
+@endphp
+
 @section('content')
     {{-- 1. Hero Section --}}
     <section class="relative overflow-hidden bg-[#F8F6F2] pt-8 pb-14 lg:pt-12 lg:pb-20">
@@ -23,17 +27,17 @@
 
                     <div class="flex flex-wrap items-center gap-4 pt-2">
                         <a
-                            href="{{ Route::has('register') ? route('register') : url('/register') }}"
+                            href="{{ auth()->check() && auth()->user()?->role === 'client' ? url('/create-project') : route('login') }}"
                             class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-7 py-3.5 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-[0_10px_25px_rgba(45,42,38,0.12)] transition-all duration-200 hover:bg-[#B28C67]"
                         >
                             Start Your Project
                         </a>
 
                         <a
-                            href="#services"
+                            href="#projects"
                             class="inline-flex items-center justify-center rounded-xl border border-[#D8CEC0] bg-[#E9E1D6]/60 px-7 py-3.5 text-sm font-medium tracking-wide text-[#2D2A26] transition-all duration-200 hover:border-[#B28C67] hover:bg-[#E9E1D6]"
                         >
-                            Explore Services
+                            Explore Work
                         </a>
                     </div>
 
@@ -343,6 +347,12 @@
                         <p class="text-sm leading-relaxed text-[#2D2A26]/70">
                             Full interior reconfiguration emphasizing natural daylight, warm stone surfaces, and bespoke joinery.
                         </p>
+                        <a
+                            href="{{ $isClient ? url('/create-project') : route('register') }}"
+                            class="inline-flex pt-2 text-sm font-medium text-[#B28C67] transition-colors hover:text-[#2D2A26]"
+                        >
+                            Start Similar Brief &rarr;
+                        </a>
                     </div>
                 </article>
 
@@ -373,6 +383,12 @@
                         <p class="text-sm leading-relaxed text-[#2D2A26]/70">
                             Thoughtful space planning, warm oak cabinetry, and balanced lighting for modern urban living.
                         </p>
+                        <a
+                            href="{{ auth()->check() && auth()->user()?->role === 'client' ? url('/create-project') : route('register') }}"
+                            class="inline-flex pt-2 text-sm font-medium text-[#B28C67] transition-colors hover:text-[#2D2A26]"
+                        >
+                            Start Similar Brief &rarr;
+                        </a>
                     </div>
                 </article>
 
@@ -403,6 +419,12 @@
                         <p class="text-sm leading-relaxed text-[#2D2A26]/70">
                             Cohesive renovation and furnishing plan uniting tactile textiles, calm tones, and refined spatial flow.
                         </p>
+                        <a
+                            href="{{ auth()->check() && auth()->user()?->role === 'client' ? url('/create-project') : route('register') }}"
+                            class="inline-flex pt-2 text-sm font-medium text-[#B28C67] transition-colors hover:text-[#2D2A26]"
+                        >
+                            Start Similar Brief &rarr;
+                        </a>
                     </div>
                 </article>
             </div>
@@ -425,17 +447,17 @@
                     </p>
                     <div class="flex flex-wrap items-center justify-center gap-4 pt-3">
                         <a
-                            href="{{ Route::has('register') ? route('register') : url('/register') }}"
+                            href="{{ auth()->check() && auth()->user()?->role === 'client' ? url('/create-project') : route('register') }}"
                             class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-7 py-3.5 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-[0_10px_25px_rgba(45,42,38,0.12)] transition-all duration-200 hover:bg-[#B28C67]"
                         >
-                            Get Started
+                            Create Project Brief
                         </a>
 
                         <a
-                            href="{{ Route::has('register') ? route('register') : url('/register') }}"
+                            href="{{ $isClient ? url('/my-projects') : url('/#how-it-works') }}"
                             class="inline-flex items-center justify-center rounded-xl border border-[#D8CEC0] bg-[#E9E1D6]/70 px-7 py-3.5 text-sm font-medium tracking-wide text-[#2D2A26] transition-all duration-200 hover:border-[#B28C67] hover:bg-[#E9E1D6]"
                         >
-                            Create Account
+                            {{ $isClient ? 'My Projects' : 'How ARCHORA Works' }}
                         </a>
                     </div>
                 </div>

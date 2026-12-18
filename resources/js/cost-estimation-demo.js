@@ -148,7 +148,7 @@ const ARABIC_UNITS = {
 
 let currentLang = localStorage.getItem('archora_lang') === 'ar' ? 'ar' : 'en';
 
-let currentTheme = localStorage.getItem('archora_theme') === 'dark' ? 'dark' : 'light';
+let currentTheme = 'light';
 
 let lastEstimationData = null;
 

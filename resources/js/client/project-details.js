@@ -44,7 +44,7 @@
             'nav.dashboard': 'Dashboard',
             'nav.myProjects': 'My Projects',
             'nav.aiConsultant': 'AI Consultant',
-            'nav.account': 'Account',
+            'nav.createProject': 'Create Project',
             'controls.menu': 'Menu',
             'controls.darkMode': 'Dark',
             'controls.lightMode': 'Light',
@@ -116,7 +116,7 @@
             'nav.dashboard': 'لوحة التحكم',
             'nav.myProjects': 'مشاريعي',
             'nav.aiConsultant': 'المستشار الذكي',
-            'nav.account': 'الحساب',
+            'nav.createProject': 'إنشاء مشروع',
             'controls.menu': 'القائمة',
             'controls.darkMode': 'داكن',
             'controls.lightMode': 'فاتح',
@@ -318,8 +318,7 @@
     }
 
     function initTheme() {
-        const saved = localStorage.getItem(STORAGE_KEYS.theme);
-        applyTheme(saved || 'light');
+        applyTheme('light');
 
         const toggleBtn = document.getElementById('themeToggleBtn');
         if (toggleBtn) {

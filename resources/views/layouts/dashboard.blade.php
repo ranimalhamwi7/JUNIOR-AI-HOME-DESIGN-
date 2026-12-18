@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'Dashboard — ARCHORA' }}</title>
+    <title>{{ $title ?? 'Client Workspace — ARCHORA' }}</title>
     <meta name="description" content="{{ $description ?? 'ARCHORA workspace dashboard for managing properties, design projects, proposals, and messages.' }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +15,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('head')
+
+    <style>
+        .dashboard-shell a:focus-visible,
+        .dashboard-shell button:focus-visible {
+            outline: 2px solid #B28C67;
+            outline-offset: 2px;
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-[#F8F6F2] text-[#2D2A26] antialiased selection:bg-[#B28C67]/20 selection:text-[#2D2A26]" style="font-family: 'Tajawal', 'Inter', sans-serif;">
     @php
@@ -32,7 +40,8 @@
     <div
         x-data="archoraDashboardShell()"
         @dashboard:section-changed.window="activeSection = $event.detail.section"
-        class="min-h-screen flex"
+        @dashboard:loading.window="refreshing = $event.detail.loading"
+        class="dashboard-shell min-h-screen flex"
     >
         {{-- Mobile Sidebar Backdrop --}}
         <div
@@ -77,9 +86,7 @@
                         class="lg:hidden p-1.5 rounded-lg text-[#7A736B] hover:bg-[#F8F6F2] hover:text-[#2D2A26]"
                         aria-label="Close sidebar"
                     >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <x-dashboard-icon name="close" class="h-5 w-5" />
                     </button>
                 </div>
 
@@ -90,12 +97,12 @@
                     @else
                         @php
                             $navItems = [
-                                ['key' => 'overview', 'label' => 'Overview', 'sub' => 'Summary & stats'],
-                                ['key' => 'houses', 'label' => 'My Houses', 'sub' => 'Property profiles'],
-                                ['key' => 'projects', 'label' => 'Projects & Cost', 'sub' => 'Budgets, designs & estimates'],
-                                ['key' => 'proposals', 'label' => 'Proposals & Offers', 'sub' => 'Bids & execution terms'],
-                                ['key' => 'messages', 'label' => 'Messages & AI', 'sub' => 'Chats & design assistant'],
-                                ['key' => 'notifications', 'label' => 'Notifications', 'sub' => 'Activity updates'],
+                                ['key' => 'overview', 'label' => 'Overview', 'sub' => 'Summary & stats', 'icon' => 'house'],
+                                ['key' => 'houses', 'label' => 'My Houses', 'sub' => 'Property profiles', 'icon' => 'house'],
+                                ['key' => 'projects', 'label' => 'Projects & Costs', 'sub' => 'Budgets, designs & estimates', 'icon' => 'wallet'],
+                                ['key' => 'proposals', 'label' => 'Proposals & Offers', 'sub' => 'Bids & execution terms', 'icon' => 'send'],
+                                ['key' => 'messages', 'label' => 'Messages & AI', 'sub' => 'Chats & design assistant', 'icon' => 'message-circle'],
+                                ['key' => 'notifications', 'label' => 'Notifications', 'sub' => 'Activity updates', 'icon' => 'bell'],
                             ];
                         @endphp
 
@@ -103,17 +110,27 @@
                             <button
                                 type="button"
                                 @click="selectSection('{{ $item['key'] }}')"
+                                :aria-pressed="activeSection === '{{ $item['key'] }}'"
                                 :class="activeSection === '{{ $item['key'] }}'
-                                    ? 'bg-[#B28C67]/12 text-[#2D2A26] border-[#B28C67]/40'
-                                    : 'text-[#5C554E] hover:bg-[#F8F6F2] hover:text-[#2D2A26] border-transparent'"
-                                class="w-full text-start px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between"
+                                    ? 'bg-[#F1E5DC] text-[#5B3829]'
+                                    : 'bg-transparent text-[#5B3829] hover:bg-[#F7F0EA] hover:text-[#3F281D]'"
+                                class="group w-full text-start px-3.5 py-2.5 rounded-[15px] border border-transparent transition-colors duration-200 flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                             >
-                                <div>
-                                    <div class="text-sm font-semibold">{{ $item['label'] }}</div>
-                                    <div class="text-[11px] text-[#8A8279]">{{ $item['sub'] }}</div>
+                                <div class="flex items-center gap-3">
+                                    <x-dashboard-icon
+                                        :name="$item['icon']"
+                                        ::class="activeSection === '{{ $item['key'] }}' ? 'h-4 w-4' : 'h-4 w-4 group-hover:stroke-[#3F281D]'"
+                                    />
+                                    <div>
+                                        <div class="text-sm font-semibold">{{ $item['label'] }}</div>
+                                        <div
+                                            :class="activeSection === '{{ $item['key'] }}' ? 'text-[#7A6558]' : 'text-[#A3978D]'"
+                                            class="text-[11px]"
+                                        >{{ $item['sub'] }}</div>
+                                    </div>
                                 </div>
                                 <span
-                                    :class="activeSection === '{{ $item['key'] }}' ? 'bg-[#B28C67]' : 'bg-transparent'"
+                                    :class="activeSection === '{{ $item['key'] }}' ? 'bg-[#95613F]' : 'bg-transparent'"
                                     class="w-2 h-2 rounded-full transition"
                                 ></span>
                             </button>
@@ -140,9 +157,7 @@
                     :disabled="loggingOut"
                     class="w-full py-2 px-3 rounded-xl border border-[#DDD5C9] bg-white hover:bg-[#FDF2F0] hover:border-[#E6B8B2] hover:text-[#9E2A2B] text-xs font-semibold text-[#4A443E] transition flex items-center justify-center gap-2 disabled:opacity-60"
                 >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
-                    </svg>
+                    <x-dashboard-icon name="log-out" class="h-4 w-4" />
                     <span x-text="loggingOut ? 'Signing out...' : 'Sign Out'"></span>
                 </button>
             </div>
@@ -159,14 +174,12 @@
                         class="lg:hidden p-2 rounded-xl border border-[#E7E1D8] text-[#4A443E] hover:bg-[#F8F6F2]"
                         aria-label="Open menu"
                     >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
+                        <x-dashboard-icon name="menu" class="h-5 w-5" />
                     </button>
 
                     <div>
-                        <h1 class="text-base sm:text-lg font-bold text-[#2D2A26] leading-tight">
-                            {{ $pageHeading ?? 'Client Dashboard' }}
+                        <h1 class="text-base sm:text-lg font-semibold text-[#2D2A26] leading-tight" style="font-family: 'Playfair Display', 'Inter', serif;">
+                            {{ $pageHeading ?? 'Client Workspace' }}
                         </h1>
                         @isset($pageSubtitle)
                             <p class="text-xs text-[#7A736B] hidden sm:block">{{ $pageSubtitle }}</p>
@@ -181,9 +194,10 @@
 
                     <a
                         href="{{ url('/') }}"
-                        class="px-3 py-1.5 rounded-xl border border-[#E7E1D8] bg-[#F8F6F2] hover:bg-[#EFECE6] text-xs font-medium text-[#4A443E] transition"
+                        class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#E9DDD3] bg-[#F7F1EC] px-3 py-1.5 text-xs font-medium text-[#5B3829] shadow-[0_2px_6px_rgba(91,56,41,0.08)] transition-all duration-200 hover:bg-[#EFE5DC] hover:shadow-[0_4px_10px_rgba(91,56,41,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B3829]/40"
                     >
                         Landing Page
+                        <x-dashboard-icon name="external-link" class="h-3.5 w-3.5" />
                     </a>
                 </div>
             </header>
@@ -209,6 +223,7 @@
                 sidebarOpen: false,
                 activeSection: @json($initialSection ?? 'overview'),
                 loggingOut: false,
+                refreshing: false,
                 authError: '',
 
                 selectSection(section) {
@@ -247,7 +262,7 @@
                             return;
                         }
 
-                        window.location.href = data.redirect_url || @json(url('/login'));
+                        window.location.href = @json(url('/'));
                     } catch (error) {
                         this.authError = 'Network error while signing out. Please check your connection.';
                         this.loggingOut = false;

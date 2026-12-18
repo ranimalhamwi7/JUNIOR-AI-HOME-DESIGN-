@@ -23,30 +23,24 @@
     <header class="archora-header">
         <div class="header-container">
             <a href="/" class="brand-link" aria-label="ARCHORA Home">
-                <span class="brand-monogram" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.5">
-                        <path d="M3 21H21" />
-                        <path d="M5 21V9L12 3L19 9V21" />
-                        <path d="M9 21V13H15V21" />
-                    </svg>
-                </span>
+                <x-logo
+                    class="brand-monogram"
+                    style="width: 40px; height: 40px; border: 0; background: transparent;"
+                />
                 <span>
                     <span class="brand-title">ARCHORA</span>
-                    <span class="brand-subtitle" data-i18n="brand_subtitle">Atelier &amp; AI Spatial Consultation</span>
+                    <span class="brand-subtitle">Architectural Intelligence</span>
                 </span>
             </a>
 
-            <div class="header-right-cluster">
-                <a href="/" class="utility-btn" data-i18n-aria-label="nav_home" title="Home">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.7" aria-hidden="true">
-                        <path d="M3 10.5L12 3L21 10.5V20C21 20.55 20.55 21 20 21H4C3.45 21 3 20.55 3 20V10.5Z" />
-                        <path d="M9 21V13H15V21" />
-                    </svg>
-                    <span data-i18n="nav_home">Home</span>
-                </a>
+            <div class="header-right-cluster" style="flex-wrap: wrap; justify-content: flex-end;">
+                <nav aria-label="Client Navigation" style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; justify-content: flex-end;">
+                    <a href="{{ url('/client/dashboard') }}" class="utility-btn">Dashboard</a>
+                    <a href="{{ url('/my-projects') }}" class="utility-btn">My Projects</a>
+                    <a href="{{ url('/create-project') }}" class="utility-btn">Create Project</a>
+                </nav>
 
+                {{--
                 <div id="langSwitchGroup" class="utility-btn lang-switch" role="group" aria-label="Language Switch">
                     <button type="button" id="langSwitchEn" class="lang-option is-active" data-lang="en"
                         aria-pressed="true">EN</button>
@@ -69,6 +63,7 @@
                     </svg>
                     <span id="themeToggleLabel" data-i18n="theme_dark">Dark</span>
                 </button>
+                --}}
             </div>
         </div>
     </header>
@@ -267,8 +262,20 @@
 
     </main>
 
-    <footer class="footer">
-        <span data-i18n="footer_text">ARCHORA · ARCHITECTURAL INTELLIGENCE</span>
+    <footer
+        class="footer"
+        style="border-top-color: var(--border-hairline); background: var(--surface-beige); color: var(--ink-primary); padding: 2rem 1.5rem;"
+    >
+        <div style="max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+            <x-logo style="width: 40px; height: 40px;" />
+            <span data-i18n="footer_text">ARCHORA · ARCHITECTURAL INTELLIGENCE</span>
+            <nav aria-label="Footer Navigation" style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+                <a href="{{ url('/') }}" style="color: inherit; text-decoration: none;">Home</a>
+                <a href="{{ url('/client/dashboard') }}" style="color: inherit; text-decoration: none;">Dashboard</a>
+                <a href="{{ url('/my-projects') }}" style="color: inherit; text-decoration: none;">My Projects</a>
+                <a href="{{ url('/create-project') }}" style="color: inherit; text-decoration: none;">Create Project</a>
+            </nav>
+        </div>
     </footer>
 
 </body>

@@ -24,20 +24,13 @@
 
         <aside class="sidebar" id="conversationsSidebar" aria-label="Conversation History">
 
-            <div class="brand-header">
-                <div class="brand-monogram" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="1.4">
-                        <path d="M3 21H21" />
-                        <path d="M5 21V9L12 3L19 9V21" />
-                        <path d="M9 21V13H15V21" />
-                    </svg>
-                </div>
+            <a href="{{ url('/') }}" class="brand-header" aria-label="ARCHORA Home" style="text-decoration: none; color: inherit;">
+                <x-logo class="brand-monogram" aria-hidden="true" />
                 <div class="brand-text">
                     <div class="logo">ARCHORA</div>
-                    <div class="logo-sub">AI Consultant</div>
+                    <div class="logo-sub">Architectural Intelligence</div>
                 </div>
-            </div>
+            </a>
 
             <button type="button" class="new-chat" onclick="newChat()">
                 <span class="new-chat-plus" aria-hidden="true">+</span>

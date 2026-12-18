@@ -18,7 +18,7 @@ class CostEstimationController extends Controller
     }
 
     $estimations = $client->costEstimations()
-        ->with('project')
+        ->with(['project', 'items'])
         ->latest()
         ->get();
 
