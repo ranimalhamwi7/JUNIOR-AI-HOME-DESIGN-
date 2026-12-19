@@ -136,7 +136,7 @@
         .desc { font-size: 0.9rem; color: var(--ink); line-height: 1.55; }
         .card-actions {
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-end;
             align-items: center;
             padding-top: 0.65rem;
             margin-top: auto;
@@ -265,7 +265,6 @@
                                     {{ \Illuminate\Support\Str::limit($company->description ?: 'Architectural & execution partner on ARCHORA.', 140) }}
                                 </p>
                                 <div class="card-actions">
-                                    <span class="meta">#{{ $company->company_id }}</span>
                                     <a href="{{ route('client.companies.show', $company->company_id) }}" class="btn">View Details →</a>
                                 </div>
                             </div>
