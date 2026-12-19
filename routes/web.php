@@ -43,6 +43,56 @@ Route::get('/client/dashboard', function (Request $request) {
 })->middleware(['auth:web', 'role:client'])
     ->name('client.dashboard');
 
+    Route::get('/company/dashboard', function (Request $request) {
+    $user = $request->user();
+
+    // جلب الشركة المرتبطة بالمستخدم الحالي، أو أول شركة للمعاينة إذا لسه مو مسجلة دخول بحساب شركة
+    $company = $user
+        ? Company::where('user_id', $user->user_id ?? $user->id)->first()
+        : null;
+
+    if (! $company) {
+        $company = Company::first();
+    }
+
+    $companyId = $company?->company_id;
+
+    // عدد المشاريع المنشورة وأحدث 3 مشاريع
+    $publishedProjectsCount = Project::count();
+    $recentProjects = Project::latest()->take(3)->get();
+
+    // إحصائيات العروض وأحدث 3 عروض (بشكل آمن لو جدول offers موجود)
+    $pendingOffersCount = 0;
+    $acceptedOffersCount = 0;
+    $recentOffers = collect();
+
+    if (\Illuminate\Support\Facades\Schema::hasTable('offers') && $companyId) {
+        $offersQuery = \Illuminate\Support\Facades\DB::table('offers')
+            ->where('company_id', $companyId);
+
+        $pendingOffersCount = (clone $offersQuery)->where('status', 'pending')->count();
+        $acceptedOffersCount = (clone $offersQuery)->where('status', 'accepted')->count();
+        $recentOffers = (clone $offersQuery)->latest()->take(3)->get();
+    }
+
+    // عدد المنتجات (لو جدول products موجود)
+    $productsCount = 0;
+    if (\Illuminate\Support\Facades\Schema::hasTable('products') && $companyId) {
+        $productsCount = \Illuminate\Support\Facades\DB::table('products')
+            ->where('company_id', $companyId)
+            ->count();
+    }
+
+    $stats = [
+        'published_projects' => $publishedProjectsCount,
+        'pending_offers'     => $pendingOffersCount,
+        'accepted_offers'    => $acceptedOffersCount,
+        'products_count'     => $productsCount,
+    ];
+
+    return view('company.dashboard', compact('company', 'stats', 'recentProjects', 'recentOffers'));
+})->name('company.dashboard');
+
 Route::get('/create-project', function () {
     return view('client.create-project');
 })->middleware(['auth:web', 'role:client'])
