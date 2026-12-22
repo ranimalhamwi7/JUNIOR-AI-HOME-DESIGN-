@@ -23,6 +23,7 @@ class User extends Authenticatable
         'password',
         'phone',
         'role',
+        'profile_photo_path',
     ];
 
     protected $hidden = [
@@ -62,11 +63,11 @@ class User extends Authenticatable
         );
     }
     public function engineer(): HasOne
-{
-    return $this->hasOne(Engineer::class, 'user_id', 'user_id');
-}
-public function aiConversations(): HasMany
-{
-    return $this->hasMany(AIConversation::class, 'user_id', 'user_id');
-}
+    {
+        return $this->hasOne(Engineer::class, 'user_id', 'user_id');
+    }
+    public function aiConversations(): HasMany
+    {
+        return $this->hasMany(AIConversation::class, 'user_id', 'user_id');
+    }
 }
