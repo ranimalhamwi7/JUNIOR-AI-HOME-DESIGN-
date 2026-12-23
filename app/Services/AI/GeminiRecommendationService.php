@@ -398,25 +398,22 @@ class GeminiRecommendationService
         if (empty($answer)) {
             throw new Exception('Gemini returned an empty product recommendation.');
         }
-
         $result = json_decode($answer, true);
 
-        Log::error('Gemini raw product response', [
-            'answer' => $answer,
-            'decoded' => $result,
-        ]);
+        // Accept both supported Gemini response formats.
+        if (!is_array($result)) {
+            throw new Exception('Gemini returned invalid product recommendation JSON.');
+        }
 
-        if (
-            !is_array($result) ||
-            !isset($result['recommendations']) ||
-            !is_array($result['recommendations'])
-        ) {
+        $items = $result['recommendations'] ?? $result;
+
+        if (!is_array($items) || !array_is_list($items)) {
             throw new Exception('Gemini returned an invalid product recommendation format.');
         }
 
         $recommendations = [];
 
-        foreach ($result['recommendations'] as $item) {
+        foreach ($items as $item) {
             if (
                 !is_array($item) ||
                 !isset($item['product_id'], $item['company_id'], $item['compatibility_score'], $item['reasons']) ||

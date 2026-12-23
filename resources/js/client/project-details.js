@@ -1,7 +1,8 @@
 /* ==========================================================================
    ARCHORA — Project Details Client Script
    Handles Theme Toggle (with Moon/Sun icons), EN | عربي Switch,
-   Mobile Menu Drawer, Offer Accept/Reject Actions, and Vision Generation State
+   Mobile Menu Drawer, Vision Generation Button State, and
+   On-Demand Backend Recommendations (Products, Companies, Engineers)
    ========================================================================== */
 
 (function () {
@@ -10,6 +11,30 @@
     const STORAGE_KEYS = {
         theme: 'archora_theme',
         lang: 'archora_lang',
+    };
+
+    const RECOMMENDATION_CONFIG = {
+        products: {
+            sectionSelector: '#section-05-recommended-products',
+            containerId: 'recommendedProductsContent',
+            buttonId: 'loadRecommendedProductsBtn',
+            gridModifierClass: 'recommendations-grid--products',
+            endpointBuilder: (projectId) => `/api/client/projects/${encodeURIComponent(projectId)}/recommended-products`,
+        },
+        companies: {
+            sectionSelector: '#section-06-recommended-companies',
+            containerId: 'recommendedCompaniesContent',
+            buttonId: 'loadRecommendedCompaniesBtn',
+            gridModifierClass: 'recommendations-grid--companies',
+            endpointBuilder: (projectId) => `/api/client/projects/${encodeURIComponent(projectId)}/recommended-companies`,
+        },
+        engineers: {
+            sectionSelector: '#section-07-recommended-engineers',
+            containerId: 'recommendedEngineersContent',
+            buttonId: 'loadRecommendedEngineersBtn',
+            gridModifierClass: 'recommendations-grid--engineers',
+            endpointBuilder: (projectId) => `/api/client/projects/${encodeURIComponent(projectId)}/recommended-engineers`,
+        },
     };
 
     const TRANSLATIONS = {
@@ -24,7 +49,7 @@
             'controls.darkMode': 'Dark',
             'controls.lightMode': 'Light',
             'page.titlePrefix': 'Project Details',
-            'page.subtitle': 'Architectural specifications, rooms breakdown, vision generation, cost estimation, client request, and company offers.',
+            'page.subtitle': 'Architectural specifications, rooms breakdown, vision generation, and tailored studio, product, and engineering recommendations.',
             'sec01.title': 'PROJECT OVERVIEW',
             'sec01.projectId': 'Project ID',
             'sec01.status': 'Status',
@@ -40,6 +65,7 @@
             'sec02.condition': 'House Condition',
             'sec02.finishingStatus': 'Finishing Status',
             'sec02.preferredStyle': 'Preferred Style',
+            'sec02.photosTitle': 'Property Photos',
             'sec02.emptyMessage': 'Property information will appear after backend integration.',
             'sec03Rooms.title': 'ROOMS BREAKDOWN',
             'sec03Rooms.roomLabel': 'Room',
@@ -51,40 +77,38 @@
             'sec03Rooms.emptyMessage': 'No room breakdown recorded for this project yet.',
             'sec04Vision.title': 'VISION GENERATION',
             'sec04Vision.generateVision': '✨ Generate Vision',
-            'sec04Vision.designType': 'Design Type',
-            'sec04Vision.generatedDate': 'Generated Date',
-            'sec04Vision.view3dModel': 'View 3D Model →',
-            'sec04Vision.emptyMessage': 'No vision has been generated yet.',
-            'sec04Vision.emptyCaption': 'Use the action above to prepare an architectural vision dossier for this property.',
-            'sec04Vision.previewLabel': 'Vision Preview Placeholder',
-            'sec04Vision.previewBadge': 'AWAITING VISION RENDER',
-            'sec04Vision.previewTitle': 'Vision Preview Placeholder',
-            'sec04Vision.previewCaption': 'Generated architectural renders and spatial previews will appear here once enabled.',
-            'sec04Vision.descriptionLabel': 'Vision Description',
-            'sec04Vision.descriptionPlaceholder': 'Spatial atmosphere, daylighting composition, and architectural narrative will be presented here after vision generation.',
-            'sec04Vision.materialsLabel': 'Recommended Materials',
-            'sec04Vision.materialsPlaceholder': 'Curated stone, timber, wall finishes, and tactile surface recommendations will appear here once generated.',
-            'sec05.title': 'COST ESTIMATION',
-            'sec05.paintingCost': 'Painting Cost',
-            'sec05.renovationCost': 'Renovation Cost',
-            'sec05.furnishingCost': 'Furnishing Cost',
-            'sec05.designCost': 'Design Cost',
-            'sec05.totalCost': 'Total Cost',
-            'sec05.emptyMessage': 'Cost estimation will appear after project analysis.',
-            'sec06.title': 'CLIENT REQUEST',
-            'sec06.publishDate': 'Publish Date',
-            'sec06.noRequest': 'No client request available.',
-            'sec07.title': 'COMPANY OFFERS',
-            'sec07.offeredPrice': 'Offered Price',
-            'sec07.executionDuration': 'Execution Duration',
-            'sec07.offerStatus': 'Offer Status',
-            'sec07.acceptOffer': 'Accept Offer',
-            'sec07.rejectOffer': 'Reject Offer',
-            'sec07.noOffers': 'No company offers available.',
-            'sec07.noOffersCaption': 'Proposals submitted by architectural and contracting studios will be reviewed here once available.',
-            'toast.offerAccepted': 'Offer accepted.',
-            'toast.offerRejected': 'Offer rejected.',
-            'toast.actionError': 'Unable to update offer status. Please try again.',
+            'sec05RecProducts.title': 'RECOMMENDED PRODUCTS',
+            'sec05RecProducts.loadAction': 'Load Recommended Products',
+            'sec05RecProducts.loading': 'Loading recommended products...',
+            'sec05RecProducts.emptyTitle': 'No recommended products available',
+            'sec05RecProducts.emptyCaption': 'No matching product recommendations were returned for this project.',
+            'sec06RecCompanies.title': 'RECOMMENDED COMPANIES',
+            'sec06RecCompanies.loadAction': 'Load Recommended Companies',
+            'sec06RecCompanies.loading': 'Loading recommended companies...',
+            'sec06RecCompanies.emptyTitle': 'No recommended companies available',
+            'sec06RecCompanies.emptyCaption': 'No matching company recommendations were returned for this project.',
+            'sec07RecEngineers.title': 'RECOMMENDED ENGINEERS',
+            'sec07RecEngineers.loadAction': 'Load Recommended Engineers',
+            'sec07RecEngineers.loading': 'Loading recommended engineers...',
+            'sec07RecEngineers.emptyTitle': 'No recommended engineers available',
+            'sec07RecEngineers.emptyCaption': 'No matching engineer recommendations were returned for this project.',
+            'rec.compatibility': 'Compatibility',
+            'rec.company': 'Company',
+            'rec.specialization': 'Specialization',
+            'rec.experience': 'Experience',
+            'rec.years': 'years',
+            'rec.portfolio': 'Portfolio',
+            'rec.reasons': 'Why This Matches',
+            'rec.noImage': 'No image provided',
+            'rec.retry': 'Try Again',
+            'rec.missingProject': 'Project reference was not found on this page.',
+            'rec.err401': 'Your session has expired. Please sign in again to view recommendations.',
+            'rec.err403': 'You do not have permission to view recommendations for this project.',
+            'rec.err404': 'The requested project or recommendation resource could not be found.',
+            'rec.err422': 'Project details are incomplete for generating recommendations.',
+            'rec.err429': 'Too many requests were sent. Please wait a moment and try again.',
+            'rec.errServer': 'Recommendations are temporarily unavailable. Please try again shortly.',
+            'rec.errNetwork': 'Unable to reach the server. Please check your connection and try again.',
         },
         ar: {
             'brand.name': 'أركورا',
@@ -97,7 +121,7 @@
             'controls.darkMode': 'داكن',
             'controls.lightMode': 'فاتح',
             'page.titlePrefix': 'تفاصيل المشروع',
-            'page.subtitle': 'المواصفات المعمارية، تفصيل الغرف، توليد الرؤية، تقدير التكلفة، طلب العميل، وعروض الشركات.',
+            'page.subtitle': 'المواصفات المعمارية، تفصيل الغرف، توليد الرؤية، وترشيحات المنتجات والشركات والمهندسين الملائمة لمشروعك.',
             'sec01.title': 'نظرة عامة على المشروع',
             'sec01.projectId': 'رقم المشروع',
             'sec01.status': 'الحالة',
@@ -113,6 +137,7 @@
             'sec02.condition': 'حالة المنزل',
             'sec02.finishingStatus': 'حالة التشطيب',
             'sec02.preferredStyle': 'الطراز المفضل',
+            'sec02.photosTitle': 'صور العقار',
             'sec02.emptyMessage': 'ستظهر معلومات العقار بعد ربط الواجهة الخلفية.',
             'sec03Rooms.title': 'تفصيل الغرف',
             'sec03Rooms.roomLabel': 'غرفة',
@@ -124,59 +149,143 @@
             'sec03Rooms.emptyMessage': 'لا يوجد تفصيل غرف مسجل لهذا المشروع بعد.',
             'sec04Vision.title': 'توليد الرؤية',
             'sec04Vision.generateVision': '✨ توليد الرؤية',
-            'sec04Vision.designType': 'نوع التصميم',
-            'sec04Vision.generatedDate': 'تاريخ التوليد',
-            'sec04Vision.view3dModel': 'عرض النموذج ثلاثي الأبعاد ←',
-            'sec04Vision.emptyMessage': 'لم يتم توليد أي رؤية بعد.',
-            'sec04Vision.emptyCaption': 'استخدم الزر أعلاه لتجهيز ملف الرؤية المعمارية لهذا العقار.',
-            'sec04Vision.previewLabel': 'مساحة معاينة الرؤية',
-            'sec04Vision.previewBadge': 'بانتظار عرض الرؤية',
-            'sec04Vision.previewTitle': 'مساحة معاينة الرؤية',
-            'sec04Vision.previewCaption': 'ستظهر هنا الصور والمشاهد المعمارية المولّدة بمجرد تفعيلها.',
-            'sec04Vision.descriptionLabel': 'وصف الرؤية',
-            'sec04Vision.descriptionPlaceholder': 'سيُعرض هنا وصف الأجواء الفراغية وتوزيع الإضاءة الطبيعية والسرد المعماري بعد توليد الرؤية.',
-            'sec04Vision.materialsLabel': 'المواد المقترحة',
-            'sec04Vision.materialsPlaceholder': 'ستظهر هنا ترشيحات الأحجار والأخشاب وتشطيبات الجدران والأسطح الملمسية بعد التوليد.',
-            'sec05.title': 'تقدير التكلفة',
-            'sec05.paintingCost': 'تكلفة الدهان',
-            'sec05.renovationCost': 'تكلفة التجديد',
-            'sec05.furnishingCost': 'تكلفة التأثيث',
-            'sec05.designCost': 'تكلفة التصميم',
-            'sec05.totalCost': 'التكلفة الإجمالية',
-            'sec05.emptyMessage': 'سيظهر تقدير التكلفة بعد تحليل المشروع.',
-            'sec06.title': 'طلب العميل',
-            'sec06.publishDate': 'تاريخ النشر',
-            'sec06.noRequest': 'لا يوجد طلب عميل متاح.',
-            'sec07.title': 'عروض الشركات',
-            'sec07.offeredPrice': 'السعر المعروض',
-            'sec07.executionDuration': 'مدة التنفيذ',
-            'sec07.offerStatus': 'حالة العرض',
-            'sec07.acceptOffer': 'قبول العرض',
-            'sec07.rejectOffer': 'رفض العرض',
-            'sec07.noOffers': 'لا توجد عروض شركات متاحة.',
-            'sec07.noOffersCaption': 'ستظهر هنا عروض الاستوديوهات المعمارية وشركات التنفيذ فور توفرها.',
-            'toast.offerAccepted': 'تم قبول العرض.',
-            'toast.offerRejected': 'تم رفض العرض.',
-            'toast.actionError': 'تعذر تحديث حالة العرض. يرجى المحاولة مرة أخرى.',
+            'sec05RecProducts.title': 'المنتجات الموصى بها',
+            'sec05RecProducts.loadAction': 'تحميل المنتجات الموصى بها',
+            'sec05RecProducts.loading': 'جاري تحميل المنتجات الموصى بها...',
+            'sec05RecProducts.emptyTitle': 'لا توجد منتجات موصى بها حالياً',
+            'sec05RecProducts.emptyCaption': 'لم يتم إرجاع ترشيحات منتجات مطابقة لهذا المشروع.',
+            'sec06RecCompanies.title': 'الشركات الموصى بها',
+            'sec06RecCompanies.loadAction': 'تحميل الشركات الموصى بها',
+            'sec06RecCompanies.loading': 'جاري تحميل الشركات الموصى بها...',
+            'sec06RecCompanies.emptyTitle': 'لا توجد شركات موصى بها حالياً',
+            'sec06RecCompanies.emptyCaption': 'لم يتم إرجاع ترشيحات شركات مطابقة لهذا المشروع.',
+            'sec07RecEngineers.title': 'المهندسون الموصى بهم',
+            'sec07RecEngineers.loadAction': 'تحميل المهندسين الموصى بهم',
+            'sec07RecEngineers.loading': 'جاري تحميل المهندسين الموصى بهم...',
+            'sec07RecEngineers.emptyTitle': 'لا توجد ترشيحات مهندسين حالياً',
+            'sec07RecEngineers.emptyCaption': 'لم يتم إرجاع ترشيحات مهندسين مطابقة لهذا المشروع.',
+            'rec.compatibility': 'نسبة التوافق',
+            'rec.company': 'الشركة',
+            'rec.specialization': 'التخصص',
+            'rec.experience': 'الخبرة',
+            'rec.years': 'سنوات',
+            'rec.portfolio': 'نبذة عن الأعمال',
+            'rec.reasons': 'أسباب التوافق',
+            'rec.noImage': 'لا توجد صورة متوفرة',
+            'rec.retry': 'إعادة المحاولة',
+            'rec.missingProject': 'تعذر تحديد رقم المشروع في هذه الصفحة.',
+            'rec.err401': 'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى لعرض التوصيات.',
+            'rec.err403': 'ليس لديك صلاحية لعرض توصيات هذا المشروع.',
+            'rec.err404': 'تعذر العثور على المشروع أو مسار التوصيات المطلوب.',
+            'rec.err422': 'بيانات المشروع غير مكتملة لإتمام الترشيح.',
+            'rec.err429': 'تم إرسال عدد كبير من الطلبات. يرجى الانتظار قليلاً ثم المحاولة.',
+            'rec.errServer': 'خدمة التوصيات غير متاحة مؤقتاً. يرجى المحاولة لاحقاً.',
+            'rec.errNetwork': 'تعذر الاتصال بالخادم. يرجى التحقق من الاتصال والمحاولة مرة أخرى.',
         },
     };
 
-    function getCsrfToken() {
-        const meta = document.querySelector('meta[name="csrf-token"]');
-        return meta ? meta.getAttribute('content') : '';
+    const recommendationState = {
+        products: { inFlight: false, loaded: false, items: [], lastErrorCode: null },
+        companies: { inFlight: false, loaded: false, items: [], lastErrorCode: null },
+        engineers: { inFlight: false, loaded: false, items: [], lastErrorCode: null },
+    };
+
+    function getCurrentLang() {
+        return document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
     }
 
-    function showToast(message) {
-        const toast = document.getElementById('dossierToast');
-        if (!toast) return;
+    function getDict(lang = getCurrentLang()) {
+        return TRANSLATIONS[lang] || TRANSLATIONS.en;
+    }
 
-        toast.textContent = message;
-        toast.hidden = false;
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
 
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => {
-            toast.hidden = true;
-        }, 3200);
+    function isSafeUrl(url) {
+        if (!url || typeof url !== 'string') return false;
+        const trimmed = url.trim();
+        if (!trimmed) return false;
+        if (trimmed.startsWith('/')) return true;
+        try {
+            const parsed = new URL(trimmed, window.location.origin);
+            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+        } catch (_e) {
+            return false;
+        }
+    }
+
+    function resolveProjectId(sectionEl) {
+        const fromSection = sectionEl ? sectionEl.getAttribute('data-project-id') : '';
+        if (fromSection && fromSection.trim() !== '') {
+            return fromSection.trim();
+        }
+
+        const container = document.querySelector('.dossier-container[data-project-id]');
+        if (container && container.getAttribute('data-project-id').trim() !== '') {
+            return container.getAttribute('data-project-id').trim();
+        }
+
+        const overviewIdEl = document.getElementById('overviewProjectId');
+        if (overviewIdEl && overviewIdEl.textContent) {
+            const cleaned = overviewIdEl.textContent.replace(/[^0-9A-Za-z_-]/g, '').trim();
+            if (cleaned) return cleaned;
+        }
+
+        const headerCodeEl = document.getElementById('headerProjectCode');
+        if (headerCodeEl && headerCodeEl.textContent) {
+            const match = headerCodeEl.textContent.match(/#?([0-9A-Za-z_-]+)\s*$/);
+            if (match && match[1]) return match[1].trim();
+        }
+
+        return '';
+    }
+
+    function normalizeReasons(reasons) {
+        if (Array.isArray(reasons)) {
+            return reasons
+                .map((r) => (typeof r === 'string' ? r.trim() : ''))
+                .filter(Boolean);
+        }
+        if (typeof reasons === 'string' && reasons.trim() !== '') {
+            return [reasons.trim()];
+        }
+        return [];
+    }
+
+    function formatCompatibilityBadge(percentage, dict) {
+        if (percentage === null || percentage === undefined || percentage === '') {
+            return '';
+        }
+        const rawText = typeof percentage === 'number' ? `${percentage}%` : String(percentage).trim();
+        if (!rawText) return '';
+        const normalizedText = rawText.endsWith('%') ? rawText : `${rawText}%`;
+        return `${escapeHtml(dict['rec.compatibility'])}: ${escapeHtml(normalizedText)}`;
+    }
+
+    function mapHttpErrorMessage(status, dict) {
+        switch (status) {
+            case 401:
+                return dict['rec.err401'];
+            case 403:
+                return dict['rec.err403'];
+            case 404:
+                return dict['rec.err404'];
+            case 422:
+                return dict['rec.err422'];
+            case 429:
+                return dict['rec.err429'];
+            case 500:
+            case 503:
+                return dict['rec.errServer'];
+            default:
+                return status ? dict['rec.errServer'] : dict['rec.errNetwork'];
+        }
     }
 
     /* ----------------------------------------------------------------------
@@ -187,7 +296,7 @@
         document.documentElement.setAttribute('data-theme', normalized);
         localStorage.setItem(STORAGE_KEYS.theme, normalized);
 
-        const lang = document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
+        const lang = getCurrentLang();
         const labelEl = document.getElementById('themeLabel');
         const moonIcon = document.getElementById('themeIconMoon');
         const sunIcon = document.getElementById('themeIconSun');
@@ -223,13 +332,24 @@
     /* ----------------------------------------------------------------------
        Language & RTL Switch (EN | عربي)
        ---------------------------------------------------------------------- */
+    function rerenderLoadedRecommendations() {
+        Object.keys(RECOMMENDATION_CONFIG).forEach((type) => {
+            const st = recommendationState[type];
+            if (st.loaded) {
+                renderRecommendationResults(type, st.items);
+            } else if (st.lastErrorCode !== null) {
+                renderRecommendationError(type, st.lastErrorCode);
+            }
+        });
+    }
+
     function applyLanguage(lang) {
         const normalized = lang === 'ar' ? 'ar' : 'en';
         document.documentElement.setAttribute('lang', normalized);
         document.documentElement.setAttribute('dir', normalized === 'ar' ? 'rtl' : 'ltr');
         localStorage.setItem(STORAGE_KEYS.lang, normalized);
 
-        const dict = TRANSLATIONS[normalized];
+        const dict = getDict(normalized);
         document.querySelectorAll('[data-i18n]').forEach((el) => {
             const key = el.getAttribute('data-i18n');
             if (key && dict[key]) {
@@ -243,6 +363,7 @@
 
         const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
         applyTheme(currentTheme);
+        rerenderLoadedRecommendations();
     }
 
     function initLanguage() {
@@ -305,101 +426,318 @@
     }
 
     /* ----------------------------------------------------------------------
-       Company Offers — Accept / Reject Actions
+       Generate Vision Button State (Untouched Workflow)
        ---------------------------------------------------------------------- */
-    function updateOfferCardUI(card, nextStatusLabel) {
-        const normalizedStatus = nextStatusLabel.toLowerCase();
-        card.setAttribute('data-offer-status', normalizedStatus);
-        card.classList.remove('offer-card--pending', 'offer-card--accepted', 'offer-card--rejected');
-        card.classList.add(`offer-card--${normalizedStatus}`);
+    function initGenerateDesignForm() {
+        const form = document.getElementById('generateVisionForm');
+        const btn = document.getElementById('generateVisionBtn');
+        if (!form || !btn) return;
 
-        const badge = card.querySelector('[data-offer-status-badge]');
-        if (badge) {
-            badge.textContent = nextStatusLabel;
-            badge.classList.remove('offer-status--pending', 'offer-status--accepted', 'offer-status--rejected');
-            badge.classList.add(`offer-status--${normalizedStatus}`);
-        }
-
-        const statusCell = card.querySelector('[data-offer-status-text]');
-        if (statusCell) {
-            statusCell.textContent = nextStatusLabel;
-        }
-
-        const actionsContainer = card.querySelector('[data-offer-actions]');
-        if (actionsContainer) {
-            actionsContainer.remove();
-        }
-    }
-
-    function initOfferActions() {
-        const offersStack = document.getElementById('offersStack');
-        if (!offersStack) return;
-
-        offersStack.addEventListener('click', async (event) => {
-            const btn = event.target.closest('[data-offer-action]');
-            if (!btn) return;
-
-            const action = btn.getAttribute('data-offer-action');
-            const actionUrl = btn.getAttribute('data-action-url');
-            const card = btn.closest('.offer-card');
-            if (!card || !actionUrl) return;
-
-            const actionButtons = card.querySelectorAll('[data-offer-action]');
-            actionButtons.forEach((b) => {
-                b.disabled = true;
-            });
-
-            const lang = document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
-            const dict = TRANSLATIONS[lang];
-            const targetStatus = action === 'accept' ? 'Accepted' : 'Rejected';
-
-            try {
-                const response = await fetch(actionUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': getCsrfToken(),
-                    },
-                    body: JSON.stringify({ status: targetStatus }),
-                });
-
-                if (!response.ok) {
-                    throw new Error(`Request failed with status ${response.status}`);
-                }
-
-                const data = await response.json().catch(() => ({}));
-                const finalStatus = data.status || targetStatus;
-                updateOfferCardUI(card, finalStatus);
-
-                showToast(action === 'accept' ? dict['toast.offerAccepted'] : dict['toast.offerRejected']);
-            } catch (_err) {
-                actionButtons.forEach((b) => {
-                    b.disabled = false;
-                });
-                showToast(dict['toast.actionError']);
-            }
+        form.addEventListener('submit', () => {
+            btn.disabled = true;
         });
     }
 
     /* ----------------------------------------------------------------------
-       Generate Vision Button State
+       Backend Recommendations — Rendering Helpers
        ---------------------------------------------------------------------- */
-   function initGenerateDesignForm() {
-    const form = document.getElementById('generateVisionForm');
-    const btn = document.getElementById('generateVisionBtn');
-    if (!form || !btn) return;
+    function renderRecommendationLoading(type) {
+        const cfg = RECOMMENDATION_CONFIG[type];
+        const container = cfg ? document.getElementById(cfg.containerId) : null;
+        if (!container) return;
 
-    form.addEventListener('submit', () => {
-        btn.disabled = true;
-    });
-}
+        const dict = getDict();
+        const loadingKeyMap = {
+            products: 'sec05RecProducts.loading',
+            companies: 'sec06RecCompanies.loading',
+            engineers: 'sec07RecEngineers.loading',
+        };
+        const msg = dict[loadingKeyMap[type]] || 'Loading...';
+
+        container.setAttribute('data-recommendation-state', 'loading');
+        container.innerHTML = `
+            <div class="recommendation-status-box" role="status" aria-live="polite">
+                <span class="empty-state-rule" aria-hidden="true"></span>
+                <p class="empty-state-title">${escapeHtml(msg)}</p>
+            </div>
+        `;
+    }
+
+    function renderRecommendationEmpty(type) {
+        const cfg = RECOMMENDATION_CONFIG[type];
+        const container = cfg ? document.getElementById(cfg.containerId) : null;
+        if (!container) return;
+
+        const dict = getDict();
+        const titleKeyMap = {
+            products: 'sec05RecProducts.emptyTitle',
+            companies: 'sec06RecCompanies.emptyTitle',
+            engineers: 'sec07RecEngineers.emptyTitle',
+        };
+        const captionKeyMap = {
+            products: 'sec05RecProducts.emptyCaption',
+            companies: 'sec06RecCompanies.emptyCaption',
+            engineers: 'sec07RecEngineers.emptyCaption',
+        };
+
+        container.setAttribute('data-recommendation-state', 'empty');
+        container.innerHTML = `
+            <div class="empty-state-box">
+                <span class="empty-state-rule" aria-hidden="true"></span>
+                <p class="empty-state-title">${escapeHtml(dict[titleKeyMap[type]])}</p>
+                <p class="empty-state-caption">${escapeHtml(dict[captionKeyMap[type]])}</p>
+            </div>
+        `;
+    }
+
+    function renderRecommendationError(type, httpStatus) {
+        const cfg = RECOMMENDATION_CONFIG[type];
+        const container = cfg ? document.getElementById(cfg.containerId) : null;
+        if (!container) return;
+
+        const dict = getDict();
+        const message = httpStatus === 'MISSING_PROJECT'
+            ? dict['rec.missingProject']
+            : mapHttpErrorMessage(httpStatus, dict);
+
+        container.setAttribute('data-recommendation-state', 'error');
+        container.innerHTML = `
+            <div class="recommendation-status-box recommendation-status-box--error" role="alert">
+                <p class="empty-state-title">${escapeHtml(message)}</p>
+                <button type="button" class="btn-atelier-outline" data-recommendation-retry="${escapeHtml(type)}">
+                    ${escapeHtml(dict['rec.retry'])}
+                </button>
+            </div>
+        `;
+    }
+
+    function renderReasonsBlock(reasons, dict) {
+        const list = normalizeReasons(reasons);
+        if (list.length === 0) return '';
+
+        const itemsHtml = list.map((reason) => `<li>${escapeHtml(reason)}</li>`).join('');
+        return `
+            <div class="recommendation-reasons-block">
+                <span class="spec-label">${escapeHtml(dict['rec.reasons'])}</span>
+                <ul class="recommendation-reasons-list">
+                    ${itemsHtml}
+                </ul>
+            </div>
+        `;
+    }
+
+    function renderProductCard(item, dict) {
+        const name = item?.product_name || '';
+        const companyName = item?.company_name || '';
+        const compatibilityBadge = formatCompatibilityBadge(item?.compatibility_percentage, dict);
+        const reasonsHtml = renderReasonsBlock(item?.reasons, dict);
+
+        return `
+            <article class="recommendation-card" ${item?.product_id ? `data-product-id="${escapeHtml(item.product_id)}"` : ''}>
+                <div class="recommendation-card-top">
+                    <div class="recommendation-title-group">
+                        ${companyName ? `<span class="recommendation-provider">${escapeHtml(companyName)}</span>` : ''}
+                        ${name ? `<h3 class="recommendation-title">${escapeHtml(name)}</h3>` : ''}
+                    </div>
+                    ${compatibilityBadge ? `<span class="recommendation-match-pill">${compatibilityBadge}</span>` : ''}
+                </div>
+                ${reasonsHtml}
+            </article>
+        `;
+    }
+
+    function renderCompanyCard(item, dict) {
+        const companyName = item?.company_name || '';
+        const compatibilityBadge = formatCompatibilityBadge(item?.compatibility_percentage, dict);
+        const reasonsHtml = renderReasonsBlock(item?.reasons, dict);
+
+        return `
+            <article class="recommendation-card" ${item?.company_id ? `data-company-id="${escapeHtml(item.company_id)}"` : ''}>
+                <div class="recommendation-card-top">
+                    <div class="recommendation-title-group">
+                        ${companyName ? `<h3 class="recommendation-title">${escapeHtml(companyName)}</h3>` : ''}
+                    </div>
+                    ${compatibilityBadge ? `<span class="recommendation-match-pill">${compatibilityBadge}</span>` : ''}
+                </div>
+                ${reasonsHtml}
+            </article>
+        `;
+    }
+
+    function renderEngineerCard(item, dict) {
+        const name = item?.name || '';
+        const specialization = item?.specialization || '';
+        const experienceYears = item?.experience_years;
+        const portfolioDescription = item?.portfolio_description || '';
+        const compatibilityBadge = formatCompatibilityBadge(item?.compatibility_percentage, dict);
+        const reasonsHtml = renderReasonsBlock(item?.reasons, dict);
+
+        const hasExperience = experienceYears !== null && experienceYears !== undefined && String(experienceYears).trim() !== '';
+        const experienceText = hasExperience
+            ? `${escapeHtml(experienceYears)} ${escapeHtml(dict['rec.years'])}`
+            : '';
+
+        const hasMetaCells = Boolean(specialization || experienceText);
+
+        return `
+            <article class="recommendation-card" ${item?.engineer_id ? `data-engineer-id="${escapeHtml(item.engineer_id)}"` : ''}>
+                <div class="recommendation-card-top">
+                    <div class="recommendation-title-group">
+                        ${name ? `<h3 class="recommendation-title">${escapeHtml(name)}</h3>` : ''}
+                    </div>
+                    ${compatibilityBadge ? `<span class="recommendation-match-pill">${compatibilityBadge}</span>` : ''}
+                </div>
+
+                ${hasMetaCells ? `
+                    <div class="recommendation-meta-grid">
+                        ${specialization ? `
+                            <div class="recommendation-meta-cell">
+                                <span class="meta-label">${escapeHtml(dict['rec.specialization'])}</span>
+                                <span class="meta-value">${escapeHtml(specialization)}</span>
+                            </div>
+                        ` : ''}
+                        ${experienceText ? `
+                            <div class="recommendation-meta-cell">
+                                <span class="meta-label">${escapeHtml(dict['rec.experience'])}</span>
+                                <span class="meta-value">${experienceText}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                ` : ''}
+
+                ${portfolioDescription ? `
+                    <div class="recommendation-portfolio-box">
+                        <span class="spec-label">${escapeHtml(dict['rec.portfolio'])}</span>
+                        <p class="recommendation-portfolio-text">${escapeHtml(portfolioDescription)}</p>
+                    </div>
+                ` : ''}
+
+                ${reasonsHtml}
+            </article>
+        `;
+    }
+
+    function renderRecommendationResults(type, items) {
+        const cfg = RECOMMENDATION_CONFIG[type];
+        const container = cfg ? document.getElementById(cfg.containerId) : null;
+        if (!container) return;
+
+        const list = Array.isArray(items) ? items : [];
+        if (list.length === 0) {
+            renderRecommendationEmpty(type);
+            return;
+        }
+
+        const dict = getDict();
+        const cardsHtml = list.map((item) => {
+            if (type === 'products') return renderProductCard(item, dict);
+            if (type === 'companies') return renderCompanyCard(item, dict);
+            return renderEngineerCard(item, dict);
+        }).join('');
+
+        container.setAttribute('data-recommendation-state', 'loaded');
+        container.innerHTML = `
+            <div class="recommendations-grid ${escapeHtml(cfg.gridModifierClass)}">
+                ${cardsHtml}
+            </div>
+        `;
+    }
+
+    /* ----------------------------------------------------------------------
+       Backend Recommendations — Focused Fetchers
+       ---------------------------------------------------------------------- */
+    async function loadRecommendationByType(type) {
+        const cfg = RECOMMENDATION_CONFIG[type];
+        const state = recommendationState[type];
+        if (!cfg || !state || state.inFlight) return;
+
+        const sectionEl = document.querySelector(cfg.sectionSelector);
+        const btnEl = document.getElementById(cfg.buttonId);
+        const projectId = resolveProjectId(sectionEl);
+
+        if (!projectId) {
+            state.lastErrorCode = 'MISSING_PROJECT';
+            renderRecommendationError(type, 'MISSING_PROJECT');
+            return;
+        }
+
+        state.inFlight = true;
+        state.lastErrorCode = null;
+        if (btnEl) btnEl.disabled = true;
+        renderRecommendationLoading(type);
+
+        try {
+            const url = cfg.endpointBuilder(projectId);
+            const response = await fetch(url, {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                },
+            });
+
+            if (!response.ok) {
+                state.loaded = false;
+                state.lastErrorCode = response.status;
+                renderRecommendationError(type, response.status);
+                return;
+            }
+
+            const payload = await response.json();
+            const recommendations = Array.isArray(payload?.recommendations) ? payload.recommendations : [];
+
+            state.items = recommendations;
+            state.loaded = true;
+            state.lastErrorCode = null;
+            renderRecommendationResults(type, recommendations);
+        } catch (_error) {
+            state.loaded = false;
+            state.lastErrorCode = null;
+            renderRecommendationError(type, null);
+        } finally {
+            state.inFlight = false;
+            if (btnEl) btnEl.disabled = false;
+        }
+    }
+
+    function loadRecommendedProducts() {
+        return loadRecommendationByType('products');
+    }
+
+    function loadRecommendedCompanies() {
+        return loadRecommendationByType('companies');
+    }
+
+    function loadRecommendedEngineers() {
+        return loadRecommendationByType('engineers');
+    }
+
+    function initRecommendationsIntegration() {
+        Object.entries(RECOMMENDATION_CONFIG).forEach(([type, cfg]) => {
+            const btn = document.getElementById(cfg.buttonId);
+            if (btn) {
+                btn.addEventListener('click', () => {
+                    loadRecommendationByType(type);
+                });
+            }
+
+            const container = document.getElementById(cfg.containerId);
+            if (container) {
+                container.addEventListener('click', (event) => {
+                    const retryBtn = event.target.closest('[data-recommendation-retry]');
+                    if (!retryBtn) return;
+                    const targetType = retryBtn.getAttribute('data-recommendation-retry') || type;
+                    loadRecommendationByType(targetType);
+                });
+            }
+        });
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
         initTheme();
         initLanguage();
         initMobileMenu();
-        initOfferActions();
         initGenerateDesignForm();
+        initRecommendationsIntegration();
     });
 })();

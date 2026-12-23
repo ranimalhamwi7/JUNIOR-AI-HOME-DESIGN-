@@ -423,7 +423,7 @@ html[data-theme="dark"] .title-code {
     transition: background-color var(--transition-base), border-color var(--transition-base), box-shadow var(--transition-base);
 }
 
-.dossier-card--offers {
+.dossier-container > .dossier-card:last-child {
     margin-bottom: 0;
 }
 
@@ -509,8 +509,7 @@ html[data-theme="dark"] .section-code {
     font-size: 0.84rem;
 }
 
-.status--pending,
-.offer-status--pending {
+.status--pending {
     background-color: var(--bg-champagne);
     border-color: var(--accent-bronze-dark);
     color: var(--ink-brown);
@@ -522,24 +521,16 @@ html[data-theme="dark"] .section-code {
     color: var(--ink-brown);
 }
 
-.status--completed,
-.offer-status--accepted {
+.status--completed {
     background-color: var(--ink-brown);
     border-color: var(--ink-brown);
     color: #F8F6F2;
 }
 
-html[data-theme="dark"] .status--completed,
-html[data-theme="dark"] .offer-status--accepted {
+html[data-theme="dark"] .status--completed {
     background-color: var(--accent-bronze);
     border-color: var(--accent-bronze);
     color: #161310;
-}
-
-.offer-status--rejected {
-    background-color: var(--bg-card);
-    border-color: var(--border-stone);
-    color: var(--ink-muted);
 }
 
 /* ==========================================================================
@@ -665,6 +656,26 @@ html[data-theme="dark"] .property-tile--style {
     font-size: 1.22rem;
     font-weight: 600;
     color: var(--ink-brown);
+}
+
+.property-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.property-photo-card {
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--border-hairline);
+}
+
+.property-photo-card img,
+.property-photo {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
 }
 
 /* ==========================================================================
@@ -1046,223 +1057,272 @@ html[data-theme="dark"] .btn-text-link {
     color: var(--ink-brown);
 }
 
-/* ==========================================================================
-   Section 05: Cost Estimation
-   ========================================================================== */
+/* Vision Room Images Gallery */
+.vision-rooms-gallery {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border-hairline);
+}
 
-.cost-breakdown-list {
+.vision-rooms-gallery > .design-type-value {
+    margin-bottom: 22px;
+    font-size: 1.35rem;
+}
+
+.vision-rooms-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-}
-
-.cost-line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px 22px;
-    background-color: var(--bg-surface-soft);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-tile);
-}
-
-.cost-line-label {
-    font-size: 0.92rem;
-    font-weight: 500;
-    color: var(--ink-secondary);
-}
-
-.cost-line-amount {
-    font-size: 0.98rem;
-    font-weight: 600;
-    color: var(--ink-primary);
-}
-
-.cost-total-row {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 4px;
-    padding: 22px 26px;
-    background-color: var(--bg-champagne);
-    border: 1px solid var(--accent-bronze);
-    border-inline-start: 4px solid var(--accent-bronze-dark);
-    border-radius: var(--radius-tile);
-}
-
-html[data-theme="dark"] .cost-total-row {
-    border-inline-start-color: var(--accent-bronze);
-}
-
-.cost-total-label {
-    font-family: var(--font-serif);
-    font-size: 1.22rem;
-    font-weight: 600;
-    color: var(--ink-brown);
-}
-
-.cost-total-amount {
-    font-family: var(--font-serif);
-    font-size: 1.52rem;
-    font-weight: 600;
-    color: var(--ink-brown);
-}
-
-/* ==========================================================================
-   Section 06: Client Request
-   ========================================================================== */
-
-.client-request-panel {
-    background-color: var(--bg-surface-soft);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-tile);
-    padding: 26px;
-}
-
-.request-top-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 12px;
-}
-
-.request-title {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
-    font-weight: 500;
-    color: var(--ink-brown);
-}
-
-.request-description {
-    margin: 0 0 18px;
-    font-size: 0.92rem;
-    color: var(--ink-secondary);
-    line-height: 1.65;
-}
-
-.request-footer-meta {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.request-footer-meta .meta-label {
-    margin-bottom: 0;
-}
-
-/* ==========================================================================
-   Section 07: Company Offers
-   ========================================================================== */
-
-.offers-stack {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 22px;
 }
 
-.offer-card {
+.vision-room-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background-color: var(--bg-surface-soft);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-card);
-    padding: 26px;
     box-shadow: var(--shadow-card);
-    transition: border-color var(--transition-base), box-shadow var(--transition-base);
+    transition: transform var(--transition-base),
+                box-shadow var(--transition-base),
+                border-color var(--transition-base);
 }
 
-.offer-card:hover {
-    border-color: var(--border-stone);
+.vision-room-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-bronze);
     box-shadow: var(--shadow-card-hover);
 }
 
-.offer-card--pending {
-    border-inline-start: 3px solid var(--accent-bronze);
+.vision-room-image-frame {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: var(--bg-beige);
 }
 
-.offer-card--accepted {
+.vision-room-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vision-room-title {
+    margin: 0;
+    padding: 18px 20px 10px;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--ink-brown);
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.vision-room-details {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+}
+
+.vision-room-details .vision-detail-box {
+    flex: initial;
+    padding: 18px 20px;
+}
+
+.vision-room-details .vision-detail-copy {
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.vision-room-details .recommended-materials-list {
+    margin: 10px 0 0;
+    padding-inline-start: 22px;
+    color: var(--ink-secondary);
+    line-height: 1.9;
+}
+
+.vision-room-details .recommended-materials-list li {
+    padding-inline-start: 4px;
+}
+
+/* ==========================================================================
+   Sections 05, 06 & 07: Backend Recommendations (Products, Companies, Engineers)
+   ========================================================================== */
+
+.recommendation-section-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.recommendation-status-box {
+    padding: 26px 24px;
+    background-color: var(--bg-surface-soft);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-tile);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+}
+
+.recommendation-status-box--error {
     background-color: var(--bg-champagne);
-    border: 1px solid var(--accent-bronze-dark);
-    border-inline-start: 4px solid var(--ink-brown);
+    border-color: var(--accent-bronze-dark);
+    border-inline-start: 3px solid var(--accent-bronze-dark);
 }
 
-html[data-theme="dark"] .offer-card--accepted {
+html[data-theme="dark"] .recommendation-status-box--error {
     border-inline-start-color: var(--accent-bronze);
 }
 
-.offer-card--rejected {
-    background-color: var(--bg-surface-soft);
-    border-color: var(--border-hairline);
-    opacity: 0.78;
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-grid-gap);
 }
 
-.offer-card-header {
+.recommendations-grid--companies,
+.recommendations-grid--engineers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.recommendation-card {
+    background-color: var(--bg-surface-soft);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-card);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.recommendation-card:hover {
+    border-color: var(--accent-bronze);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+}
+
+.recommendation-card-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 12px;
+    gap: 12px;
 }
 
-.offer-company {
-    display: block;
+.recommendation-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.recommendation-provider {
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--accent-bronze-dark);
-    margin-bottom: 4px;
 }
 
-html[data-theme="dark"] .offer-company {
+html[data-theme="dark"] .recommendation-provider {
     color: var(--accent-bronze);
 }
 
-.offer-title {
+.recommendation-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: 1.24rem;
+    font-size: 1.16rem;
     font-weight: 500;
+    line-height: 1.35;
     color: var(--ink-brown);
+    overflow-wrap: anywhere;
 }
 
-.offer-description {
-    margin: 0 0 18px;
-    font-size: 0.92rem;
-    color: var(--ink-secondary);
-    line-height: 1.65;
+.recommendation-match-pill {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-champagne);
+    border: 1px solid var(--accent-bronze);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-brown);
+    white-space: nowrap;
 }
 
-.offer-terms-row {
+.recommendation-meta-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    padding: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.recommendation-meta-cell {
+    padding: 10px 12px;
     background-color: var(--bg-card);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-tile);
 }
 
-.offer-term-value {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--ink-primary);
+.recommendation-meta-cell .meta-label {
+    margin-bottom: 3px;
 }
 
-.offer-price {
-    font-family: var(--font-serif);
-    font-size: 1.12rem;
-    font-weight: 600;
-    color: var(--ink-brown);
+.recommendation-meta-cell .meta-value {
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
 }
 
-.offer-actions {
+.recommendation-portfolio-box {
+    padding: 12px 14px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-tile);
+}
+
+.recommendation-portfolio-text {
+    margin: 4px 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.recommendation-reasons-block {
+    padding: 14px 16px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-inline-start: 3px solid var(--accent-bronze-dark);
+    border-radius: var(--radius-tile);
+}
+
+html[data-theme="dark"] .recommendation-reasons-block {
+    border-inline-start-color: var(--accent-bronze);
+}
+
+.recommendation-reasons-list {
+    margin: 6px 0 0;
+    padding-inline-start: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.recommendation-card-footer {
+    margin-top: auto;
+    padding-top: 6px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 12px;
-    margin-top: 20px;
+    gap: 10px;
 }
 
 /* ==========================================================================
@@ -1286,23 +1346,6 @@ html[data-theme="dark"] .offer-company {
     gap: 8px;
     background: linear-gradient(180deg, var(--bg-surface-soft) 0%, var(--bg-champagne) 100%);
     border-color: var(--border-stone);
-}
-
-.empty-state-box--offers {
-    padding: 44px 28px;
-    min-height: 168px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: linear-gradient(180deg, var(--bg-surface-soft) 0%, var(--bg-champagne) 100%);
-    border: 1px solid var(--border-stone);
-    border-inline-start: 3px solid var(--accent-bronze-dark);
-}
-
-html[data-theme="dark"] .empty-state-box--offers {
-    border-inline-start-color: var(--accent-bronze);
 }
 
 .empty-state-rule {
@@ -1365,7 +1408,8 @@ html[dir="rtl"] .btn-text-link {
     .property-grid,
     .rooms-grid,
     .designs-grid,
-    .vision-placeholders-grid {
+    .vision-placeholders-grid,
+    .recommendations-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -1410,154 +1454,20 @@ html[dir="rtl"] .btn-text-link {
     .room-dimensions-grid,
     .designs-grid,
     .vision-placeholders-grid,
-    .cost-breakdown-list,
-    .offer-terms-row {
+    .vision-rooms-grid,
+    .recommendations-grid,
+    .recommendations-grid--companies,
+    .recommendations-grid--engineers,
+    .recommendation-meta-grid {
         grid-template-columns: 1fr;
     }
 
-    .offer-card-header,
-    .request-top-row {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .offer-actions {
-        justify-content: stretch;
-    }
-
-    .offer-actions .btn-atelier-primary,
-    .offer-actions .btn-atelier-outline {
-        flex: 1;
-    }
-}
-
-.property-gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 18px;
-}
-
-.property-photo-card {
-    overflow: hidden;
-    border-radius: 12px;
-    border: 1px solid var(--border-hairline);
-}
-
-.property-photo-card img,
-.property-photo {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-    display: block;
-}
-
-/* Vision Room Images Gallery */
-.vision-rooms-gallery {
-    margin-top: 36px;
-    padding-top: 28px;
-    border-top: 1px solid var(--border-hairline);
-}
-
-.vision-rooms-gallery > .design-type-value {
-    margin-bottom: 22px;
-    font-size: 1.35rem;
-}
-
-.vision-rooms-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 22px;
-}
-
-.vision-room-card {
-    overflow: hidden;
-    background-color: var(--bg-surface-soft);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    transition: transform var(--transition-base),
-                box-shadow var(--transition-base),
-                border-color var(--transition-base);
-}
-
-.vision-room-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--accent-bronze);
-    box-shadow: var(--shadow-card-hover);
-}
-
-.vision-room-image-frame {
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background-color: var(--bg-beige);
-}
-
-.vision-room-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.vision-room-title {
-    margin: 0;
-    padding: 16px 18px;
-    font-family: var(--font-serif);
-    font-size: 1.05rem;
-    font-weight: 500;
-    color: var(--ink-brown);
-}
-
-@media (max-width: 768px) {
-    .vision-rooms-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* Vision Room Design Details */
-
-.vision-room-card {
-    display: flex;
-    flex-direction: column;
-}
-
-.vision-room-card .vision-room-title {
-    padding: 18px 20px 10px;
-    font-size: 1.2rem;
-    border-bottom: 1px solid var(--border-hairline);
-}
-
-.vision-room-details {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 18px;
-}
-
-.vision-room-details .vision-detail-box {
-    flex: initial;
-    padding: 18px 20px;
-}
-
-.vision-room-details .vision-detail-copy {
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-
-.vision-room-details .recommended-materials-list {
-    margin: 10px 0 0;
-    padding-inline-start: 22px;
-    color: var(--ink-secondary);
-    line-height: 1.9;
-}
-
-.vision-room-details .recommended-materials-list li {
-    padding-inline-start: 4px;
-}
-
-@media (max-width: 768px) {
     .vision-room-details {
         padding: 14px;
     }
-}
 
+    .recommendation-card-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

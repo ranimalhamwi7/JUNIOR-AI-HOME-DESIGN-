@@ -23,6 +23,9 @@ export default defineConfig({
 
                 'resources/css/cost-estimation-demo.css',
                 'resources/js/cost-estimation-demo.js',
+
+                 'resources/css/client/profile.css',
+                 'resources/js/client/profile.js',
             ],
             refresh: true,
         }),

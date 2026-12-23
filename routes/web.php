@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Http\Controllers\CreateProjectController;
 use App\Http\Controllers\VisionController;
 use App\Models\Company;
+use App\Http\Controllers\ClientProfileController;
 
 Route::view('/', 'landing.index')->name('home');
 
@@ -39,11 +40,10 @@ Route::get('/client/dashboard', function (Request $request) {
     ];
 
     return view('client.dashboard', compact('clientProfile'));
-
 })->middleware(['auth:web', 'role:client'])
     ->name('client.dashboard');
 
-    Route::get('/company/dashboard', function (Request $request) {
+Route::get('/company/dashboard', function (Request $request) {
     $user = $request->user();
 
     // جلب الشركة المرتبطة بالمستخدم الحالي، أو أول شركة للمعاينة إذا لسه مو مسجلة دخول بحساب شركة
@@ -118,7 +118,6 @@ Route::get('/my-projects', function (Request $request) {
         ->get();
 
     return view('client.my-projects', compact('projects'));
-
 })->middleware(['auth:web', 'role:client'])
     ->name('client.projects.index');
 
@@ -149,7 +148,6 @@ Route::get('/projects/{projectId}', function (Request $request, int $projectId) 
         'costEstimation' => $project->costEstimation,
         'offers' => $project->proposals,
     ]);
-
 })->middleware(['auth:web', 'role:client'])
     ->name('client.projects.show');
 
@@ -205,3 +203,25 @@ Route::get('/project-details-preview', function () {
 
 Route::view('/cost-estimation-demo', 'cost-estimation-demo')
     ->middleware('auth');
+
+// ========================================
+// Client Profile Routes
+// ========================================
+
+Route::middleware(['auth:web', 'role:client'])->group(function () {
+
+    Route::get('/client/profile', [ClientProfileController::class, 'show'])
+        ->name('client.profile');
+
+    Route::put('/client/profile', [ClientProfileController::class, 'update'])
+        ->name('client.profile.update');
+
+    Route::put('/client/profile/password', [ClientProfileController::class, 'updatePassword'])
+        ->name('client.profile.password');
+
+    Route::post('/client/profile/photo', [ClientProfileController::class, 'uploadPhoto'])
+        ->name('client.profile.photo.upload');
+
+    Route::delete('/client/profile/photo', [ClientProfileController::class, 'destroyPhoto'])
+        ->name('client.profile.photo.destroy');
+});
