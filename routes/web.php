@@ -93,6 +93,91 @@ Route::get('/company/dashboard', function (Request $request) {
     return view('company.dashboard', compact('company', 'stats', 'recentProjects', 'recentOffers'));
 })->name('company.dashboard');
 
+Route::get('/company/profile', function (Request $request) {
+    $user = $request->user();
+
+    if ($user) {
+        $company = Company::with('user')->where('user_id', $user->user_id)->first();
+    } else {
+        // Preview only while guest redirects are still unset (redirectGuestsTo is null
+        // and CheckRole returns JSON). Guests may look at the first company.
+        // A signed-in user with no company row must not fall through to Company::first().
+        $company = Company::with('user')->first();
+    }
+
+    return view('company.profile', [
+        'company' => $company,
+        'previewMode' => $user === null,
+    ]);
+})->name('company.profile');
+
+Route::put('/company/profile', function (Request $request) {
+    $validated = $request->validate([
+        'company_name' => ['required', 'string', 'max:255'],
+        'description' => ['nullable', 'string'],
+        'portfolio_images' => ['nullable', 'string'],
+    ], [
+        'company_name.required' => 'Company name is required.',
+        'company_name.max' => 'Company name cannot exceed 255 characters.',
+    ]);
+
+    $user = $request->user();
+
+    // Same preview rule as GET: never write Company::first() for a guest.
+    if (! $user) {
+        return redirect()
+            ->route('company.profile')
+            ->withInput()
+            ->with('error', 'Preview mode is read-only. Sign in with a company account to save changes.');
+    }
+
+    $company = Company::where('user_id', $user->user_id)->first();
+
+    if (! $company) {
+        return redirect()
+            ->route('company.profile')
+            ->withInput()
+            ->with('error', 'No company profile is linked to this account.');
+    }
+
+    $portfolio = trim((string) ($validated['portfolio_images'] ?? ''));
+    $storedPortfolio = null;
+
+    if ($portfolio !== '') {
+        $decoded = json_decode($portfolio, true);
+
+        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+            $items = array_values(array_filter(array_map(
+                fn ($item) => is_string($item) ? trim($item) : '',
+                $decoded
+            )));
+        } else {
+            $items = array_values(array_filter(array_map(
+                'trim',
+                preg_split('/[\r\n,]+/u', $portfolio) ?: []
+            )));
+        }
+
+        if (count($items) > 1) {
+            $storedPortfolio = json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } else {
+            $storedPortfolio = $items[0] ?? null;
+        }
+    }
+
+    $description = trim((string) ($validated['description'] ?? ''));
+
+    $company->update([
+        'company_name' => trim($validated['company_name']),
+        'description' => $description !== '' ? $description : null,
+        'portfolio_images' => $storedPortfolio,
+    ]);
+
+    return redirect()
+        ->route('company.profile')
+        ->with('status', 'Company profile updated successfully.');
+})->name('company.profile.update');
+
 Route::get('/create-project', function () {
     return view('client.create-project');
 })->middleware(['auth:web', 'role:client'])
