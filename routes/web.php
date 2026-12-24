@@ -45,42 +45,47 @@ Route::get('/client/dashboard', function (Request $request) {
 
 Route::get('/company/dashboard', function (Request $request) {
     $user = $request->user();
+    $previewMode = $user === null;
 
-    // جلب الشركة المرتبطة بالمستخدم الحالي، أو أول شركة للمعاينة إذا لسه مو مسجلة دخول بحساب شركة
-    $company = $user
-        ? Company::where('user_id', $user->user_id ?? $user->id)->first()
-        : null;
+    $company = $previewMode
+        ? Company::first()
+        : ($user->getAttribute('role') === 'company'
+            ? Company::where('user_id', $user->getKey())->first()
+            : null);
+    $companyId = $company?->getKey();
 
-    if (! $company) {
-        $company = Company::first();
-    }
+    $publishedProjectsCount = 0;
+    $recentProjects = collect();
 
-    $companyId = $company?->company_id;
-
-    // عدد المشاريع المنشورة وأحدث 3 مشاريع
-    $publishedProjectsCount = Project::count();
-    $recentProjects = Project::latest()->take(3)->get();
-
-    // إحصائيات العروض وأحدث 3 عروض (بشكل آمن لو جدول offers موجود)
     $pendingOffersCount = 0;
     $acceptedOffersCount = 0;
     $recentOffers = collect();
-
-    if (\Illuminate\Support\Facades\Schema::hasTable('offers') && $companyId) {
-        $offersQuery = \Illuminate\Support\Facades\DB::table('offers')
-            ->where('company_id', $companyId);
-
-        $pendingOffersCount = (clone $offersQuery)->where('status', 'pending')->count();
-        $acceptedOffersCount = (clone $offersQuery)->where('status', 'accepted')->count();
-        $recentOffers = (clone $offersQuery)->latest()->take(3)->get();
-    }
-
-    // عدد المنتجات (لو جدول products موجود)
     $productsCount = 0;
-    if (\Illuminate\Support\Facades\Schema::hasTable('products') && $companyId) {
-        $productsCount = \Illuminate\Support\Facades\DB::table('products')
-            ->where('company_id', $companyId)
-            ->count();
+
+    if ($company) {
+        $publishedProjectsQuery = Project::whereHas('proposals', function ($query) {
+            $query->where('status', 'published');
+        });
+        $publishedProjectsCount = (clone $publishedProjectsQuery)->count();
+        $recentProjects = (clone $publishedProjectsQuery)
+            ->latest()
+            ->take(3)
+            ->get();
+
+        if (! $previewMode && \Illuminate\Support\Facades\Schema::hasTable('offers') && $companyId) {
+            $offersQuery = \Illuminate\Support\Facades\DB::table('offers')
+                ->where('company_id', $companyId);
+
+            $pendingOffersCount = (clone $offersQuery)->where('status', 'pending')->count();
+            $acceptedOffersCount = (clone $offersQuery)->where('status', 'accepted')->count();
+            $recentOffers = (clone $offersQuery)->latest()->take(3)->get();
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('products') && $companyId) {
+            $productsCount = \Illuminate\Support\Facades\DB::table('products')
+                ->where('company_id', $companyId)
+                ->count();
+        }
     }
 
     $stats = [
@@ -90,19 +95,21 @@ Route::get('/company/dashboard', function (Request $request) {
         'products_count'     => $productsCount,
     ];
 
-    return view('company.dashboard', compact('company', 'stats', 'recentProjects', 'recentOffers'));
+    return view('company.dashboard', compact('company', 'stats', 'recentProjects', 'recentOffers', 'previewMode'));
 })->name('company.dashboard');
 
 Route::get('/company/profile', function (Request $request) {
     $user = $request->user();
 
-    if ($user) {
-        $company = Company::with('user')->where('user_id', $user->user_id)->first();
-    } else {
+    if ($user && $user->getAttribute('role') === 'company') {
+        $company = Company::with('user')->where('user_id', $user->getKey())->first();
+    } elseif (! $user) {
         // Preview only while guest redirects are still unset (redirectGuestsTo is null
         // and CheckRole returns JSON). Guests may look at the first company.
         // A signed-in user with no company row must not fall through to Company::first().
         $company = Company::with('user')->first();
+    } else {
+        $company = null;
     }
 
     return view('company.profile', [
@@ -180,9 +187,11 @@ Route::put('/company/profile', function (Request $request) {
 
 Route::get('/company/products', function (Request $request) {
     $user = $request->user();
-    $company = $user
-        ? Company::where('user_id', $user->user_id)->first()
-        : Company::first();
+    $company = $user === null
+        ? Company::first()
+        : ($user->getAttribute('role') === 'company'
+            ? Company::where('user_id', $user->getKey())->first()
+            : null);
     $products = $company
         ? $company->products()->latest()->get()
         : collect();

@@ -72,6 +72,18 @@
         .nav-pill:hover { background: var(--surface-muted); }
         .nav-pill.is-active { background: var(--accent); color: #FCFAF7; border-color: var(--accent); }
         main { flex: 1; padding: 2.25rem 1.5rem; }
+        .preview-banner {
+            background: var(--warn-bg);
+            color: var(--warn-ink);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.9rem;
+        }
+        .empty-company { max-width: 680px; }
+        .empty-company h1 { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+        .empty-company p { color: var(--muted); line-height: 1.6; }
         .page-head {
             display: flex;
             justify-content: space-between;
@@ -215,6 +227,7 @@
 <body>
     @php
         $companyName = $company->company_name ?? 'ARCHORA Partner Company';
+        $previewMode = $previewMode ?? false;
         $stats = $stats ?? [
             'published_projects' => 0,
             'pending_offers' => 0,
@@ -247,14 +260,30 @@
 
     <main>
         <div class="container">
+            @if ($previewMode)
+                <div class="preview-banner" role="status">
+                    Read-only preview. Sign in with a linked company account to access company-only details and actions.
+                </div>
+            @endif
+
+            @if (! $company)
+                <section class="panel empty-company" role="status">
+                    <h1>No company linked</h1>
+                    <p>This account does not have a company profile linked to it. Company dashboard metrics and workspace data are unavailable.</p>
+                </section>
+            @else
             <div class="page-head">
                 <div>
                     <h1 dir="auto">{{ $companyName }}</h1>
                     <p>Track published client projects, manage your offers, and keep your company catalog up to date.</p>
                 </div>
                 <div class="head-actions">
-                    <a href="{{ url('/company/profile') }}" class="btn-secondary">Edit Profile</a>
-                    <a href="{{ url('/company/projects') }}" class="btn-primary">Browse Projects →</a>
+                    @if ($previewMode)
+                        <a href="{{ url('/company/profile') }}" class="btn-secondary">Preview Profile</a>
+                    @else
+                        <a href="{{ url('/company/profile') }}" class="btn-secondary">Edit Profile</a>
+                        <a href="{{ url('/company/projects') }}" class="btn-primary">Browse Projects →</a>
+                    @endif
                 </div>
             </div>
 
@@ -264,16 +293,18 @@
                     <span class="stat-value">{{ $stats['published_projects'] ?? 0 }}</span>
                     <span class="stat-note">Open for new offers</span>
                 </div>
-                <div class="stat-card">
-                    <span class="stat-label">Pending Offers</span>
-                    <span class="stat-value">{{ $stats['pending_offers'] ?? 0 }}</span>
-                    <span class="stat-note">Awaiting client review</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-label">Accepted Offers</span>
-                    <span class="stat-value">{{ $stats['accepted_offers'] ?? 0 }}</span>
-                    <span class="stat-note">Ready for execution</span>
-                </div>
+                @unless ($previewMode)
+                    <div class="stat-card">
+                        <span class="stat-label">Pending Offers</span>
+                        <span class="stat-value">{{ $stats['pending_offers'] ?? 0 }}</span>
+                        <span class="stat-note">Awaiting client review</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Accepted Offers</span>
+                        <span class="stat-value">{{ $stats['accepted_offers'] ?? 0 }}</span>
+                        <span class="stat-note">Ready for execution</span>
+                    </div>
+                @endunless
                 <div class="stat-card">
                     <span class="stat-label">Active Products</span>
                     <span class="stat-value">{{ $stats['products_count'] ?? 0 }}</span>
@@ -316,7 +347,9 @@
                                         {{ $projectDate }}
                                     </span>
                                 </div>
-                                <a href="{{ url('/company/offers/create') }}" class="item-action">Submit Offer →</a>
+                                @unless ($previewMode)
+                                    <a href="{{ url('/company/offers/create') }}" class="item-action">Submit Offer →</a>
+                                @endunless
                             </div>
                         @empty
                             <div class="item">
@@ -326,52 +359,57 @@
                     </div>
                 </div>
 
-                <div class="panel">
-                    <div class="panel-head">
-                        <h2>Recent Offers</h2>
-                        <a href="{{ url('/company/offers') }}" class="panel-link">Manage Offers →</a>
-                    </div>
-                    <div class="list">
-                        @forelse ($recentOffers as $offer)
-                            @php
-                                $status = strtolower((string) (data_get($offer, 'status') ?? 'pending'));
-                                $statusClass = in_array($status, ['pending', 'accepted', 'rejected']) ? $status : 'pending';
-                                $offerProject = data_get($offer, 'project_title')
-                                    ?? ('Project #' . (data_get($offer, 'project_id') ?? ''));
-                                $offerAmount = data_get($offer, 'price') ?? data_get($offer, 'amount') ?? '—';
-                            @endphp
-                            <div class="item">
-                                <div class="item-info">
-                                    <span class="item-title" dir="auto">{{ $offerProject }}</span>
-                                    <span class="item-meta">Offer Amount: {{ $offerAmount }}</span>
+                @unless ($previewMode)
+                    <div class="panel">
+                        <div class="panel-head">
+                            <h2>Recent Offers</h2>
+                            <a href="{{ url('/company/offers') }}" class="panel-link">Manage Offers →</a>
+                        </div>
+                        <div class="list">
+                            @forelse ($recentOffers as $offer)
+                                @php
+                                    $status = strtolower((string) (data_get($offer, 'status') ?? 'pending'));
+                                    $statusClass = in_array($status, ['pending', 'accepted', 'rejected']) ? $status : 'pending';
+                                    $offerProject = data_get($offer, 'project_title')
+                                        ?? ('Project #' . (data_get($offer, 'project_id') ?? ''));
+                                    $offerAmount = data_get($offer, 'price') ?? data_get($offer, 'amount') ?? '—';
+                                @endphp
+                                <div class="item">
+                                    <div class="item-info">
+                                        <span class="item-title" dir="auto">{{ $offerProject }}</span>
+                                        <span class="item-meta">Offer Amount: {{ $offerAmount }}</span>
+                                    </div>
+                                    <span class="badge badge-{{ $statusClass }}">
+                                        {{ ucfirst($status) }}
+                                    </span>
                                 </div>
-                                <span class="badge badge-{{ $statusClass }}">
-                                    {{ ucfirst($status) }}
-                                </span>
-                            </div>
-                        @empty
-                            <div class="item">
-                                <span class="item-meta">No offers submitted yet.</span>
-                            </div>
-                        @endforelse
+                            @empty
+                                <div class="item">
+                                    <span class="item-meta">No offers submitted yet.</span>
+                                </div>
+                            @endforelse
+                        </div>
                     </div>
-                </div>
+                @endunless
             </section>
 
-            <section class="quick-grid" aria-label="Quick actions">
-                <a href="{{ url('/company/products') }}" class="quick-card">
-                    <span class="quick-title">Manage Products</span>
-                    <span class="quick-sub">Add or update materials and items</span>
-                </a>
-                <a href="{{ url('/company/profile') }}" class="quick-card">
-                    <span class="quick-title">Company Profile</span>
-                    <span class="quick-sub">Update description, tags &amp; portfolio</span>
-                </a>
-                <a href="{{ url('/company/chat') }}" class="quick-card">
-                    <span class="quick-title">Company Chat</span>
-                    <span class="quick-sub">Reply to client inquiries</span>
-                </a>
-            </section>
+            @unless ($previewMode)
+                <section class="quick-grid" aria-label="Quick actions">
+                    <a href="{{ url('/company/products') }}" class="quick-card">
+                        <span class="quick-title">Manage Products</span>
+                        <span class="quick-sub">Add or update materials and items</span>
+                    </a>
+                    <a href="{{ url('/company/profile') }}" class="quick-card">
+                        <span class="quick-title">Company Profile</span>
+                        <span class="quick-sub">Update description, tags &amp; portfolio</span>
+                    </a>
+                    <a href="{{ url('/company/chat') }}" class="quick-card">
+                        <span class="quick-title">Company Chat</span>
+                        <span class="quick-sub">Reply to client inquiries</span>
+                    </a>
+                </section>
+            @endunless
+            @endif
         </div>
     </main>
 
