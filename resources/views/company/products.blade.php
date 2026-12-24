@@ -196,7 +196,9 @@
         .field { display: flex; flex-direction: column; gap: 0.4rem; }
         .field label { font-size: 0.82rem; font-weight: 600; letter-spacing: 0.02em; }
         .field .hint { font-size: 0.78rem; color: var(--muted); }
-        .field-status { color: var(--muted); font-size: 0.74rem; font-weight: 400; letter-spacing: 0; }
+        .required-mark { color: var(--bad-ink); font-weight: 700; }
+        .field-legend { color: var(--muted); font-size: 0.8rem; }
+        .field-legend span { color: var(--bad-ink); font-weight: 700; }
         .field input, .field textarea, .field select {
             width: 100%;
             background: var(--bg);
@@ -398,15 +400,15 @@
                                                             @method('PUT')
                                                             <input type="hidden" name="remove_image" value="0" data-remove-image>
                                                             <div class="field">
-                                                                <label for="name-{{ $product->product_id }}">Product name <span class="field-status">Required</span></label>
+                                                                <label for="name-{{ $product->product_id }}">Product name <span class="required-mark" aria-hidden="true">*</span></label>
                                                                 <input id="name-{{ $product->product_id }}" name="name" type="text" maxlength="255" placeholder="e.g. Oak dining table" value="{{ $product->name }}" required>
                                                             </div>
                                                             <div class="field">
-                                                                <label for="price-{{ $product->product_id }}">Price <span class="field-status">Required</span></label>
+                                                                <label for="price-{{ $product->product_id }}">Price <span class="required-mark" aria-hidden="true">*</span></label>
                                                                 <input id="price-{{ $product->product_id }}" name="price" type="number" min="0.01" step="0.01" placeholder="e.g. 249.99" value="{{ $product->price }}" required>
                                                             </div>
                                                             <div class="field">
-                                                                <label for="category-{{ $product->product_id }}">Category <span class="field-status">Required</span></label>
+                                                                <label for="category-{{ $product->product_id }}">Category <span class="required-mark" aria-hidden="true">*</span></label>
                                                                 <select id="category-{{ $product->product_id }}" name="category" data-category-select data-custom-target="category-custom-{{ $product->product_id }}" required>
                                                                     <option value="" @selected(! $editCategory)>Select a category</option>
                                                                     @foreach ($categoryOptions as $categoryOption)
@@ -420,11 +422,11 @@
                                                                 </div>
                                                             </div>
                                                             <div class="field">
-                                                                <label for="code-{{ $product->product_id }}">Product code <span class="field-status">Optional</span></label>
+                                                                <label for="code-{{ $product->product_id }}">Product code</label>
                                                                 <input id="code-{{ $product->product_id }}" name="product_code" type="text" maxlength="255" placeholder="e.g. OAK-DIN-01" value="{{ $product->product_code }}">
                                                             </div>
                                                             <div class="field">
-                                                                <label>Product image <span class="field-status">Optional</span></label>
+                                                                <label>Product image</label>
                                                                 <span class="hint">Drop an image here or choose a file (up to 5 MB).</span>
                                                                 <div class="image-control" data-image-control>
                                                                     <div class="image-dropzone" data-dropzone tabindex="0" role="group" aria-label="Product image upload">
@@ -440,7 +442,7 @@
                                                                 </div>
                                                             </div>
                                                             <div class="field">
-                                                                <label for="description-{{ $product->product_id }}">Description <span class="field-status">Optional</span></label>
+                                                                <label for="description-{{ $product->product_id }}">Description</label>
                                                                 <textarea id="description-{{ $product->product_id }}" name="description" placeholder="e.g. Solid oak finish, matte coating, dimensions...">{{ $product->description }}</textarea>
                                                             </div>
                                                             <div class="form-actions">
@@ -473,16 +475,17 @@
                             <div class="panel-head">
                                 <h2>Add Product</h2>
                             </div>
+                            <p class="field-legend"><span aria-hidden="true">*</span> Required fields</p>
                             <div class="field">
-                                <label for="new-name">Product name <span class="field-status">Required</span></label>
+                                <label for="new-name">Product name <span class="required-mark" aria-hidden="true">*</span></label>
                                 <input id="new-name" name="name" type="text" maxlength="255" placeholder="e.g. Oak dining table" value="{{ old('name') }}" required>
                             </div>
                             <div class="field">
-                                <label for="new-price">Price <span class="field-status">Required</span></label>
+                                <label for="new-price">Price <span class="required-mark" aria-hidden="true">*</span></label>
                                 <input id="new-price" name="price" type="number" min="0.01" step="0.01" placeholder="e.g. 249.99" value="{{ old('price') }}" required>
                             </div>
                             <div class="field">
-                                <label for="new-category">Category <span class="field-status">Required</span></label>
+                                <label for="new-category">Category <span class="required-mark" aria-hidden="true">*</span></label>
                                 <select id="new-category" name="category" data-category-select data-custom-target="new-category-custom" required>
                                     <option value="" @selected(! $addCategory)>Select a category</option>
                                     @foreach ($categoryOptions as $categoryOption)
@@ -496,11 +499,11 @@
                                 </div>
                             </div>
                             <div class="field">
-                                <label for="new-code">Product code <span class="field-status">Optional</span></label>
+                                <label for="new-code">Product code</label>
                                 <input id="new-code" name="product_code" type="text" maxlength="255" placeholder="e.g. OAK-DIN-01" value="{{ old('product_code') }}">
                             </div>
                             <div class="field">
-                                <label>Product image <span class="field-status">Optional</span></label>
+                                <label>Product image</label>
                                 <span class="hint">Drop an image here or choose a file (up to 5 MB).</span>
                                 <div class="image-control" data-image-control>
                                     <div class="image-dropzone" data-dropzone tabindex="0" role="group" aria-label="Product image upload">
@@ -516,7 +519,7 @@
                                 </div>
                             </div>
                             <div class="field">
-                                <label for="new-description">Description <span class="field-status">Optional</span></label>
+                                <label for="new-description">Description</label>
                                 <textarea id="new-description" name="description" placeholder="e.g. Solid oak finish, matte coating, dimensions...">{{ old('description') }}</textarea>
                             </div>
                             <div class="form-actions">

@@ -100,6 +100,11 @@
         .btn-secondary { background: var(--surface); color: var(--ink); }
         .btn-primary:hover { filter: brightness(1.08); }
         .btn-secondary:hover { background: var(--surface-muted); }
+        .btn-primary:disabled {
+            cursor: not-allowed;
+            filter: none;
+            opacity: 0.6;
+        }
         .content-grid {
             display: grid;
             grid-template-columns: 1.3fr 0.9fr;
@@ -284,7 +289,7 @@
 
             @if ($previewMode)
                 <div class="flash flash-warn" role="status">
-                    Preview mode. This page is showing the first company because no company session is active. Saving stays disabled until you sign in.
+                    Read-only preview. Sign in with a linked company account to edit this profile.
                 </div>
             @endif
 
@@ -296,7 +301,6 @@
                     <p class="hint" style="color: var(--muted); font-size: 0.92rem;">
                         This account does not have a company profile yet.
                     </p>
-                    <a href="{{ route('company.dashboard') }}" class="btn-secondary">Return to Dashboard</a>
                 </section>
             @else
                 <section class="content-grid">
@@ -316,6 +320,7 @@
                                 type="text"
                                 maxlength="255"
                                 value="{{ old('company_name', $company->company_name) }}"
+                                @disabled($previewMode)
                                 required
                             >
                             @error('company_name')
@@ -325,7 +330,7 @@
 
                         <div class="field">
                             <label for="description">Description</label>
-                            <textarea id="description" name="description" dir="auto">{{ old('description', $company->description) }}</textarea>
+                            <textarea id="description" name="description" dir="auto" @disabled($previewMode)>{{ old('description', $company->description) }}</textarea>
                             @error('description')
                                 <span class="field-error">{{ $message }}</span>
                             @enderror
@@ -333,7 +338,7 @@
 
                         <div class="field">
                             <label for="portfolio_images">Portfolio images</label>
-                            <textarea id="portfolio_images" name="portfolio_images" dir="ltr" placeholder="https://example.com/project-1.jpg">{{ $rawPortfolio }}</textarea>
+                            <textarea id="portfolio_images" name="portfolio_images" dir="ltr" placeholder="https://example.com/project-1.jpg" @disabled($previewMode)>{{ $rawPortfolio }}</textarea>
                             <span class="hint">Add one image link or path per line to showcase your previous work.</span>
                             @error('portfolio_images')
                                 <span class="field-error">{{ $message }}</span>
@@ -348,7 +353,7 @@
                         </div>
 
                         <div class="form-actions">
-                            <button type="submit" class="btn-primary">Save Profile</button>
+                            <button type="submit" class="btn-primary" @disabled($previewMode)>Save Profile</button>
                             <a href="{{ route('company.dashboard') }}" class="btn-secondary">Cancel</a>
                         </div>
                     </form>
