@@ -103,6 +103,7 @@
         .form-actions, .offer-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-top: 1rem; }
         .offer-list { display: flex; flex-direction: column; gap: 0.9rem; }
         .offer-card { background: var(--bg); border: 1px solid var(--border); border-radius: 11px; padding: 1rem; }
+        .offer-card:target { outline: 2px solid var(--accent); outline-offset: 2px; scroll-margin-top: 1rem; }
         .offer-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
         .offer-title { font-size: 1rem; font-weight: 600; }
         .offer-meta { margin-top: 0.28rem; color: var(--muted); font-size: 0.82rem; }
@@ -260,7 +261,7 @@
                                 $offerTitle = $offer->request_title
                                     ?: ($offer->project_goal ?: 'Client request');
                             @endphp
-                            <article class="offer-card">
+                            <article class="offer-card" id="offer-{{ $offer->offer_id }}">
                                 <div class="offer-heading">
                                     <div>
                                         <div class="offer-title">{{ $offerTitle }}</div>

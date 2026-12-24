@@ -122,7 +122,7 @@ Route::get('/company/projects', function (Request $request) {
             : null);
 
     $projects = collect();
-    $submittedProposalIds = [];
+    $submittedOffersByProposal = [];
 
     if ($company) {
         $publishedProjectsQuery = Project::whereHas('proposals', function ($query) {
@@ -141,10 +141,14 @@ Route::get('/company/projects', function (Request $request) {
             ->get();
 
         if (! $previewMode && \Illuminate\Support\Facades\Schema::hasTable('offers')) {
-            $submittedProposalIds = \Illuminate\Support\Facades\DB::table('offers')
+            $submittedOffersByProposal = \Illuminate\Support\Facades\DB::table('offers')
                 ->where('company_id', $company->getKey())
-                ->pluck('proposal_id')
-                ->flip()
+                ->orderByDesc('offer_id')
+                ->get(['proposal_id', 'offer_id'])
+                ->unique('proposal_id')
+                ->mapWithKeys(function ($offer) {
+                    return [(string) $offer->proposal_id => $offer->offer_id];
+                })
                 ->all();
         }
     }
@@ -152,7 +156,7 @@ Route::get('/company/projects', function (Request $request) {
     return view('company.projects', compact(
         'company',
         'projects',
-        'submittedProposalIds',
+        'submittedOffersByProposal',
         'previewMode'
     ));
 })->name('company.projects');

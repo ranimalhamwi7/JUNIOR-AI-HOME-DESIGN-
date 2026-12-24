@@ -63,7 +63,7 @@
             font-size: 0.9rem;
         }
         .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 250px); gap: 0.75rem; margin-bottom: 1.1rem; }
-        .filters input, .filters select {
+        .filters input, .service-filter-toggle {
             width: 100%;
             border: 1px solid var(--border);
             border-radius: 10px;
@@ -72,6 +72,26 @@
             color: var(--ink);
             font: 0.9rem 'Inter', sans-serif;
         }
+        .service-filter { position: relative; z-index: 10; min-width: 0; }
+        .service-filter-toggle { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; text-align: left; cursor: pointer; }
+        .service-filter-toggle:hover { background: #F7F1EC; }
+        .service-filter-toggle:focus-visible, .service-option:focus-visible { outline: 2px solid #B28C67; outline-offset: 2px; }
+        .service-menu {
+            position: absolute;
+            top: calc(100% + 0.35rem);
+            right: 0;
+            left: 0;
+            z-index: 50;
+            max-height: 16rem;
+            overflow-y: auto;
+            padding: 0.35rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            box-shadow: 0 12px 28px rgba(45, 42, 38, 0.16);
+        }
+        .service-option { display: block; width: 100%; padding: 0.62rem 0.7rem; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 0.88rem 'Inter', sans-serif; text-align: left; cursor: pointer; }
+        .service-option:hover, .service-option[aria-selected="true"] { background: var(--surface-muted); color: var(--accent); }
         .project-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 1rem; }
         .project-card, .empty-state {
             background: var(--surface);
@@ -87,6 +107,8 @@
         .fact { border: 1px solid var(--border); background: var(--bg); color: var(--muted); border-radius: 999px; padding: 0.32rem 0.65rem; font-size: 0.78rem; }
         .project-goal, .proposal-description { color: var(--muted); font-size: 0.88rem; line-height: 1.6; white-space: pre-line; }
         .proposal-box { border-top: 1px solid var(--border); padding-top: 0.85rem; display: flex; flex-direction: column; gap: 0.55rem; }
+        .proposal-heading { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap; }
+        .proposal-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
         .proposal-title { font-weight: 600; font-size: 0.9rem; }
         .proposal-date { color: var(--muted); font-size: 0.77rem; }
         .project-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: auto; }
@@ -118,7 +140,7 @@
 <body>
     @php
         $projects = collect($projects ?? []);
-        $submittedProposalIds = is_array($submittedProposalIds ?? null) ? $submittedProposalIds : [];
+        $submittedOffersByProposal = is_array($submittedOffersByProposal ?? null) ? $submittedOffersByProposal : [];
         $previewMode = $previewMode ?? false;
         $serviceTypes = $projects->pluck('service_type')->filter()->unique()->values();
         $publishedProposalCount = $projects->sum(fn ($project) => $project->proposals->count());
@@ -177,14 +199,36 @@
                     @endunless
                 </div>
 
-                <div class="filters" role="search">
+                <div class="filters" id="project-filters" role="search">
                     <input type="search" id="project-search" placeholder="Search requests, goals, or locations" aria-label="Search published requests">
-                    <select id="service-filter" aria-label="Filter by service">
-                        <option value="">All services</option>
-                        @foreach ($serviceTypes as $serviceType)
-                            <option value="{{ \Illuminate\Support\Str::lower($serviceType) }}">{{ \Illuminate\Support\Str::headline($serviceType) }}</option>
-                        @endforeach
-                    </select>
+                    <div class="service-filter" id="service-filter">
+                        <button
+                            type="button"
+                            id="service-filter-toggle"
+                            class="service-filter-toggle"
+                            aria-label="Filter by service"
+                            aria-haspopup="listbox"
+                            aria-expanded="false"
+                            aria-controls="service-filter-options"
+                        >
+                            <span id="service-filter-label">All services</span>
+                            <span aria-hidden="true">⌄</span>
+                        </button>
+                        <div id="service-filter-options" class="service-menu" role="listbox" aria-label="Service options" hidden>
+                            <div id="service-option-all" class="service-option" role="option" data-value="" aria-selected="true" tabindex="-1">All services</div>
+                            @foreach ($serviceTypes as $serviceType)
+                                <div
+                                    id="service-option-{{ $loop->index }}"
+                                    class="service-option"
+                                    role="option"
+                                    data-value="{{ \Illuminate\Support\Str::lower($serviceType) }}"
+                                    aria-selected="false"
+                                    tabindex="-1"
+                                >{{ \Illuminate\Support\Str::headline($serviceType) }}</div>
+                            @endforeach
+                        </div>
+                        <input type="hidden" id="service-filter-value" value="">
+                    </div>
                 </div>
 
                 <p class="muted" id="no-search-results" hidden>No published requests match those filters.</p>
@@ -193,8 +237,8 @@
                         @foreach ($project->proposals as $publishedProposal)
                             @php
                                 $location = data_get($project, 'house.location');
-                                $projectTitle = $publishedProposal->title
-                                    ?: ($project->project_goal ?: 'Client request');
+                                $projectTitle = $project->project_goal
+                                    ?: ('Project #' . $project->project_id);
                                 $searchText = implode(' ', array_filter([
                                     $projectTitle,
                                     $publishedProposal->description,
@@ -203,8 +247,10 @@
                                     $location,
                                 ]));
                                 $proposalIdKey = (string) $publishedProposal->proposal_id;
-                                $hasSubmittedOffer = array_key_exists($proposalIdKey, $submittedProposalIds)
-                                    || array_key_exists($publishedProposal->proposal_id, $submittedProposalIds);
+                                $submittedOfferId = $submittedOffersByProposal[$proposalIdKey]
+                                    ?? $submittedOffersByProposal[$publishedProposal->proposal_id]
+                                    ?? null;
+                                $hasSubmittedOffer = $submittedOfferId !== null;
                             @endphp
                             <article
                                 class="project-card"
@@ -218,9 +264,6 @@
                                             <p class="project-service">{{ \Illuminate\Support\Str::headline($project->service_type) }}</p>
                                         @endif
                                     </div>
-                                    @if ($hasSubmittedOffer)
-                                        <span class="submitted">Offer Submitted</span>
-                                    @endif
                                 </div>
 
                                 <div class="project-facts">
@@ -240,7 +283,13 @@
                                 @endif
 
                                 <div class="proposal-box">
-                                    <div class="proposal-title">{{ $publishedProposal->title ?: 'Client request details' }}</div>
+                                    <div class="proposal-heading">
+                                        <span class="proposal-label">Published request</span>
+                                        @if ($hasSubmittedOffer)
+                                            <span class="submitted">Offer Submitted</span>
+                                        @endif
+                                    </div>
+                                    <div class="proposal-title">{{ $publishedProposal->title ?: 'Published client request' }}</div>
                                     @if ($publishedProposal->description)
                                         <p class="proposal-description">{{ $publishedProposal->description }}</p>
                                     @endif
@@ -248,7 +297,7 @@
 
                                 <div class="project-actions">
                                     @if ($hasSubmittedOffer)
-                                        <a href="{{ route('company.offers.index') }}" class="button button-secondary">View Your Offer</a>
+                                        <a href="{{ route('company.offers.index', ['offer_id' => $submittedOfferId]) }}#offer-{{ $submittedOfferId }}" class="button button-secondary">View Your Offer</a>
                                     @elseif ($previewMode)
                                         <a href="{{ route('login') }}" class="button button-secondary">Sign in to Submit an Offer</a>
                                     @else
@@ -274,14 +323,19 @@
         (() => {
             const searchInput = document.getElementById('project-search');
             const serviceFilter = document.getElementById('service-filter');
+            const filterToggle = document.getElementById('service-filter-toggle');
+            const filterLabel = document.getElementById('service-filter-label');
+            const filterValue = document.getElementById('service-filter-value');
+            const filterOptions = document.getElementById('service-filter-options');
             const cards = Array.from(document.querySelectorAll('.project-card'));
             const emptyResults = document.getElementById('no-search-results');
+            const options = Array.from(document.querySelectorAll('#service-filter-options [role="option"]'));
 
-            if (!searchInput || !serviceFilter || !emptyResults) return;
+            if (!searchInput || !serviceFilter || !filterToggle || !filterLabel || !filterValue || !filterOptions || !emptyResults) return;
 
             const filterProjects = () => {
                 const search = searchInput.value.trim().toLowerCase();
-                const service = serviceFilter.value;
+                const service = filterValue.value;
                 let visibleCount = 0;
 
                 cards.forEach((card) => {
@@ -295,8 +349,87 @@
                 emptyResults.hidden = visibleCount > 0;
             };
 
+            const selectedOptionIndex = () => Math.max(
+                0,
+                options.findIndex((option) => option.dataset.value === filterValue.value)
+            );
+
+            const focusOption = (index) => {
+                const boundedIndex = Math.max(0, Math.min(index, options.length - 1));
+                options.forEach((option, optionIndex) => {
+                    option.tabIndex = optionIndex === boundedIndex ? 0 : -1;
+                });
+                options[boundedIndex]?.focus();
+            };
+
+            const setMenuOpen = (isOpen, focusIndex) => {
+                filterToggle.setAttribute('aria-expanded', String(isOpen));
+                filterOptions.hidden = !isOpen;
+                if (isOpen && options.length > 0) {
+                    focusOption(focusIndex ?? selectedOptionIndex());
+                }
+            };
+
+            const chooseOption = (option) => {
+                filterValue.value = option.dataset.value || '';
+                filterLabel.textContent = option.textContent.trim();
+                options.forEach((item) => {
+                    item.setAttribute('aria-selected', String(item === option));
+                    item.tabIndex = -1;
+                });
+                setMenuOpen(false);
+                filterToggle.focus();
+                filterProjects();
+            };
+
+            filterToggle.addEventListener('click', () => {
+                setMenuOpen(filterOptions.hidden);
+            });
+
+            filterToggle.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    setMenuOpen(true, selectedOptionIndex());
+                } else if (event.key === 'Home') {
+                    event.preventDefault();
+                    setMenuOpen(true, 0);
+                } else if (event.key === 'End') {
+                    event.preventDefault();
+                    setMenuOpen(true, options.length - 1);
+                }
+            });
+
+            filterOptions.addEventListener('click', (event) => {
+                const option = event.target.closest('[role="option"]');
+                if (option && filterOptions.contains(option)) chooseOption(option);
+            });
+
+            filterOptions.addEventListener('keydown', (event) => {
+                const currentIndex = options.indexOf(document.activeElement);
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    const direction = event.key === 'ArrowDown' ? 1 : -1;
+                    focusOption((currentIndex + direction + options.length) % options.length);
+                } else if (event.key === 'Home' || event.key === 'End') {
+                    event.preventDefault();
+                    focusOption(event.key === 'Home' ? 0 : options.length - 1);
+                } else if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    if (options[currentIndex]) chooseOption(options[currentIndex]);
+                } else if (event.key === 'Escape') {
+                    event.preventDefault();
+                    setMenuOpen(false);
+                    filterToggle.focus();
+                } else if (event.key === 'Tab') {
+                    setMenuOpen(false);
+                }
+            });
+
+            document.addEventListener('pointerdown', (event) => {
+                if (!serviceFilter.contains(event.target)) setMenuOpen(false);
+            });
+
             searchInput.addEventListener('input', filterProjects);
-            serviceFilter.addEventListener('change', filterProjects);
         })();
     </script>
 </body>
