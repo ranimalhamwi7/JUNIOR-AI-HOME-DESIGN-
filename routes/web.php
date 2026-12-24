@@ -178,6 +178,211 @@ Route::put('/company/profile', function (Request $request) {
         ->with('status', 'Company profile updated successfully.');
 })->name('company.profile.update');
 
+Route::get('/company/products', function (Request $request) {
+    $user = $request->user();
+    $company = $user
+        ? Company::where('user_id', $user->user_id)->first()
+        : Company::first();
+    $products = $company
+        ? $company->products()->latest()->get()
+        : collect();
+    $categoryOptions = array_values(array_unique(array_merge(
+        \Illuminate\Support\Facades\DB::table('products')
+            ->whereNotNull('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category')
+            ->all(),
+        [
+            'bedroom',
+            'living_room',
+            'kitchen',
+            'bathroom',
+            'appliances',
+            'finishing',
+            'construction',
+            'labor',
+            'decoration',
+            'electrical',
+            'plumbing',
+            'outdoor',
+            'other_furniture',
+        ]
+    )));
+
+    return view('company.products', [
+        'company' => $company,
+        'products' => $products,
+        'categoryOptions' => $categoryOptions,
+        'previewMode' => $user === null,
+    ]);
+})->name('company.products.index');
+
+Route::post('/company/products', function (Request $request) {
+    $user = $request->user();
+    if (! $user) {
+        return redirect()->route('company.products.index')
+            ->withInput()
+            ->with('error', 'Preview mode is read-only. Sign in with a company account to add products.');
+    }
+    if ($user->role !== 'company') {
+        return redirect()->route('company.products.index')
+            ->withInput()
+            ->with('error', 'Sign in with a company account to add products.');
+    }
+
+    $company = Company::where('user_id', $user->user_id)->first();
+    if (! $company) {
+        return redirect()->route('company.products.index')
+            ->withInput()
+            ->with('error', 'No company profile is linked to this account.');
+    }
+
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'price' => ['required', 'numeric', 'gt:0'],
+        'description' => ['nullable', 'string'],
+        'category' => ['required', 'string', 'max:255'],
+        'category_custom' => ['nullable', 'required_if:category,__new_category__', 'string', 'max:255'],
+        'product_code' => ['nullable', 'string', 'max:255'],
+        'image_url' => ['nullable', 'string', 'max:2048'],
+        'image_file' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp,gif', 'max:5120'],
+        'remove_image' => ['nullable', 'boolean'],
+    ]);
+
+    $validated['category'] = ($validated['category'] ?? null) === '__new_category__'
+        ? trim($validated['category_custom'])
+        : $validated['category'];
+
+    if ($request->hasFile('image_file')) {
+        $imagePath = $request->file('image_file')->store('products', 'public');
+        if (! $imagePath) {
+            return redirect()->route('company.products.index')
+                ->withInput()
+                ->with('error', 'The product image could not be uploaded. Please try again.');
+        }
+        $validated['image_url'] = $imagePath;
+    } elseif ($request->boolean('remove_image')) {
+        $validated['image_url'] = null;
+    }
+    unset($validated['category_custom'], $validated['image_file'], $validated['remove_image']);
+
+    $company->products()->create($validated);
+
+    return redirect()->route('company.products.index')
+        ->with('status', 'Product added successfully.');
+})->name('company.products.store');
+
+Route::put('/company/products/{productId}', function (Request $request, int $productId) {
+    $user = $request->user();
+    if (! $user) {
+        return redirect()->route('company.products.index')
+            ->withInput()
+            ->with('error', 'Preview mode is read-only. Sign in with a company account to update products.');
+    }
+    if ($user->role !== 'company') {
+        return redirect()->route('company.products.index')
+            ->withInput()
+            ->with('error', 'Sign in with a company account to update products.');
+    }
+
+    $company = Company::where('user_id', $user->user_id)->first();
+    if (! $company) {
+        return redirect()->route('company.products.index')
+            ->withInput()
+            ->with('error', 'No company profile is linked to this account.');
+    }
+
+    $productQuery = \Illuminate\Support\Facades\DB::table('products')
+        ->where('company_id', $company->getKey())
+        ->where('product_id', $productId);
+    if (! $productQuery->exists()) {
+        return redirect()->route('company.products.index')
+            ->with('error', 'Product not found in your company catalog.');
+    }
+    $previousImageUrl = $productQuery->value('image_url');
+
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:255'],
+        'price' => ['required', 'numeric', 'gt:0'],
+        'description' => ['nullable', 'string'],
+        'category' => ['required', 'string', 'max:255'],
+        'category_custom' => ['nullable', 'required_if:category,__new_category__', 'string', 'max:255'],
+        'product_code' => ['nullable', 'string', 'max:255'],
+        'image_url' => ['nullable', 'string', 'max:2048'],
+        'image_file' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp,gif', 'max:5120'],
+        'remove_image' => ['nullable', 'boolean'],
+    ]);
+
+    $validated['category'] = ($validated['category'] ?? null) === '__new_category__'
+        ? trim($validated['category_custom'])
+        : $validated['category'];
+
+    $removeImage = $request->boolean('remove_image');
+    $imageWasChanged = false;
+    if ($request->hasFile('image_file')) {
+        $imagePath = $request->file('image_file')->store('products', 'public');
+        if (! $imagePath) {
+            return redirect()->route('company.products.index')
+                ->withInput()
+                ->with('error', 'The product image could not be uploaded. Please try again.');
+        }
+        $validated['image_url'] = $imagePath;
+        $imageWasChanged = true;
+    } elseif ($removeImage) {
+        $validated['image_url'] = null;
+        $imageWasChanged = true;
+    } elseif (array_key_exists('image_url', $validated)) {
+        $imageWasChanged = $validated['image_url'] !== $previousImageUrl;
+    } else {
+        unset($validated['image_url']);
+    }
+    unset($validated['category_custom'], $validated['image_file'], $validated['remove_image']);
+
+    $productQuery->update($validated);
+
+    if ($imageWasChanged && is_string($previousImageUrl) && \Illuminate\Support\Str::startsWith($previousImageUrl, 'products/')) {
+        $publicDisk = \Illuminate\Support\Facades\Storage::disk('public');
+        if ($publicDisk->exists($previousImageUrl) && ! $publicDisk->delete($previousImageUrl)) {
+            return redirect()->route('company.products.index')
+                ->with('error', 'Product updated, but its previous image could not be removed from storage.');
+        }
+    }
+
+    return redirect()->route('company.products.index')
+        ->with('status', 'Product updated successfully.');
+})->name('company.products.update');
+
+Route::delete('/company/products/{productId}', function (Request $request, int $productId) {
+    $user = $request->user();
+    if (! $user) {
+        return redirect()->route('company.products.index')
+            ->with('error', 'Preview mode is read-only. Sign in with a company account to delete products.');
+    }
+    if ($user->role !== 'company') {
+        return redirect()->route('company.products.index')
+            ->with('error', 'Sign in with a company account to delete products.');
+    }
+
+    $company = Company::where('user_id', $user->user_id)->first();
+    if (! $company) {
+        return redirect()->route('company.products.index')
+            ->with('error', 'No company profile is linked to this account.');
+    }
+
+    $deleted = \Illuminate\Support\Facades\DB::table('products')
+        ->where('company_id', $company->getKey())
+        ->where('product_id', $productId)
+        ->delete();
+    if (! $deleted) {
+        return redirect()->route('company.products.index')
+            ->with('error', 'Product not found in your company catalog.');
+    }
+
+    return redirect()->route('company.products.index')
+        ->with('status', 'Product deleted successfully.');
+})->name('company.products.destroy');
+
 Route::get('/create-project', function () {
     return view('client.create-project');
 })->middleware(['auth:web', 'role:client'])
