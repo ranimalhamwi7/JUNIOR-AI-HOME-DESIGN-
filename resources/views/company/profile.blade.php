@@ -260,7 +260,7 @@
                 <a href="{{ route('company.dashboard') }}" class="nav-pill">Dashboard</a>
                 <a href="{{ route('company.profile') }}" class="nav-pill is-active" aria-current="page">Profile</a>
                 <a href="{{ url('/company/products') }}" class="nav-pill">Products</a>
-                <a href="{{ url('/company/projects') }}" class="nav-pill">Published Projects</a>
+                <a href="{{ route('company.projects') }}" class="nav-pill">Published Projects</a>
                 <a href="{{ url('/company/offers') }}" class="nav-pill">Offers</a>
                 <a href="{{ url('/company/chat') }}" class="nav-pill">Chat</a>
             </nav>

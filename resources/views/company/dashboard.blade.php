@@ -251,7 +251,7 @@
                 <a href="{{ url('/company/dashboard') }}" class="nav-pill is-active">Dashboard</a>
                 <a href="{{ url('/company/profile') }}" class="nav-pill">Profile</a>
                 <a href="{{ url('/company/products') }}" class="nav-pill">Products</a>
-                <a href="{{ url('/company/projects') }}" class="nav-pill">Published Projects</a>
+                <a href="{{ route('company.projects') }}" class="nav-pill">Published Projects</a>
                 <a href="{{ url('/company/offers') }}" class="nav-pill">Offers</a>
                 <a href="{{ url('/company/chat') }}" class="nav-pill">Chat</a>
             </nav>
@@ -282,7 +282,7 @@
                         <a href="{{ url('/company/profile') }}" class="btn-secondary">Preview Profile</a>
                     @else
                         <a href="{{ url('/company/profile') }}" class="btn-secondary">Edit Profile</a>
-                        <a href="{{ url('/company/projects') }}" class="btn-primary">Browse Projects →</a>
+                        <a href="{{ route('company.projects') }}" class="btn-primary">Browse Projects →</a>
                     @endif
                 </div>
             </div>
@@ -316,7 +316,7 @@
                 <div class="panel">
                     <div class="panel-head">
                         <h2>Latest Published Projects</h2>
-                        <a href="{{ url('/company/projects') }}" class="panel-link">View All →</a>
+                        <a href="{{ route('company.projects') }}" class="panel-link">View All →</a>
                     </div>
                     <div class="list">
                         @forelse ($recentProjects as $project)

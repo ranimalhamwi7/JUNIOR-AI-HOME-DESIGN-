@@ -111,6 +111,52 @@ Route::get('/company/dashboard', function (Request $request) {
     return view('company.dashboard', compact('company', 'stats', 'recentProjects', 'recentOffers', 'previewMode'));
 })->name('company.dashboard');
 
+Route::get('/company/projects', function (Request $request) {
+    $user = $request->user();
+    $previewMode = $user === null;
+
+    $company = $previewMode
+        ? Company::first()
+        : ($user->getAttribute('role') === 'company'
+            ? Company::where('user_id', $user->getKey())->first()
+            : null);
+
+    $projects = collect();
+    $submittedProposalIds = [];
+
+    if ($company) {
+        $publishedProjectsQuery = Project::whereHas('proposals', function ($query) {
+            $query->where('status', 'published');
+        });
+
+        $projects = $publishedProjectsQuery
+            ->with([
+                'proposals' => function ($query) {
+                    $query->where('status', 'published');
+                },
+                'house',
+                'client',
+            ])
+            ->orderByDesc('projects.created_at')
+            ->get();
+
+        if (! $previewMode && \Illuminate\Support\Facades\Schema::hasTable('offers')) {
+            $submittedProposalIds = \Illuminate\Support\Facades\DB::table('offers')
+                ->where('company_id', $company->getKey())
+                ->pluck('proposal_id')
+                ->flip()
+                ->all();
+        }
+    }
+
+    return view('company.projects', compact(
+        'company',
+        'projects',
+        'submittedProposalIds',
+        'previewMode'
+    ));
+})->name('company.projects');
+
 Route::get('/company/profile', function (Request $request) {
     $user = $request->user();
 
