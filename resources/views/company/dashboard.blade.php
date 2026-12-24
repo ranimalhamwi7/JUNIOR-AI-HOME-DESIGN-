@@ -321,7 +321,9 @@
                     <div class="list">
                         @forelse ($recentProjects as $project)
                             @php
-                                $projectTitle = data_get($project, 'title')
+                                $requestProposal = $project->proposals->first();
+                                $projectTitle = data_get($requestProposal, 'title')
+                                    ?? data_get($project, 'title')
                                     ?? data_get($project, 'project_title')
                                     ?? data_get($project, 'name')
                                     ?? ('Project #' . (data_get($project, 'project_id') ?? data_get($project, 'id') ?? ''));
@@ -348,7 +350,9 @@
                                     </span>
                                 </div>
                                 @unless ($previewMode)
-                                    <a href="{{ url('/company/offers/create') }}" class="item-action">Submit Offer →</a>
+                                    @if ($requestProposal)
+                                        <a href="{{ route('company.offers.create', ['proposal_id' => $requestProposal->proposal_id]) }}" class="item-action">Submit Offer →</a>
+                                    @endif
                                 @endunless
                             </div>
                         @empty

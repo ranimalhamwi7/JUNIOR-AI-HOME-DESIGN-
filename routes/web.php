@@ -68,6 +68,9 @@ Route::get('/company/dashboard', function (Request $request) {
         });
         $publishedProjectsCount = (clone $publishedProjectsQuery)->count();
         $recentProjects = (clone $publishedProjectsQuery)
+            ->with(['proposals' => function ($query) {
+                $query->where('status', 'published');
+            }])
             ->latest()
             ->take(3)
             ->get();
@@ -78,7 +81,17 @@ Route::get('/company/dashboard', function (Request $request) {
 
             $pendingOffersCount = (clone $offersQuery)->where('status', 'pending')->count();
             $acceptedOffersCount = (clone $offersQuery)->where('status', 'accepted')->count();
-            $recentOffers = (clone $offersQuery)->latest()->take(3)->get();
+            $recentOffers = \Illuminate\Support\Facades\DB::table('offers as offer_records')
+                ->join('proposals as requests', 'offer_records.proposal_id', '=', 'requests.proposal_id')
+                ->where('offer_records.company_id', $companyId)
+                ->select(
+                    'offer_records.*',
+                    'requests.title as project_title',
+                    'requests.project_id'
+                )
+                ->orderByDesc('offer_records.created_at')
+                ->take(3)
+                ->get();
         }
 
         if (\Illuminate\Support\Facades\Schema::hasTable('products') && $companyId) {
@@ -391,6 +404,228 @@ Route::delete('/company/products/{productId}', function (Request $request, int $
     return redirect()->route('company.products.index')
         ->with('status', 'Product deleted successfully.');
 })->name('company.products.destroy');
+
+Route::get('/company/offers', function (Request $request) {
+    $user = $request->user();
+    $previewMode = $user === null;
+    $company = $user && $user->getAttribute('role') === 'company'
+        ? Company::where('user_id', $user->getKey())->first()
+        : null;
+    $offers = collect();
+    $publishedRequests = collect();
+    $showCreateForm = false;
+    $selectedProposalId = $request->query('proposal_id');
+    if (! is_string($selectedProposalId) && ! is_int($selectedProposalId)) {
+        $selectedProposalId = null;
+    }
+
+    if ($company) {
+        $companyId = $company->getKey();
+        $offers = \Illuminate\Support\Facades\DB::table('offers')
+            ->join('proposals', 'offers.proposal_id', '=', 'proposals.proposal_id')
+            ->join('projects', 'proposals.project_id', '=', 'projects.project_id')
+            ->where('offers.company_id', $companyId)
+            ->select(
+                'offers.offer_id',
+                'offers.proposal_id',
+                'offers.price',
+                'offers.details',
+                'offers.submission_date',
+                'offers.status',
+                'offers.created_at',
+                'proposals.title as request_title',
+                'proposals.project_id',
+                'projects.project_goal',
+                'projects.budget'
+            )
+            ->orderByDesc('offers.created_at')
+            ->get();
+
+        $showCreateForm = $request->boolean('create');
+        if ($showCreateForm) {
+            $publishedRequests = \Illuminate\Support\Facades\DB::table('proposals as requests')
+                ->join('projects', 'requests.project_id', '=', 'projects.project_id')
+                ->where('requests.status', 'published')
+                ->whereNotExists(function ($query) use ($companyId) {
+                    $query->selectRaw('1')
+                        ->from('offers')
+                        ->whereColumn('offers.proposal_id', 'requests.proposal_id')
+                        ->where('offers.company_id', $companyId);
+                })
+                ->select(
+                    'requests.proposal_id',
+                    'requests.title',
+                    'requests.description',
+                    'requests.publish_date',
+                    'projects.project_id',
+                    'projects.project_goal',
+                    'projects.budget'
+                )
+                ->orderByDesc('requests.publish_date')
+                ->get();
+        }
+    }
+
+    return view('company.offers', [
+        'company' => $company,
+        'offers' => $offers,
+        'publishedRequests' => $publishedRequests,
+        'previewMode' => $previewMode,
+        'showCreateForm' => $showCreateForm,
+        'selectedProposalId' => $selectedProposalId,
+    ]);
+})->name('company.offers.index');
+
+Route::get('/company/offers/create', function (Request $request) {
+    $proposalId = $request->query('proposal_id');
+
+    return redirect()->route('company.offers.index', array_filter([
+        'create' => 1,
+        'proposal_id' => is_string($proposalId) || is_int($proposalId) ? $proposalId : null,
+    ], static fn ($value) => $value !== null));
+})->name('company.offers.create');
+
+Route::post('/company/offers', function (Request $request) {
+    $user = $request->user();
+    if (! $user) {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'Preview mode is read-only. Sign in with a company account to submit an offer.');
+    }
+    if ($user->getAttribute('role') !== 'company') {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'Sign in with a company account to submit an offer.');
+    }
+
+    $company = Company::where('user_id', $user->getKey())->first();
+    if (! $company) {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'No company profile is linked to this account.');
+    }
+
+    $validated = $request->validate([
+        'proposal_id' => ['required', 'integer'],
+        'price' => ['required', 'numeric', 'min:0'],
+        'details' => ['nullable', 'string'],
+    ]);
+
+    $result = \Illuminate\Support\Facades\DB::transaction(function () use ($validated, $company) {
+        $proposal = \Illuminate\Support\Facades\DB::table('proposals')
+            ->where('proposal_id', $validated['proposal_id'])
+            ->lockForUpdate()
+            ->first();
+
+        if (! $proposal || $proposal->status !== 'published') {
+            return 'unavailable';
+        }
+
+        $alreadySubmitted = \Illuminate\Support\Facades\DB::table('offers')
+            ->where('company_id', $company->getKey())
+            ->where('proposal_id', $proposal->proposal_id)
+            ->exists();
+        if ($alreadySubmitted) {
+            return 'duplicate';
+        }
+
+        $now = now();
+        \Illuminate\Support\Facades\DB::table('offers')->insert([
+            'proposal_id' => $proposal->proposal_id,
+            'company_id' => $company->getKey(),
+            'price' => $validated['price'],
+            'details' => $validated['details'] ?? null,
+            'submission_date' => $now->toDateString(),
+            'status' => 'pending',
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+
+        return 'created';
+    });
+
+    if ($result === 'unavailable') {
+        return redirect()->route('company.offers.index', ['create' => 1])
+            ->withInput()
+            ->with('error', 'That request is no longer available for offers.');
+    }
+    if ($result === 'duplicate') {
+        return redirect()->route('company.offers.index', ['create' => 1])
+            ->withInput()
+            ->with('error', 'Your company has already submitted an offer for this request.');
+    }
+
+    return redirect()->route('company.offers.index')
+        ->with('status', 'Offer submitted successfully.');
+})->name('company.offers.store');
+
+Route::put('/company/offers/{offerId}', function (Request $request, int $offerId) {
+    $user = $request->user();
+    if (! $user) {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'Preview mode is read-only. Sign in with a company account to update offers.');
+    }
+    if ($user->getAttribute('role') !== 'company') {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'Sign in with a company account to update offers.');
+    }
+
+    $company = Company::where('user_id', $user->getKey())->first();
+    if (! $company) {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'No company profile is linked to this account.');
+    }
+
+    $validated = $request->validate([
+        'price' => ['required', 'numeric', 'min:0'],
+        'details' => ['nullable', 'string'],
+    ]);
+    $updated = \Illuminate\Support\Facades\DB::table('offers')
+        ->where('offer_id', $offerId)
+        ->where('company_id', $company->getKey())
+        ->where('status', 'pending')
+        ->update([
+            'price' => $validated['price'],
+            'details' => $validated['details'] ?? null,
+            'updated_at' => now(),
+        ]);
+
+    if (! $updated) {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'Only your pending offers can be updated.');
+    }
+
+    return redirect()->route('company.offers.index')
+        ->with('status', 'Offer updated successfully.');
+})->name('company.offers.update');
+
+Route::delete('/company/offers/{offerId}', function (Request $request, int $offerId) {
+    $user = $request->user();
+    if (! $user) {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'Preview mode is read-only. Sign in with a company account to withdraw offers.');
+    }
+    if ($user->getAttribute('role') !== 'company') {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'Sign in with a company account to withdraw offers.');
+    }
+
+    $company = Company::where('user_id', $user->getKey())->first();
+    if (! $company) {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'No company profile is linked to this account.');
+    }
+
+    $deleted = \Illuminate\Support\Facades\DB::table('offers')
+        ->where('offer_id', $offerId)
+        ->where('company_id', $company->getKey())
+        ->where('status', 'pending')
+        ->delete();
+    if (! $deleted) {
+        return redirect()->route('company.offers.index')
+            ->with('error', 'Only your pending offers can be withdrawn.');
+    }
+
+    return redirect()->route('company.offers.index')
+        ->with('status', 'Offer withdrawn successfully.');
+})->name('company.offers.destroy');
 
 Route::get('/create-project', function () {
     return view('client.create-project');
