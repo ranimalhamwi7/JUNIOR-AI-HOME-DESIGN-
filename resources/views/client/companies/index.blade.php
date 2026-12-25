@@ -69,20 +69,63 @@
         .page-head p { color: var(--muted); font-size: 0.95rem; }
         .filters {
             display: grid;
-            grid-template-columns: 2fr 1fr auto auto;
+            grid-template-columns: minmax(0, 2fr) minmax(190px, 1fr) auto;
             gap: 0.85rem;
+            align-items: start;
             margin-bottom: 2rem;
         }
-        .input, .select {
+        .input, .rating-filter-toggle {
             width: 100%;
             padding: 0.75rem 0.95rem;
             border-radius: 10px;
             border: 1px solid var(--border);
             background: var(--surface);
             color: var(--ink);
-            font-size: 0.92rem;
+            font: 0.92rem 'Inter', sans-serif;
         }
-        .filter-btn, .reset-btn {
+        .rating-filter { position: relative; z-index: 10; min-width: 0; }
+        .rating-filter-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            text-align: left;
+            cursor: pointer;
+        }
+        .rating-filter-toggle:hover { background: #F7F1EC; }
+        .rating-filter-toggle:focus-visible, .rating-option:focus-visible {
+            outline: 2px solid #B28C67;
+            outline-offset: 2px;
+        }
+        .rating-menu {
+            position: absolute;
+            top: calc(100% + 0.35rem);
+            right: 0;
+            left: 0;
+            z-index: 50;
+            padding: 0.35rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            box-shadow: 0 12px 28px rgba(45, 42, 38, 0.16);
+        }
+        .rating-option {
+            display: block;
+            width: 100%;
+            padding: 0.62rem 0.7rem;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--ink);
+            font: 0.88rem 'Inter', sans-serif;
+            text-align: left;
+            cursor: pointer;
+        }
+        .rating-option:hover, .rating-option[aria-selected="true"] {
+            background: var(--surface-muted);
+            color: var(--accent);
+        }
+        .reset-btn {
             padding: 0.75rem 1.1rem;
             border-radius: 10px;
             font-size: 0.9rem;
@@ -93,7 +136,6 @@
             cursor: pointer;
             border: 1px solid var(--border);
         }
-        .filter-btn { background: var(--accent); color: #FCFAF7; border-color: var(--accent); }
         .reset-btn { background: var(--surface); color: var(--ink); }
         .grid {
             display: grid;
@@ -203,7 +245,19 @@
                 <p>Explore verified contracting, interior design, and finishing firms from the ARCHORA directory.</p>
             </div>
 
-            <form method="GET" action="{{ route('client.companies.index') }}" class="filters">
+            @php
+                $ratingOptions = [
+                    '' => 'All Ratings',
+                    '4.5' => '4.5 ★ & above',
+                    '4.0' => '4.0 ★ & above',
+                    '3.0' => '3.0 ★ & above',
+                ];
+                $currentRating = (string) request('min_rating', '');
+                if (! array_key_exists($currentRating, $ratingOptions)) {
+                    $currentRating = '';
+                }
+            @endphp
+            <form method="GET" action="{{ route('client.companies.index') }}" class="filters" id="companyFilters">
                 <input
                     id="companySearch"
                     type="search"
@@ -213,13 +267,32 @@
                     placeholder="Type a company name to filter instantly..."
                     autocomplete="off"
                 >
-                <select id="ratingFilter" name="min_rating" class="select" aria-label="Minimum rating">
-                    <option value="">All Ratings</option>
-                    <option value="4.5" @selected(request('min_rating') == '4.5')>4.5 ★ &amp; above</option>
-                    <option value="4.0" @selected(request('min_rating') == '4.0')>4.0 ★ &amp; above</option>
-                    <option value="3.0" @selected(request('min_rating') == '3.0')>3.0 ★ &amp; above</option>
-                </select>
-                <button type="submit" class="filter-btn">Filter</button>
+                <div class="rating-filter" id="ratingFilterDropdown">
+                    <button
+                        type="button"
+                        id="ratingFilterToggle"
+                        class="rating-filter-toggle"
+                        aria-label="Filter by minimum rating"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-controls="ratingFilterOptions"
+                    >
+                        <span id="ratingFilterLabel">{{ $ratingOptions[$currentRating] }}</span>
+                        <span aria-hidden="true">⌄</span>
+                    </button>
+                    <div id="ratingFilterOptions" class="rating-menu" role="listbox" aria-label="Minimum rating options" hidden>
+                        @foreach ($ratingOptions as $ratingValue => $ratingLabel)
+                            <div
+                                class="rating-option"
+                                role="option"
+                                data-value="{{ $ratingValue }}"
+                                aria-selected="{{ $currentRating === (string) $ratingValue ? 'true' : 'false' }}"
+                                tabindex="-1"
+                            >{{ $ratingLabel }}</div>
+                        @endforeach
+                    </div>
+                    <input type="hidden" id="ratingFilter" name="min_rating" value="{{ $currentRating }}">
+                </div>
                 <a href="{{ route('client.companies.index') }}" class="reset-btn">Reset</a>
             </form>
 
@@ -286,38 +359,158 @@
     </footer>
 
     <script>
-        const searchInput = document.getElementById('companySearch');
-        const ratingSelect = document.getElementById('ratingFilter');
-        const cards = Array.from(document.querySelectorAll('#companiesGrid .card'));
-        const emptyMsg = document.getElementById('liveEmpty');
+        (() => {
+            const form = document.getElementById('companyFilters');
+            const searchInput = document.getElementById('companySearch');
+            const ratingDropdown = document.getElementById('ratingFilterDropdown');
+            const ratingToggle = document.getElementById('ratingFilterToggle');
+            const ratingLabel = document.getElementById('ratingFilterLabel');
+            const ratingFilter = document.getElementById('ratingFilter');
+            const ratingOptionsMenu = document.getElementById('ratingFilterOptions');
+            const cards = Array.from(document.querySelectorAll('#companiesGrid .card'));
+            const emptyMsg = document.getElementById('liveEmpty');
 
-        function liveFilter() {
-            const q = (searchInput?.value || '').trim().toLowerCase();
-            const minRating = parseFloat(ratingSelect?.value || '0') || 0;
-            let visible = 0;
-
-            cards.forEach((card) => {
-                const name = card.dataset.name || '';
-                const aliases = card.dataset.aliases || '';
-                const rating = parseFloat(card.dataset.rating || '0') || 0;
-
-                const matchesStart = !q
-                    || name.startsWith(q)
-                    || aliases.split(/[,\-،\s]+/).some((w) => w.startsWith(q));
-                const matchesRating = rating >= minRating;
-
-                const show = matchesStart && matchesRating;
-                card.style.display = show ? '' : 'none';
-                if (show) visible++;
-            });
-
-            if (emptyMsg) {
-                emptyMsg.style.display = visible === 0 ? 'block' : 'none';
+            if (!form || !searchInput || !ratingDropdown || !ratingToggle || !ratingLabel || !ratingFilter || !ratingOptionsMenu) {
+                return;
             }
-        }
 
-        searchInput?.addEventListener('input', liveFilter);
-        ratingSelect?.addEventListener('change', liveFilter);
+            const options = Array.from(ratingOptionsMenu.querySelectorAll('[role="option"]'));
+
+            const syncUrl = () => {
+                const url = new URL(window.location.href);
+                const query = searchInput.value.trim();
+                if (query) {
+                    url.searchParams.set('q', query);
+                } else {
+                    url.searchParams.delete('q');
+                }
+
+                if (ratingFilter.value) {
+                    url.searchParams.set('min_rating', ratingFilter.value);
+                } else {
+                    url.searchParams.delete('min_rating');
+                }
+
+                window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+            };
+
+            const liveFilter = () => {
+                const query = searchInput.value.trim().toLowerCase();
+                const minRating = parseFloat(ratingFilter.value || '0') || 0;
+                let visible = 0;
+
+                cards.forEach((card) => {
+                    const name = card.dataset.name || '';
+                    const aliases = card.dataset.aliases || '';
+                    const rating = parseFloat(card.dataset.rating || '0') || 0;
+                    const matchesStart = !query
+                        || name.startsWith(query)
+                        || aliases.split(/[,\-،\s]+/).some((word) => word.startsWith(query));
+                    const show = matchesStart && rating >= minRating;
+                    card.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+
+                if (emptyMsg) {
+                    emptyMsg.style.display = visible === 0 ? 'block' : 'none';
+                }
+            };
+
+            const selectedOptionIndex = () => Math.max(
+                0,
+                options.findIndex((option) => option.dataset.value === ratingFilter.value)
+            );
+
+            const focusOption = (index) => {
+                const boundedIndex = Math.max(0, Math.min(index, options.length - 1));
+                options.forEach((option, optionIndex) => {
+                    option.tabIndex = optionIndex === boundedIndex ? 0 : -1;
+                });
+                options[boundedIndex]?.focus();
+            };
+
+            const setMenuOpen = (isOpen, focusIndex) => {
+                ratingToggle.setAttribute('aria-expanded', String(isOpen));
+                ratingOptionsMenu.hidden = !isOpen;
+                if (isOpen && options.length > 0) {
+                    focusOption(focusIndex ?? selectedOptionIndex());
+                }
+            };
+
+            const chooseOption = (option) => {
+                ratingFilter.value = option.dataset.value || '';
+                ratingLabel.textContent = option.textContent.trim();
+                options.forEach((item) => {
+                    item.setAttribute('aria-selected', String(item === option));
+                    item.tabIndex = -1;
+                });
+                setMenuOpen(false);
+                ratingToggle.focus();
+                liveFilter();
+                syncUrl();
+            };
+
+            ratingToggle.addEventListener('click', () => {
+                setMenuOpen(ratingOptionsMenu.hidden);
+            });
+            ratingToggle.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    setMenuOpen(true, selectedOptionIndex());
+                } else if (event.key === 'Home') {
+                    event.preventDefault();
+                    setMenuOpen(true, 0);
+                } else if (event.key === 'End') {
+                    event.preventDefault();
+                    setMenuOpen(true, options.length - 1);
+                } else if (event.key === 'Escape' && !ratingOptionsMenu.hidden) {
+                    event.preventDefault();
+                    setMenuOpen(false);
+                }
+            });
+            ratingOptionsMenu.addEventListener('click', (event) => {
+                const option = event.target.closest('[role="option"]');
+                if (option && ratingOptionsMenu.contains(option)) {
+                    chooseOption(option);
+                }
+            });
+            ratingOptionsMenu.addEventListener('keydown', (event) => {
+                const currentIndex = options.indexOf(document.activeElement);
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    const direction = event.key === 'ArrowDown' ? 1 : -1;
+                    focusOption((currentIndex + direction + options.length) % options.length);
+                } else if (event.key === 'Home' || event.key === 'End') {
+                    event.preventDefault();
+                    focusOption(event.key === 'Home' ? 0 : options.length - 1);
+                } else if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    if (options[currentIndex]) {
+                        chooseOption(options[currentIndex]);
+                    }
+                } else if (event.key === 'Escape') {
+                    event.preventDefault();
+                    setMenuOpen(false);
+                    ratingToggle.focus();
+                } else if (event.key === 'Tab') {
+                    setMenuOpen(false);
+                }
+            });
+            document.addEventListener('pointerdown', (event) => {
+                if (!ratingDropdown.contains(event.target)) {
+                    setMenuOpen(false);
+                }
+            });
+            searchInput.addEventListener('input', () => {
+                liveFilter();
+                syncUrl();
+            });
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                liveFilter();
+                syncUrl();
+            });
+        })();
     </script>
 </body>
 </html>
