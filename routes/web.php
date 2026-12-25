@@ -246,7 +246,8 @@ Route::put('/company/profile', function (Request $request) {
     return redirect()
         ->route('company.profile')
         ->with('status', 'Company profile updated successfully.');
-})->name('company.profile.update');
+})->middleware('role:company')
+    ->name('company.profile.update');
 
 Route::get('/company/products', function (Request $request) {
     $user = $request->user();
@@ -744,10 +745,14 @@ Route::get('/companies', function (Request $request) {
 
     if ($request->filled('q')) {
         $q = trim((string) $request->input('q'));
-        $query->where(function ($builder) use ($q) {
+        $hasSearchAliases = \Illuminate\Support\Facades\Schema::hasColumn('companies', 'search_aliases');
+        $query->where(function ($builder) use ($q, $hasSearchAliases) {
             $builder->where('company_name', 'like', "%{$q}%")
-                ->orWhere('description', 'like', "%{$q}%")
-                ->orWhere('search_aliases', 'like', "%{$q}%");
+                ->orWhere('description', 'like', "%{$q}%");
+
+            if ($hasSearchAliases) {
+                $builder->orWhere('search_aliases', 'like', "%{$q}%");
+            }
         });
     }
 
@@ -765,7 +770,7 @@ Route::get('/companies', function (Request $request) {
     ->name('client.companies.index');
 
 Route::get('/companies/{companyId}', function (int $companyId) {
-    $company = Company::query()
+    $company = Company::with('user')
         ->where('company_id', $companyId)
         ->firstOrFail();
 
