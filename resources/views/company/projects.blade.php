@@ -161,6 +161,7 @@
                 <a href="{{ route('company.offers.index') }}" class="nav-pill">Offers</a>
                 <a href="{{ route('company.profile') }}" class="nav-pill">Profile</a>
                 <a href="{{ route('company.products.index') }}" class="nav-pill">Products</a>
+                <a href="{{ route('company.chat') }}" class="nav-pill">Chat</a>
             </nav>
         </div>
     </header>

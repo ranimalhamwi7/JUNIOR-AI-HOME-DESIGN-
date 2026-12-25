@@ -161,6 +161,14 @@ Route::get('/company/projects', function (Request $request) {
     ));
 })->name('company.projects');
 
+Route::get('/company/chat', function (Request $request) {
+    $user = $request->user();
+    $company = Company::where('user_id', $user->getKey())->first();
+
+    return view('company.chat', compact('user', 'company'));
+})->middleware(['auth:web', 'role:company'])
+    ->name('company.chat');
+
 Route::get('/company/profile', function (Request $request) {
     $user = $request->user();
 
