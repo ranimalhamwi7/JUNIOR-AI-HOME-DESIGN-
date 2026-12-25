@@ -186,6 +186,75 @@
             border: 1px solid var(--border);
             background: var(--surface-muted);
         }
+        .portfolio-dropzone {
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            text-align: center;
+            color: var(--muted);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .portfolio-dropzone:focus,
+        .portfolio-dropzone.is-dragging {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            border-color: var(--accent);
+            background: var(--surface-muted);
+        }
+        .portfolio-file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        .portfolio-grid { margin-top: 0.75rem; }
+        .portfolio-card {
+            min-width: 0;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.45rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+        .portfolio-card img {
+            display: block;
+            width: 100%;
+            height: 84px;
+            object-fit: cover;
+            border-radius: 7px;
+            background: var(--surface-muted);
+        }
+        .portfolio-file-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.72rem;
+            color: var(--muted);
+        }
+        .portfolio-remove-button {
+            align-self: flex-start;
+            border: 0;
+            background: transparent;
+            color: var(--bad-ink);
+            font: inherit;
+            font-size: 0.75rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
         footer {
             border-top: 1px solid var(--border);
             background: var(--surface-muted);
@@ -214,29 +283,27 @@
         $owner = $company?->user;
         $ratingValue = number_format((float) ($company->rating ?? 0), 1);
 
-        $rawPortfolio = old('portfolio_images');
-        if ($rawPortfolio === null) {
-            $storedPortfolio = $company->portfolio_images ?? '';
-            $decodedPortfolio = is_array($storedPortfolio)
-                ? $storedPortfolio
-                : json_decode((string) $storedPortfolio, true);
+        $storedPortfolio = $company->portfolio_images ?? '';
+        $decodedPortfolio = is_array($storedPortfolio)
+            ? $storedPortfolio
+            : json_decode((string) $storedPortfolio, true);
 
-            if (is_array($decodedPortfolio)) {
-                $rawPortfolio = implode("\n", array_values(array_filter($decodedPortfolio, 'is_string')));
-            } else {
-                $rawPortfolio = (string) $storedPortfolio;
-            }
-        }
-
-        $previewSource = trim((string) $rawPortfolio);
-        $previewDecoded = json_decode($previewSource, true);
-        if (json_last_error() === JSON_ERROR_NONE && is_array($previewDecoded)) {
-            $previewItems = array_values(array_filter($previewDecoded, 'is_string'));
+        if (is_array($decodedPortfolio)) {
+            $portfolioItems = array_values(array_filter(array_map(
+                fn ($item) => is_string($item) ? trim($item) : '',
+                $decodedPortfolio
+            )));
         } else {
-            $previewItems = $previewSource === ''
+            $portfolioSource = trim((string) $storedPortfolio);
+            $portfolioItems = $portfolioSource === ''
                 ? []
-                : array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/u', $previewSource) ?: [])));
+                : array_values(array_filter(array_map('trim', preg_split('/[\r\n,]+/u', $portfolioSource) ?: [])));
         }
+
+        $oldRemovedPortfolioIndexes = old('removed_portfolio_images', []);
+        $removedPortfolioIndexes = is_array($oldRemovedPortfolioIndexes)
+            ? array_values(array_unique(array_map('intval', $oldRemovedPortfolioIndexes)))
+            : [];
 
         $resolveImage = function (string $path): string {
             if (\Illuminate\Support\Str::startsWith($path, ['http://', 'https://', '/'])) {
@@ -304,7 +371,7 @@
                 </section>
             @else
                 <section class="content-grid">
-                    <form class="panel" method="POST" action="{{ route('company.profile.update') }}" novalidate>
+                    <form class="panel" method="POST" action="{{ route('company.profile.update') }}" enctype="multipart/form-data" novalidate>
                         @csrf
                         @method('PUT')
 
@@ -337,19 +404,61 @@
                         </div>
 
                         <div class="field">
-                            <label for="portfolio_images">Portfolio images</label>
-                            <textarea id="portfolio_images" name="portfolio_images" dir="ltr" placeholder="https://example.com/project-1.jpg" @disabled($previewMode)>{{ $rawPortfolio }}</textarea>
-                            <span class="hint">Add one image link or path per line to showcase your previous work.</span>
-                            @error('portfolio_images')
-                                <span class="field-error">{{ $message }}</span>
-                            @enderror
-                            @if ($previewItems !== [])
-                                <div class="preview-grid" aria-label="Portfolio preview">
-                                    @foreach ($previewItems as $image)
-                                        <img src="{{ $resolveImage($image) }}" alt="">
+                            <label for="portfolio-files">Portfolio images</label>
+                            <div
+                                class="portfolio-dropzone"
+                                id="portfolio-dropzone"
+                                role="button"
+                                tabindex="0"
+                                aria-label="Choose or drop multiple portfolio images"
+                            >
+                                <span class="hint">Drop or click to choose JPEG, PNG, WebP, or GIF images · 5 MB max each</span>
+                                <input
+                                    class="portfolio-file-input"
+                                    id="portfolio-files"
+                                    name="portfolio_files[]"
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp,image/gif"
+                                    multiple
+                                    @disabled($previewMode)
+                                >
+                            </div>
+
+                            @foreach ($errors->getMessages() as $fieldName => $messages)
+                                @if ($fieldName === 'portfolio_files' || \Illuminate\Support\Str::startsWith($fieldName, 'portfolio_files.') || $fieldName === 'removed_portfolio_images' || \Illuminate\Support\Str::startsWith($fieldName, 'removed_portfolio_images.'))
+                                    @foreach ($messages as $message)
+                                        <span class="field-error">{{ $message }}</span>
+                                    @endforeach
+                                @endif
+                            @endforeach
+
+                            @if ($portfolioItems !== [])
+                                <div class="preview-grid portfolio-grid" aria-label="Saved portfolio images">
+                                    @foreach ($portfolioItems as $index => $image)
+                                        @unless (in_array($index, $removedPortfolioIndexes, true))
+                                            <div class="portfolio-card">
+                                                <img src="{{ $resolveImage($image) }}" alt="Saved portfolio image">
+                                                <span class="portfolio-file-name" title="{{ $image }}">{{ basename($image) }}</span>
+                                                <button
+                                                    class="portfolio-remove-button"
+                                                    type="button"
+                                                    data-remove-saved-portfolio="{{ $index }}"
+                                                    @disabled($previewMode)
+                                                >Remove</button>
+                                            </div>
+                                        @endunless
                                     @endforeach
                                 </div>
+                            @else
+                                <span class="hint">No portfolio images have been added yet.</span>
                             @endif
+
+                            <div id="removed-portfolio-inputs">
+                                @foreach ($removedPortfolioIndexes as $removedIndex)
+                                    <input type="hidden" name="removed_portfolio_images[]" value="{{ $removedIndex }}">
+                                @endforeach
+                            </div>
+                            <div class="preview-grid portfolio-grid" id="selected-portfolio-preview" aria-live="polite"></div>
                         </div>
 
                         <div class="form-actions">
@@ -392,5 +501,108 @@
             <span>ARCHORA · ARCHITECTURAL INTELLIGENCE</span>
         </div>
     </footer>
+    <script>
+        (() => {
+            const dropzone = document.getElementById('portfolio-dropzone');
+            const fileInput = document.getElementById('portfolio-files');
+            const previewGrid = document.getElementById('selected-portfolio-preview');
+            const removedPortfolioInputs = document.getElementById('removed-portfolio-inputs');
+
+            if (!dropzone || !fileInput || !previewGrid || !removedPortfolioInputs || fileInput.disabled) {
+                return;
+            }
+
+            let selectedFiles = [];
+            let previewUrls = [];
+
+            const syncFileInput = () => {
+                const transfer = new DataTransfer();
+                selectedFiles.forEach((file) => transfer.items.add(file));
+                fileInput.files = transfer.files;
+            };
+
+            const renderPreviews = () => {
+                previewUrls.forEach((url) => URL.revokeObjectURL(url));
+                previewUrls = [];
+                previewGrid.replaceChildren();
+
+                selectedFiles.forEach((file, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'portfolio-card';
+
+                    const image = document.createElement('img');
+                    const url = URL.createObjectURL(file);
+                    previewUrls.push(url);
+                    image.src = url;
+                    image.alt = 'Selected portfolio image preview';
+
+                    const fileName = document.createElement('span');
+                    fileName.className = 'portfolio-file-name';
+                    fileName.textContent = file.name;
+                    fileName.title = file.name;
+
+                    const removeButton = document.createElement('button');
+                    removeButton.className = 'portfolio-remove-button';
+                    removeButton.type = 'button';
+                    removeButton.textContent = 'Remove';
+                    removeButton.addEventListener('click', () => {
+                        selectedFiles.splice(index, 1);
+                        syncFileInput();
+                        renderPreviews();
+                    });
+
+                    card.append(image, fileName, removeButton);
+                    previewGrid.append(card);
+                });
+            };
+
+            const addFiles = (files) => {
+                Array.from(files).forEach((file) => {
+                    if (!file.type || file.type.startsWith('image/')) {
+                        selectedFiles.push(file);
+                    }
+                });
+                syncFileInput();
+                renderPreviews();
+            };
+
+            document.querySelectorAll('[data-remove-saved-portfolio]').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'removed_portfolio_images[]';
+                    input.value = button.dataset.removeSavedPortfolio;
+                    removedPortfolioInputs.append(input);
+                    button.closest('.portfolio-card').remove();
+                });
+            });
+            dropzone.addEventListener('click', (event) => {
+                if (event.target !== fileInput) {
+                    fileInput.click();
+                }
+            });
+            dropzone.addEventListener('keydown', (event) => {
+                if (event.target === dropzone && (event.key === 'Enter' || event.key === ' ')) {
+                    event.preventDefault();
+                    fileInput.click();
+                }
+            });
+            fileInput.addEventListener('change', () => addFiles(fileInput.files));
+
+            ['dragenter', 'dragover'].forEach((eventName) => {
+                dropzone.addEventListener(eventName, (event) => {
+                    event.preventDefault();
+                    dropzone.classList.add('is-dragging');
+                });
+            });
+            ['dragleave', 'drop'].forEach((eventName) => {
+                dropzone.addEventListener(eventName, (event) => {
+                    event.preventDefault();
+                    dropzone.classList.remove('is-dragging');
+                });
+            });
+            dropzone.addEventListener('drop', (event) => addFiles(event.dataTransfer.files));
+        })();
+    </script>
 </body>
 </html>

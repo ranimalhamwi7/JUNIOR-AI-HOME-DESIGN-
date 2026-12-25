@@ -185,7 +185,10 @@ Route::put('/company/profile', function (Request $request) {
     $validated = $request->validate([
         'company_name' => ['required', 'string', 'max:255'],
         'description' => ['nullable', 'string'],
-        'portfolio_images' => ['nullable', 'string'],
+        'portfolio_files' => ['nullable', 'array'],
+        'portfolio_files.*' => ['file', 'image', 'mimes:jpeg,png,webp,gif', 'max:5120'],
+        'removed_portfolio_images' => ['nullable', 'array'],
+        'removed_portfolio_images.*' => ['integer', 'min:0'],
     ], [
         'company_name.required' => 'Company name is required.',
         'company_name.max' => 'Company name cannot exceed 255 characters.',
@@ -210,31 +213,63 @@ Route::put('/company/profile', function (Request $request) {
             ->with('error', 'No company profile is linked to this account.');
     }
 
-    $portfolio = trim((string) ($validated['portfolio_images'] ?? ''));
-    $storedPortfolio = null;
+    $storedPortfolio = $company->portfolio_images;
+    $decodedPortfolio = is_array($storedPortfolio)
+        ? $storedPortfolio
+        : json_decode((string) $storedPortfolio, true);
 
-    if ($portfolio !== '') {
-        $decoded = json_decode($portfolio, true);
-
-        if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
-            $items = array_values(array_filter(array_map(
-                fn ($item) => is_string($item) ? trim($item) : '',
-                $decoded
-            )));
-        } else {
-            $items = array_values(array_filter(array_map(
+    if (is_array($decodedPortfolio)) {
+        $portfolioItems = array_values(array_filter(array_map(
+            fn ($item) => is_string($item) ? trim($item) : '',
+            $decodedPortfolio
+        )));
+    } else {
+        $portfolioText = trim((string) $storedPortfolio);
+        $portfolioItems = $portfolioText === ''
+            ? []
+            : array_values(array_filter(array_map(
                 'trim',
-                preg_split('/[\r\n,]+/u', $portfolio) ?: []
+                preg_split('/[\r\n,]+/u', $portfolioText) ?: []
             )));
-        }
-
-        if (count($items) > 1) {
-            $storedPortfolio = json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        } else {
-            $storedPortfolio = $items[0] ?? null;
-        }
     }
 
+    $removeIndexes = array_fill_keys(array_map(
+        'intval',
+        $validated['removed_portfolio_images'] ?? []
+    ), true);
+    $keptPortfolioItems = [];
+    $removedPortfolioItems = [];
+    foreach ($portfolioItems as $index => $item) {
+        if (isset($removeIndexes[$index])) {
+            $removedPortfolioItems[] = $item;
+        } elseif ($item !== '') {
+            $keptPortfolioItems[] = $item;
+        }
+    }
+    $portfolioItems = $keptPortfolioItems;
+
+    $uploadedPaths = [];
+    foreach ($request->file('portfolio_files', []) as $file) {
+        $path = $file->store('company-portfolios/' . $company->getKey(), 'public');
+        if (! $path) {
+            $cleanupSucceeded = $uploadedPaths === []
+                || \Illuminate\Support\Facades\Storage::disk('public')->delete($uploadedPaths);
+
+            return redirect()
+                ->route('company.profile')
+                ->withInput()
+                ->with('error', $cleanupSucceeded
+                    ? 'A portfolio image could not be uploaded. Please try again.'
+                    : 'A portfolio image could not be uploaded, and a temporary uploaded file could not be removed.');
+        }
+
+        $portfolioItems[] = $path;
+        $uploadedPaths[] = $path;
+    }
+
+    $storedPortfolio = count($portfolioItems) > 1
+        ? json_encode($portfolioItems, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+        : ($portfolioItems[0] ?? null);
     $description = trim((string) ($validated['description'] ?? ''));
 
     $company->update([
@@ -242,6 +277,28 @@ Route::put('/company/profile', function (Request $request) {
         'description' => $description !== '' ? $description : null,
         'portfolio_images' => $storedPortfolio,
     ]);
+
+    $portfolioPrefix = 'company-portfolios/' . $company->getKey() . '/';
+    $portfolioFilesToDelete = array_values(array_filter(
+        $removedPortfolioItems,
+        static function ($item) use ($portfolioPrefix) {
+            if (! is_string($item) || ! \Illuminate\Support\Str::startsWith($item, $portfolioPrefix)) {
+                return false;
+            }
+
+            $filename = substr($item, strlen($portfolioPrefix));
+            return $filename !== ''
+                && ! str_contains($filename, '/')
+                && ! str_contains($filename, '\\');
+        }
+    ));
+
+    if ($portfolioFilesToDelete !== []
+        && ! \Illuminate\Support\Facades\Storage::disk('public')->delete($portfolioFilesToDelete)) {
+        return redirect()
+            ->route('company.profile')
+            ->with('error', 'Profile updated, but removed portfolio files could not be deleted from storage.');
+    }
 
     return redirect()
         ->route('company.profile')
