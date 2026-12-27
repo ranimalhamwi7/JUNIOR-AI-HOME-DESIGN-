@@ -1,8 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Http\Controllers\AuthController;
+use App\Models\User;
 use App\Models\Project;
 use App\Http\Controllers\CreateProjectController;
 use App\Http\Controllers\VisionController;
@@ -878,4 +880,153 @@ Route::middleware(['auth:web', 'role:client'])->group(function () {
 
     Route::delete('/client/profile/photo', [ClientProfileController::class, 'destroyPhoto'])
         ->name('client.profile.photo.destroy');
+});
+
+// Admin management pages and actions
+Route::middleware(['web', 'auth:web', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/users', function (Request $request) {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+            'role' => ['nullable', 'in:client,engineer,company,admin'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+        $role = $validated['role'] ?? null;
+
+        $users = User::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%' . $search . '%';
+                $query->where(function ($query) use ($like) {
+                    $query->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like);
+                });
+            })
+            ->when($role, fn ($query) => $query->where('role', $role))
+            ->orderBy('user_id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.users', [
+            'users' => $users,
+            'search' => $search,
+            'selectedRole' => $role,
+            'roles' => ['client', 'engineer', 'company', 'admin'],
+            'currentUserId' => $request->user()->getKey(),
+        ]);
+    })->name('admin.users.index');
+
+    Route::patch('/users/{user}/role', function (Request $request, User $user) {
+        $validated = $request->validate([
+            'role' => ['required', 'in:client,engineer,company,admin'],
+        ]);
+
+        if ($user->is($request->user())) {
+            if ($validated['role'] !== 'admin') {
+                return back()->with('error', 'You cannot change your own role and lose admin access.');
+            }
+
+            return back()->with('status', 'Your own Admin access is already active and protected.');
+        }
+
+        $user->update(['role' => $validated['role']]);
+
+        return back()->with('status', 'User role updated successfully.');
+    })->name('admin.users.updateRole');
+
+    Route::delete('/users/{user}', function (Request $request, User $user) {
+        if ($user->is($request->user())) {
+            return back()->with('error', 'You cannot delete the currently authenticated admin account.');
+        }
+
+        $user->delete();
+
+        return back()->with('status', 'User deleted successfully.');
+    })->name('admin.users.destroy');
+
+    Route::get('/companies', function (Request $request) {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:255'],
+        ]);
+        $search = trim($validated['search'] ?? '');
+
+        $companies = Company::query()
+            ->with('user')
+            ->withCount('products')
+            ->when($search !== '', function ($query) use ($search) {
+                $like = '%' . $search . '%';
+                $query->where(function ($query) use ($like) {
+                    $query->where('company_name', 'like', $like)
+                        ->orWhereHas('user', function ($ownerQuery) use ($like) {
+                            $ownerQuery->where('name', 'like', $like)
+                                ->orWhere('email', 'like', $like);
+                        });
+                });
+            })
+            ->orderBy('company_id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.companies', compact('companies', 'search'));
+    })->name('admin.companies.index');
+
+    Route::delete('/companies/{company}', function (Company $company) {
+        DB::transaction(function () use ($company) {
+            $company->delete();
+        });
+
+        return back()->with('status', 'Company deleted successfully.');
+    })->name('admin.companies.destroy');
+
+    Route::get('/categories', function () {
+        $categories = DB::table('products')
+            ->select('category', DB::raw('COUNT(*) as products_count'))
+            ->whereNotNull('category')
+            ->groupBy('category')
+            ->orderBy('category')
+            ->get();
+
+        return view('admin.categories', compact('categories'));
+    })->name('admin.categories.index');
+
+    Route::post('/categories', function (Request $request) {
+        $validated = $request->validate([
+            'old_category' => ['required', 'string', 'max:255', 'exists:products,category'],
+            'new_category' => ['required', 'string', 'max:255', 'different:old_category'],
+        ]);
+
+        $updated = DB::transaction(function () use ($validated) {
+            return DB::table('products')
+                ->where('category', $validated['old_category'])
+                ->update([
+                    'category' => $validated['new_category'],
+                    'updated_at' => now(),
+                ]);
+        });
+
+        if ($updated === 0) {
+            return back()->with('error', 'That category no longer has any products to rename.');
+        }
+
+        return back()->with('status', "Renamed the category for {$updated} product(s).");
+    })->name('admin.categories.rename');
+
+    Route::delete('/categories', function (Request $request) {
+        $validated = $request->validate([
+            'category' => ['required', 'string', 'max:255', 'exists:products,category'],
+        ]);
+
+        $updated = DB::transaction(function () use ($validated) {
+            return DB::table('products')
+                ->where('category', $validated['category'])
+                ->update([
+                    'category' => null,
+                    'updated_at' => now(),
+                ]);
+        });
+
+        if ($updated === 0) {
+            return back()->with('error', 'That category no longer has any products to clear.');
+        }
+
+        return back()->with('status', "Cleared the category from {$updated} product(s).");
+    })->name('admin.categories.destroy');
 });
