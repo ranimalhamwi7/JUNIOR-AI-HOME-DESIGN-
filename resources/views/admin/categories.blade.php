@@ -74,10 +74,14 @@
             align-items: center;
             justify-content: flex-end;
             gap: .5rem;
-            flex-wrap: wrap;
+            min-width: 0;
+            max-width: 100%;
+            flex-wrap: nowrap;
+            overflow-x: auto;
         }
         .nav-pill {
             display: inline-flex;
+            flex: 0 0 auto;
             min-height: 38px;
             align-items: center;
             justify-content: center;
@@ -88,6 +92,7 @@
             color: var(--ink);
             font-size: .84rem;
             text-decoration: none;
+            white-space: nowrap;
             transition: background .15s ease, color .15s ease, border-color .15s ease;
         }
         .nav-pill:hover { background: var(--surface-muted); }
@@ -246,7 +251,14 @@
         </a>
         <nav class="admin-nav" aria-label="Admin navigation">
             @if (\Illuminate\Support\Facades\Route::has('admin.dashboard'))
-                <a href="{{ route('admin.dashboard') }}" class="nav-pill">Dashboard</a>
+                <a href="{{ route('admin.dashboard') }}"
+                    class="nav-pill{{ request()->routeIs('admin.dashboard') ? ' is-active' : '' }}"
+                    @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>Dashboard</a>
+            @endif
+            @if (\Illuminate\Support\Facades\Route::has('admin.engineers'))
+                <a href="{{ route('admin.engineers') }}"
+                    class="nav-pill{{ request()->routeIs('admin.engineers') ? ' is-active' : '' }}"
+                    @if (request()->routeIs('admin.engineers')) aria-current="page" @endif>Engineers</a>
             @endif
             <a class="nav-pill" href="{{ route('admin.users.index') }}">Users</a>
             <a class="nav-pill" href="{{ route('admin.companies.index') }}">Companies</a>
