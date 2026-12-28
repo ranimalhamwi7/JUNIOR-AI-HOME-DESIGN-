@@ -26,6 +26,23 @@ export default defineConfig({
 
                  'resources/css/client/profile.css',
                  'resources/js/client/profile.js',
+
+                  'resources/css/client/offers.css',
+                  'resources/js/client/offers.js',
+
+                  'resources/css/client/compare-offers.css',
+                   'resources/js/client/compare-offers.js',
+
+                   'resources/css/client/engineers.css',
+                    'resources/js/client/engineers.js',
+                    'resources/css/client/engineer-profile.css',
+                    'resources/js/client/engineer-profile.js' ,
+
+                    'resources/css/engineer/dashboard.css',
+                    'resources/js/engineer/dashboard.js',
+
+                    'resources/css/engineer/profile.css',
+                    'resources/js/engineer/profile.js',
             ],
             refresh: true,
         }),

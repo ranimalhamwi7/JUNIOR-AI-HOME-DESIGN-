@@ -120,7 +120,7 @@ Route::view('/cost-estimation-demo', 'cost-estimation-demo')
     ->middleware('auth');
 
 // ========================================
-// Client Profile Routes
+// Client Profile, Proposals & Engineers Routes
 // ========================================
 
 Route::middleware(['auth:web', 'role:client'])->group(function () {
@@ -134,10 +134,32 @@ Route::middleware(['auth:web', 'role:client'])->group(function () {
     Route::put('/client/profile/password', [ClientProfileController::class, 'updatePassword'])
         ->name('client.profile.password');
 
-
     Route::post('/client/profile/photo', [ClientProfileController::class, 'uploadPhoto'])
         ->name('client.profile.photo.upload');
 
     Route::delete('/client/profile/photo', [ClientProfileController::class, 'destroyPhoto'])
         ->name('client.profile.photo.destroy');
+
+    Route::prefix('client')
+        ->name('client.')
+        ->group(function () {
+            Route::view('/proposals', 'client.offers')->name('proposals');
+            Route::view('/proposals/compare', 'client.compare-offers')->name('proposals.compare');
+            Route::view('/engineers', 'client.engineers')->name('engineers');
+            Route::get('/engineers/{engineerId}', function (int $engineerId) {
+                return view('client.engineer-profile', [
+                    'engineerId' => $engineerId,
+                ]);
+            })->whereNumber('engineerId')->name('engineers.show');
+        });
+});
+Route::middleware(['auth:web', 'role:engineer'])->group(function () {
+
+    Route::get('/engineer/dashboard', function () {
+        return view('engineer.dashboard');
+    })->name('engineer.dashboard');
+
+    Route::get('/engineer/profile', function () {
+        return view('engineer.profile');
+    })->name('engineer.profile');
 });

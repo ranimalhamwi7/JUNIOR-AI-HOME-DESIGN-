@@ -97,7 +97,13 @@ Route::middleware(['web', 'auth:web'])->group(function () {
         Route::get('/projects/{projectId}/proposal', [ProposalController::class, 'show']);
         Route::put('/projects/{projectId}/proposal', [ProposalController::class, 'update']);
         Route::delete('/projects/{projectId}/proposal', [ProposalController::class, 'destroy']);
+        // Display all available engineers
         Route::get('/engineers', [ProjectController::class, 'availableEngineers']);
+
+        // Display a specific engineer profile for the client
+        Route::get('/engineers/{engineerId}', [ProjectController::class, 'showEngineer']);
+
+        // Assign an engineer to a client project
         Route::post('/projects/{projectId}/engineers', [ProjectController::class, 'assignEngineer']);
 
         // Cost Estimation Routes
@@ -162,6 +168,8 @@ Route::middleware(['web', 'auth:web'])->group(function () {
 
         Route::get('/profile', [EngineerController::class, 'profile']);
         Route::put('/profile', [EngineerController::class, 'updateProfile']);
+        Route::post('/profile/photo', [EngineerController::class, 'uploadProfilePhoto']);
+        Route::delete('/profile/photo', [EngineerController::class, 'deleteProfilePhoto']);
         Route::post('/portfolio/images', [EngineerController::class, 'uploadPortfolioImages']);
         Route::delete('/portfolio/images', [EngineerController::class, 'deletePortfolioImage']);
         Route::get('/projects', [EngineerController::class, 'assignedProjects']);
