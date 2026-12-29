@@ -10,6 +10,8 @@ use App\Http\Controllers\CreateProjectController;
 use App\Http\Controllers\VisionController;
 use App\Models\Company;
 use App\Http\Controllers\ClientProfileController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminEngineerController;
 
 Route::view('/', 'landing.index')->name('home');
 
@@ -230,7 +232,7 @@ Route::put('/company/profile', function (Request $request) {
 
     if (is_array($decodedPortfolio)) {
         $portfolioItems = array_values(array_filter(array_map(
-            fn ($item) => is_string($item) ? trim($item) : '',
+            fn($item) => is_string($item) ? trim($item) : '',
             $decodedPortfolio
         )));
     } else {
@@ -303,8 +305,10 @@ Route::put('/company/profile', function (Request $request) {
         }
     ));
 
-    if ($portfolioFilesToDelete !== []
-        && ! \Illuminate\Support\Facades\Storage::disk('public')->delete($portfolioFilesToDelete)) {
+    if (
+        $portfolioFilesToDelete !== []
+        && ! \Illuminate\Support\Facades\Storage::disk('public')->delete($portfolioFilesToDelete)
+    ) {
         return redirect()
             ->route('company.profile')
             ->with('error', 'Profile updated, but removed portfolio files could not be deleted from storage.');
@@ -600,7 +604,7 @@ Route::get('/company/offers/create', function (Request $request) {
     return redirect()->route('company.offers.index', array_filter([
         'create' => 1,
         'proposal_id' => is_string($proposalId) || is_int($proposalId) ? $proposalId : null,
-    ], static fn ($value) => $value !== null));
+    ], static fn($value) => $value !== null));
 })->name('company.offers.create');
 
 Route::post('/company/offers', function (Request $request) {
@@ -907,6 +911,17 @@ Route::middleware(['auth:web', 'role:engineer'])->group(function () {
 
 // Admin management pages and actions
 Route::middleware(['web', 'auth:web', 'role:admin'])->prefix('admin')->group(function () {
+
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+        ->name('admin.dashboard');
+
+
+    Route::get('/engineers', [AdminEngineerController::class, 'index'])->name('admin.engineers');
+    Route::post('/engineers', [AdminEngineerController::class, 'store'])->name('admin.engineers.store');
+    Route::get('/engineers/{engineer}', [AdminEngineerController::class, 'show'])->name('admin.engineers.show');
+    Route::patch('/engineers/{engineer}', [AdminEngineerController::class, 'update'])->name('admin.engineers.update');
+    Route::delete('/engineers/{engineer}', [AdminEngineerController::class, 'destroy'])->name('admin.engineers.destroy');
+
     Route::get('/users', function (Request $request) {
         $validated = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],
@@ -923,7 +938,7 @@ Route::middleware(['web', 'auth:web', 'role:admin'])->prefix('admin')->group(fun
                         ->orWhere('email', 'like', $like);
                 });
             })
-            ->when($role, fn ($query) => $query->where('role', $role))
+            ->when($role, fn($query) => $query->where('role', $role))
             ->orderBy('user_id')
             ->paginate(15)
             ->withQueryString();

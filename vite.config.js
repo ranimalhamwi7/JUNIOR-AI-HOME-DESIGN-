@@ -43,6 +43,9 @@ export default defineConfig({
 
                     'resources/css/engineer/profile.css',
                     'resources/js/engineer/profile.js',
+
+                    'resources/css/admin/engineers.css',
+                    'resources/js/admin/engineers.js',
             ],
             refresh: true,
         }),
