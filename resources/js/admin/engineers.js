@@ -67,6 +67,17 @@
         clearFiltersLink.hidden = !hasSearch && !hasAssignment;
     };
 
+    const safeImageUrl = (value) => {
+        if (typeof value !== 'string' || value.trim() === '') return null;
+
+        try {
+            const url = new URL(value, window.location.origin);
+            return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+        } catch {
+            return null;
+        }
+    };
+
     const refreshList = async (url = buildQueryUrl(), pushState = true) => {
         if (listController) listController.abort();
         listController = new AbortController();
@@ -138,7 +149,7 @@
             if (!res.ok) return showNotice('error', 'Unable to load engineer details.');
             const { engineer } = await res.json();
 
-            const name = engineer.user?.name ?? '—';
+            const name = String(engineer.user?.name ?? '—');
             const initials = name
                 .trim()
                 .split(/\s+/)
@@ -148,29 +159,76 @@
                 .join('')
                 .toUpperCase() || '—';
 
-            const avatarHtml = engineer.user?.profile_photo_url
-                ? `<img src="${engineer.user.profile_photo_url}" alt="${name}" class="avatar" style="width:52px;height:52px;object-fit:cover;border-radius:999px;">`
-                : `<span class="avatar" aria-hidden="true" style="width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;">${initials}</span>`;
+            viewBody.replaceChildren();
 
-            const thumbs = (engineer.portfolio_images || []).length
-                ? engineer.portfolio_images.map((src) => `<img src="${src}" alt="Portfolio image" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;">`).join('')
-                : '<p style="color:#6B645C;font-size:.85rem;">No portfolio images uploaded.</p>';
+            const header = document.createElement('div');
+            header.style.cssText = 'display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;';
 
-            viewBody.innerHTML = `
-                <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;">
-                    ${avatarHtml}
-                    <div>
-                        <strong style="display:block;font-size:1rem;">${name}</strong>
-                        <span style="color:#6B645C;font-size:.85rem;">${engineer.user?.email ?? '—'}</span>
-                    </div>
-                </div>
-                <p><strong>Phone:</strong> ${engineer.user?.phone ?? '—'}</p>
-                <p><strong>Specialization:</strong> ${engineer.specialization ?? '—'}</p>
-                <p><strong>Experience:</strong> ${engineer.experience_years ?? '—'} years</p>
-                <p><strong>Assigned Projects:</strong> ${engineer.projects_count ?? 0}</p>
-                <p><strong>Portfolio Description:</strong> ${engineer.portfolio_description ?? '—'}</p>
-                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.6rem;">${thumbs}</div>
-            `;
+            const photoUrl = safeImageUrl(engineer.user?.profile_photo_url);
+            if (photoUrl) {
+                const avatar = document.createElement('img');
+                avatar.src = photoUrl;
+                avatar.alt = name;
+                avatar.className = 'avatar';
+                avatar.style.cssText = 'width:52px;height:52px;object-fit:cover;border-radius:999px;';
+                header.append(avatar);
+            } else {
+                const avatar = document.createElement('span');
+                avatar.className = 'avatar';
+                avatar.setAttribute('aria-hidden', 'true');
+                avatar.style.cssText = 'width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;';
+                avatar.textContent = initials;
+                header.append(avatar);
+            }
+
+            const identity = document.createElement('div');
+            const nameElement = document.createElement('strong');
+            nameElement.style.display = 'block';
+            nameElement.style.fontSize = '1rem';
+            nameElement.textContent = name;
+            const emailElement = document.createElement('span');
+            emailElement.style.cssText = 'color:#6B645C;font-size:.85rem;';
+            emailElement.textContent = engineer.user?.email ?? '—';
+            identity.append(nameElement, emailElement);
+            header.append(identity);
+            viewBody.append(header);
+
+            const appendDetail = (label, value) => {
+                const paragraph = document.createElement('p');
+                const labelElement = document.createElement('strong');
+                labelElement.textContent = `${label}: `;
+                paragraph.append(labelElement, document.createTextNode(String(value)));
+                viewBody.append(paragraph);
+            };
+
+            appendDetail('Phone', engineer.user?.phone ?? '—');
+            appendDetail('Specialization', engineer.specialization ?? '—');
+            appendDetail('Experience', `${engineer.experience_years ?? '—'} years`);
+            appendDetail('Assigned Projects', engineer.projects_count ?? 0);
+            appendDetail('Portfolio Description', engineer.portfolio_description ?? '—');
+
+            const gallery = document.createElement('div');
+            gallery.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.6rem;';
+            const portfolioImages = Array.isArray(engineer.portfolio_images)
+                ? engineer.portfolio_images
+                : [];
+            const validImageUrls = portfolioImages.map(safeImageUrl).filter(Boolean);
+
+            if (validImageUrls.length) {
+                validImageUrls.forEach((src) => {
+                    const image = document.createElement('img');
+                    image.src = src;
+                    image.alt = 'Portfolio image';
+                    image.style.cssText = 'width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;';
+                    gallery.append(image);
+                });
+            } else {
+                const emptyMessage = document.createElement('p');
+                emptyMessage.style.cssText = 'color:#6B645C;font-size:.85rem;';
+                emptyMessage.textContent = 'No portfolio images uploaded.';
+                gallery.append(emptyMessage);
+            }
+            viewBody.append(gallery);
             viewModal.hidden = false;
         } catch {
             showNotice('error', 'Network error while loading engineer details.');

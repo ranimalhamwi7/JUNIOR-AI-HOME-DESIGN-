@@ -21,6 +21,16 @@ Route::view('/login', 'auth.login')->name('login');
 
 Route::view('/register', 'auth.register')->name('register');
 
+Route::post('/locale', function (Request $request) {
+    $validated = $request->validate([
+        'locale' => ['required', 'in:en,ar'],
+    ]);
+
+    $request->session()->put('locale', $validated['locale']);
+
+    return redirect()->back();
+})->name('locale.update');
+
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 

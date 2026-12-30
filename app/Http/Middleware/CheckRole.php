@@ -10,18 +10,22 @@ class CheckRole
 {
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        // Get the authenticated user
         $user = $request->user();
 
-        // Check if user has one of the allowed roles
-        if (!$user || !in_array($user->role, $roles)) {
+        if (! $user || ! \in_array($user->role, $roles, true)) {
+            if ($request->is('api/*') || $request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'message' => 'You are not authorized to access this resource.',
+                ], 403);
+            }
 
-            return response()->json([
-                'message' => 'You are not authorized to access this resource.'
-            ], 403);
+            if (! $user) {
+                return redirect()->guest(route('login'));
+            }
+
+            return response()->view('errors.403', [], 403);
         }
 
-        // Allow request to continue
         return $next($request);
     }
 }

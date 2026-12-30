@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
-    dir="{{ in_array(app()->getLocale(), ['ar']) ? 'rtl' : 'ltr' }}">
+    dir="{{ str_starts_with(app()->getLocale(), 'ar') ? 'rtl' : 'ltr' }}">
 
 <head>
     <meta charset="utf-8">
@@ -346,6 +346,7 @@
             <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
                 {{ $slot }}
             </main>
+            @include('partials.footer')
         </div>
     </div>
 

@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
 
+        $middleware->appendToGroup('web', \App\Http\Middleware\SetLocale::class);
         $middleware->redirectGuestsTo(fn(Request $request) => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

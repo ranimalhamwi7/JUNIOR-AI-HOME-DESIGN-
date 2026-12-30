@@ -41,12 +41,56 @@ class SessionAuthenticationTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('X-CSRF-TOKEN')
+            ->assertSee('ARCHORA Architectural Platform')
             ->assertSee("credentials: 'same-origin'", false);
 
         $this->get('/register')
             ->assertOk()
             ->assertSee('X-CSRF-TOKEN')
+            ->assertSee('ARCHORA Architectural Platform')
             ->assertSee("credentials: 'same-origin'", false);
+    }
+
+    public function test_browser_guests_are_redirected_to_login_for_role_protected_pages(): void
+    {
+        $this->get(route('client.dashboard'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_locale_is_saved_in_session_and_applied_to_layouts(): void
+    {
+        $this->withoutVite();
+
+        $this->from('/login')
+            ->post(route('locale.update'), ['locale' => 'ar'])
+            ->assertRedirect('/login')
+            ->assertSessionHas('locale', 'ar');
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('lang="ar"', false)
+            ->assertSee('dir="rtl"', false);
+
+        $client = User::create([
+            'name' => 'Locale Test Client',
+            'email' => 'locale-client@example.com',
+            'password' => Hash::make('Password123!'),
+            'role' => 'client',
+        ]);
+
+        $this->actingAs($client)
+            ->get(route('client.dashboard'))
+            ->assertOk()
+            ->assertSee('lang="ar"', false)
+            ->assertSee('dir="rtl"', false);
+    }
+
+    public function test_locale_route_rejects_unsupported_locales(): void
+    {
+        $this->from('/login')
+            ->post(route('locale.update'), ['locale' => 'fr'])
+            ->assertSessionHasErrors('locale')
+            ->assertSessionMissing('locale');
     }
 
     public function test_login_authenticates_with_a_session_and_returns_role_redirect(): void
@@ -94,6 +138,7 @@ class SessionAuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee('Client Workspace')
             ->assertSee('ARCHORA Client Workspace')
+            ->assertSee('ARCHORA Architectural Platform')
             ->assertSee(route('client.projects.create'), false)
             ->assertSee(route('client.projects.index'), false)
             ->assertSee(route('client.ai.chat'), false)
@@ -117,7 +162,23 @@ class SessionAuthenticationTest extends TestCase
 
         $this->actingAs($engineer)
             ->get(route('client.dashboard'))
-            ->assertForbidden();
+            ->assertForbidden()
+            ->assertSee('Access Denied');
+
+        $this->actingAs($engineer)
+            ->getJson(route('client.dashboard'))
+            ->assertForbidden()
+            ->assertJson([
+                'message' => 'You are not authorized to access this resource.',
+            ]);
+
+        $this->actingAs($engineer)
+            ->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->get(route('client.dashboard'))
+            ->assertForbidden()
+            ->assertJson([
+                'message' => 'You are not authorized to access this resource.',
+            ]);
     }
 
     public function test_registration_creates_a_client_and_authenticates_the_user(): void
