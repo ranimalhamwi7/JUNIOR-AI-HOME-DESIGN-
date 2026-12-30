@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() === 'ar' ? 'ar' : 'en' }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}"
-    data-theme="light">
+<html lang="{{ app()->getLocale() === 'ar' ? 'ar' : 'en' }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -91,22 +90,6 @@
             border-radius: 9px;
         }
 
-        :root[data-theme="dark"] .property-photos-subblock,
-        [data-theme="dark"] .property-photos-subblock {
-            border-top-color: rgba(248, 246, 242, 0.1);
-        }
-
-        :root[data-theme="dark"] .property-photo-card,
-        [data-theme="dark"] .property-photo-card {
-            background-color: rgba(255, 255, 255, 0.03);
-            border-color: rgba(248, 246, 242, 0.12);
-        }
-
-        :root[data-theme="dark"] .property-photos-count,
-        [data-theme="dark"] .property-photos-count {
-            background-color: rgba(178, 140, 103, 0.12);
-        }
-
         @media (max-width: 640px) {
 
             .property-gallery-grid,
@@ -191,21 +174,6 @@
                 </button>
 
                 {{--
-                <button type="button" class="control-pill theme-toggle-btn" id="themeToggleBtn"
-                    aria-label="Toggle Dark or Light Mode">
-                    <svg id="themeIconMoon" class="theme-icon" width="14" height="14" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    </svg>
-                    <svg id="themeIconSun" class="theme-icon hidden" width="14" height="14" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                        <circle cx="12" cy="12" r="5" />
-                        <path
-                            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-                    </svg>
-                    <span id="themeLabel" data-i18n="controls.darkMode">Dark</span>
-                </button>
-
                 <div class="lang-switch" role="group" aria-label="Language Switch">
                     <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
                     <span class="lang-divider" aria-hidden="true">|</span>

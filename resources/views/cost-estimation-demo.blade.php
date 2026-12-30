@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="light">
+<html lang="en" dir="ltr">
 
 <head>
     <meta charset="UTF-8">
@@ -50,19 +50,6 @@
                     <span id="dirToggleLabel" class="sr-only">LTR</span>
                 </div>
 
-                <button type="button" id="themeToggleBtn" class="utility-btn" aria-label="Toggle Dark or Light Mode">
-                    <svg id="themeIconMoon" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    </svg>
-                    <svg id="themeIconSun" class="sr-only" width="14" height="14" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                        <circle cx="12" cy="12" r="5" />
-                        <path
-                            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-                    </svg>
-                    <span id="themeToggleLabel" data-i18n="theme_dark">Dark</span>
-                </button>
                 --}}
             </div>
         </div>

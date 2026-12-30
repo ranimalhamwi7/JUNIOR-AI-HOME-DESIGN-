@@ -1,6 +1,6 @@
 /* ==========================================================================
    ARCHORA — Project Details Client Script
-   Handles Theme Toggle (with Moon/Sun icons), EN | عربي Switch,
+   Handles EN | عربي Switch,
    Mobile Menu Drawer, Vision Generation Button State, and
    On-Demand Backend Recommendations (Products, Companies, Engineers)
    ========================================================================== */
@@ -9,7 +9,6 @@
     'use strict';
 
     const STORAGE_KEYS = {
-        theme: 'archora_theme',
         lang: 'archora_lang',
     };
 
@@ -46,8 +45,6 @@
             'nav.aiConsultant': 'AI Consultant',
             'nav.createProject': 'Create Project',
             'controls.menu': 'Menu',
-            'controls.darkMode': 'Dark',
-            'controls.lightMode': 'Light',
             'page.titlePrefix': 'Project Details',
             'page.subtitle': 'Architectural specifications, rooms breakdown, vision generation, and tailored studio, product, and engineering recommendations.',
             'sec01.title': 'PROJECT OVERVIEW',
@@ -118,8 +115,6 @@
             'nav.aiConsultant': 'المستشار الذكي',
             'nav.createProject': 'إنشاء مشروع',
             'controls.menu': 'القائمة',
-            'controls.darkMode': 'داكن',
-            'controls.lightMode': 'فاتح',
             'page.titlePrefix': 'تفاصيل المشروع',
             'page.subtitle': 'المواصفات المعمارية، تفصيل الغرف، توليد الرؤية، وترشيحات المنتجات والشركات والمهندسين الملائمة لمشروعك.',
             'sec01.title': 'نظرة عامة على المشروع',
@@ -289,47 +284,6 @@
     }
 
     /* ----------------------------------------------------------------------
-       Theme Management (Light / Dark with Moon & Sun Icons)
-       ---------------------------------------------------------------------- */
-    function applyTheme(theme) {
-        const normalized = theme === 'dark' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', normalized);
-        localStorage.setItem(STORAGE_KEYS.theme, normalized);
-
-        const lang = getCurrentLang();
-        const labelEl = document.getElementById('themeLabel');
-        const moonIcon = document.getElementById('themeIconMoon');
-        const sunIcon = document.getElementById('themeIconSun');
-
-        if (labelEl) {
-            const key = normalized === 'dark' ? 'controls.lightMode' : 'controls.darkMode';
-            labelEl.textContent = TRANSLATIONS[lang][key] || TRANSLATIONS.en[key];
-        }
-
-        if (moonIcon && sunIcon) {
-            if (normalized === 'dark') {
-                moonIcon.classList.add('hidden');
-                sunIcon.classList.remove('hidden');
-            } else {
-                sunIcon.classList.add('hidden');
-                moonIcon.classList.remove('hidden');
-            }
-        }
-    }
-
-    function initTheme() {
-        applyTheme('light');
-
-        const toggleBtn = document.getElementById('themeToggleBtn');
-        if (toggleBtn) {
-            toggleBtn.addEventListener('click', () => {
-                const current = document.documentElement.getAttribute('data-theme');
-                applyTheme(current === 'dark' ? 'light' : 'dark');
-            });
-        }
-    }
-
-    /* ----------------------------------------------------------------------
        Language & RTL Switch (EN | عربي)
        ---------------------------------------------------------------------- */
     function rerenderLoadedRecommendations() {
@@ -361,8 +315,6 @@
             btn.classList.toggle('is-active', btn.getAttribute('data-lang') === normalized);
         });
 
-        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-        applyTheme(currentTheme);
         rerenderLoadedRecommendations();
     }
 
@@ -734,7 +686,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        initTheme();
         initLanguage();
         initMobileMenu();
         initGenerateDesignForm();

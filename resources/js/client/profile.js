@@ -1,7 +1,6 @@
 (function () {
     'use strict';
 
-    const THEME_KEY = 'archora_theme';
     const LANG_KEY = 'archora_lang';
     const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
     const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -16,8 +15,6 @@
             'nav.notifications': 'Notifications',
             'nav.profile': 'Profile',
             'header.breadcrumb': 'CLIENT SPACE / MY PROFILE',
-            'theme.dark': 'Dark',
-            'theme.light': 'Light',
             'overview.badge': 'CLIENT ACCOUNT',
             'overview.memberSince': 'Member Since',
             'actions.editProfile': 'Edit Profile',
@@ -58,8 +55,6 @@
             'nav.notifications': 'الإشعارات',
             'nav.profile': 'الملف الشخصي',
             'header.breadcrumb': 'مساحة العميل / ملفي الشخصي',
-            'theme.dark': 'داكن',
-            'theme.light': 'فاتح',
             'overview.badge': 'حساب عميل',
             'overview.memberSince': 'عضو منذ',
             'actions.editProfile': 'تعديل الملف',
@@ -99,17 +94,6 @@
         return document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
     }
 
-    function applyTheme(theme) {
-        const normalized = theme === 'dark' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', normalized);
-        localStorage.setItem(THEME_KEY, normalized);
-        const label = document.getElementById('themeToggleLabel');
-        const lang = getCurrentLang();
-        if (label) {
-            label.textContent = normalized === 'dark' ? I18N[lang]['theme.light'] : I18N[lang]['theme.dark'];
-        }
-    }
-
     function applyLang(lang) {
         const normalized = lang === 'ar' ? 'ar' : 'en';
         document.documentElement.setAttribute('lang', normalized);
@@ -126,7 +110,6 @@
             btn.classList.toggle('is-active', btn.dataset.lang === normalized);
         });
 
-        applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
     }
 
     function computeInitials(name) {
@@ -150,13 +133,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        applyTheme(localStorage.getItem(THEME_KEY) || 'light');
         applyLang(localStorage.getItem(LANG_KEY) || document.documentElement.getAttribute('lang') || 'en');
-
-        document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
-            const cur = document.documentElement.getAttribute('data-theme');
-            applyTheme(cur === 'dark' ? 'light' : 'dark');
-        });
 
         document.querySelectorAll('.lang-btn').forEach((btn) => {
             btn.addEventListener('click', () => applyLang(btn.dataset.lang));

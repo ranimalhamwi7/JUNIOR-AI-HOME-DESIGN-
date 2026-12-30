@@ -27,29 +27,6 @@
     --shadow-card: 0 10px 30px rgba(45, 42, 38, 0.04);
 }
 
-html[data-theme="dark"] {
-    --bg-ivory: #151412;
-    --bg-grid: rgba(233, 225, 214, 0.04);
-    --surface-card: #1D1B18;
-    --surface-beige: #272420;
-    --surface-soft: #221F1B;
-    --ink-primary: #F3EFE9;
-    --ink-secondary: #C7BEB3;
-    --ink-muted: #9A9186;
-    --border-hairline: #3A342D;
-    --border-subtle: #2C2722;
-    --accent-bronze: #8B6A46;
-    --accent-bronze-hover: #6E5235;
-    --accent-warm: #B28C67;
-    --success-text: #7EC090;
-    --success-bg: rgba(63, 102, 74, 0.18);
-    --error-text: #E2867E;
-    --error-bg: rgba(143, 59, 52, 0.2);
-    --info-text: #D7B48E;
-    --info-bg: rgba(139, 106, 70, 0.18);
-    --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.35);
-}
-
 html {
     scroll-behavior: smooth;
 }
@@ -597,10 +574,6 @@ textarea#prompt::placeholder {
     background: var(--surface-card);
     border: 1px solid var(--border-hairline);
     padding: 6px 12px;
-}
-
-html[data-theme="dark"] .dossier-tag {
-    color: var(--accent-warm);
 }
 
 .dossier-body {

@@ -15,23 +15,6 @@
     --eng-shadow-hover: 0 18px 36px -22px rgba(41, 40, 36, 0.36);
 }
 
-html[data-theme="dark"] {
-    --eng-bg: #15120F;
-    --eng-surface: #1F1B17;
-    --eng-surface-soft: #27221D;
-    --eng-placeholder: #2B241E;
-    --eng-border: #362E26;
-    --eng-border-strong: #4E4135;
-    --eng-ink: #F5EFE8;
-    --eng-muted: #A69684;
-    --eng-accent: #C49B72;
-    --eng-accent-dark: #E0BD98;
-    --eng-btn-bg: #E6CEB4;
-    --eng-btn-ink: #15120F;
-    --eng-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.72);
-    --eng-shadow-hover: 0 22px 44px -22px rgba(0, 0, 0, 0.85);
-}
-
 .eng-filter-bar {
     display: grid;
     grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(170px, 1fr)) auto;

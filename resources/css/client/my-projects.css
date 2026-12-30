@@ -45,45 +45,6 @@
   --transition: all 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-theme="dark"] {
-  --bg-page: #151311;
-  --bg-header: rgba(21, 19, 17, 0.94);
-  --bg-card: #1F1C19;
-  --bg-field: #24201C;
-  --bg-tile: #25221E;
-  --beige: #2E2924;
-  --beige-soft: rgba(178, 140, 103, 0.12);
-  --champagne: #2B2520;
-  --stone: #3B352F;
-  --charcoal: #F4EFE8;
-  --btn-dark: #6D5038;
-  --btn-dark-hover: #856347;
-  --btn-primary-bg: #6D5038;
-  --btn-primary-hover: #856347;
-  --btn-primary-fg: #FFFFFF;
-  --bronze: #C49B74;
-  --bronze-dark: #D3AD88;
-  --bronze-soft: rgba(196, 155, 116, 0.16);
-  --bronze-ring: rgba(196, 155, 116, 0.28);
-  --muted: #B8A694;
-  --grid-line: rgba(178, 140, 103, 0.08);
-
-  --status-completed-bg: rgba(74, 124, 82, 0.22);
-  --status-completed-border: rgba(120, 176, 129, 0.35);
-  --status-completed-fg: #A8D5AE;
-
-  --status-progress-bg: rgba(196, 155, 116, 0.2);
-  --status-progress-border: rgba(196, 155, 116, 0.38);
-  --status-progress-fg: #E3BF96;
-
-  --status-pending-bg: rgba(184, 166, 148, 0.15);
-  --status-pending-border: rgba(184, 166, 148, 0.3);
-  --status-pending-fg: #CFC2B4;
-
-  --shadow-atelier: 0 20px 50px -20px rgba(0, 0, 0, 0.55);
-  --shadow-hover: 0 18px 38px -12px rgba(0, 0, 0, 0.65);
-}
-
 *,
 *::before,
 *::after {
@@ -926,12 +887,6 @@ html[dir="rtl"] .btn-view-details:hover .btn-arrow {
   padding: 3.1rem 1.75rem;
   text-align: center;
   box-shadow: 0 18px 42px -24px rgba(74, 53, 37, 0.16), 0 0 0 1px rgba(178, 140, 103, 0.12);
-}
-
-html[data-theme="dark"] .empty-portfolio-box {
-  border-color: #4E443B;
-  border-top-color: var(--bronze);
-  box-shadow: 0 18px 42px -22px rgba(0, 0, 0, 0.55);
 }
 
 .empty-eyebrow {

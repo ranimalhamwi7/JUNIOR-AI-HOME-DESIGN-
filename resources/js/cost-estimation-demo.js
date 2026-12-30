@@ -3,8 +3,6 @@ const UI_TEXT = {
         page_title: 'Cost Estimation | ARCHORA',
         brand_subtitle: 'Atelier & AI Spatial Consultation',
         nav_home: 'Home',
-        theme_dark: 'Dark',
-        theme_light: 'Light',
         meta_coordinate: 'COST ESTIMATION // ARCHITECTURAL PRICING INTELLIGENCE',
         meta_ref: 'DOSSIER REF: ARC-EST-2026',
         meta_mode: 'AI COST STUDIO',
@@ -66,8 +64,6 @@ const UI_TEXT = {
         page_title: 'تقدير التكاليف | أركورا (ARCHORA)',
         brand_subtitle: 'مرسم التصميم والاستشارة المكانية بالذكاء الاصطناعي',
         nav_home: 'الرئيسية',
-        theme_dark: 'داكن',
-        theme_light: 'فاتح',
         meta_coordinate: 'تقدير التكاليف // منظومة التسعير المعماري الذكية',
         meta_ref: 'مرجع الملف: ARC-EST-2026',
         meta_mode: 'استوديو التكاليف الذكي',
@@ -147,8 +143,6 @@ const ARABIC_UNITS = {
 
 
 let currentLang = localStorage.getItem('archora_lang') === 'ar' ? 'ar' : 'en';
-
-let currentTheme = 'light';
 
 let lastEstimationData = null;
 
@@ -269,64 +263,11 @@ function applyLanguage(lang) {
 }
 
 
-// Apply Theme
-
-function applyTheme(theme) {
-
-    currentTheme = theme === 'dark' ? 'dark' : 'light';
-
-    const isDark = currentTheme === 'dark';
-
-    const dict = getDict();
-
-
-    localStorage.setItem('archora_theme', currentTheme);
-
-    document.documentElement.setAttribute('data-theme', currentTheme);
-
-
-    const label = document.getElementById('themeToggleLabel');
-
-    const moon = document.getElementById('themeIconMoon');
-
-    const sun = document.getElementById('themeIconSun');
-
-
-    if (label) {
-
-        label.textContent = isDark ? dict.theme_light : dict.theme_dark;
-
-    }
-
-
-    if (moon) {
-
-        moon.classList.toggle('sr-only', isDark);
-
-    }
-
-
-    if (sun) {
-
-        sun.classList.toggle('sr-only', !isDark);
-
-    }
-
-}
-
-
-// Language and Theme Events
+// Language Events
 
 document.getElementById('langSwitchEn')?.addEventListener('click', () => applyLanguage('en'));
 
 document.getElementById('langSwitchAr')?.addEventListener('click', () => applyLanguage('ar'));
-
-document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
-
-    applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
-
-});
-
 
 // Elements
 
@@ -868,5 +809,3 @@ form.addEventListener('submit', async function (event) {
 // Initial Setup
 
 applyLanguage(currentLang);
-
-applyTheme(currentTheme);

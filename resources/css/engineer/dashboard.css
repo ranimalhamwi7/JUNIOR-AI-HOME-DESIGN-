@@ -14,22 +14,6 @@
     --eng-border: #E7E1D8;
 }
 
-html[data-theme="dark"] {
-    --eng-ivory: #15120F;
-    --eng-beige: #1F1B17;
-    --eng-active-pill: #352B22;
-    --eng-sand: #4E4135;
-    --eng-brown: #B28C67;
-    --eng-brown-ink: #F5EFE8;
-    --eng-brown-hover: #C49B72;
-    --eng-charcoal: #F5EFE8;
-    --eng-taupe: #B0A08E;
-    --eng-muted: #A69684;
-    --eng-surface: #1F1B17;
-    --eng-footer-bg: #1A1612;
-    --eng-border: #362E26;
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 
 .eng-body {

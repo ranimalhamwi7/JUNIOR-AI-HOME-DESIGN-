@@ -2,7 +2,6 @@
     'use strict';
 
     const STORAGE_KEYS = {
-        theme: 'archora_theme',
         lang: 'archora_lang',
     };
 
@@ -77,24 +76,6 @@
         },
     };
 
-    function applyTheme(theme) {
-        const normalized = theme === 'dark' ? 'dark' : 'light';
-        document.documentElement.setAttribute('data-theme', normalized);
-        localStorage.setItem(STORAGE_KEYS.theme, normalized);
-
-        const sunIcon = document.getElementById('themeIconSun');
-        const moonIcon = document.getElementById('themeIconMoon');
-        if (sunIcon && moonIcon) {
-            if (normalized === 'dark') {
-                sunIcon.classList.add('hidden');
-                moonIcon.classList.remove('hidden');
-            } else {
-                moonIcon.classList.add('hidden');
-                sunIcon.classList.remove('hidden');
-            }
-        }
-    }
-
     function applyLanguage(lang) {
         const normalized = lang === 'ar' ? 'ar' : 'en';
         document.documentElement.setAttribute('lang', normalized);
@@ -125,16 +106,6 @@
     }
 
     function initHeaderControls() {
-        applyTheme('light');
-
-        const themeBtn = document.getElementById('themeToggleBtn');
-        if (themeBtn) {
-            themeBtn.addEventListener('click', () => {
-                const current = document.documentElement.getAttribute('data-theme');
-                applyTheme(current === 'dark' ? 'light' : 'dark');
-            });
-        }
-
         const savedLang = localStorage.getItem(STORAGE_KEYS.lang);
         applyLanguage(savedLang || document.documentElement.getAttribute('lang') || 'en');
 

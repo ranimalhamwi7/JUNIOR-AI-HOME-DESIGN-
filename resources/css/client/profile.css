@@ -18,31 +18,6 @@
     --profile-shadow: 0 10px 28px -22px rgba(91, 56, 41, 0.28);
 }
 
-html[data-theme="dark"] {
-    --profile-card-bg: #1F1B17;
-    --profile-soft-bg: #27221D;
-    --profile-champagne-bg: #352B22;
-    --profile-border: #362E26;
-    --profile-stone: #4E4135;
-    --profile-ink: #F5EFE8;
-    --profile-brown: #E6CEB4;
-    --profile-muted: #A69684;
-    --profile-accent: #C49B72;
-    --profile-accent-dark: #A67E58;
-    --profile-danger-bg: #2D1817;
-    --profile-danger-border: #6A3532;
-    --profile-danger-ink: #F2A8A3;
-    --profile-success-bg: #17271D;
-    --profile-success-border: #325C41;
-    --profile-success-ink: #9ED6B2;
-    --profile-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.75);
-}
-
-html[data-theme="dark"] body {
-    background-color: #15120F;
-    color: var(--profile-ink);
-}
-
 .profile-workspace {
     width: 100%;
     display: flex;
@@ -79,17 +54,6 @@ html[data-theme="dark"] body {
 .lang-btn.is-active {
     background: var(--profile-brown);
     color: #FFFFFF;
-}
-
-.theme-toggle-btn {
-    border: 1px solid var(--profile-stone);
-    background: var(--profile-soft-bg);
-    color: var(--profile-brown);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
 }
 
 .avatar-circle {

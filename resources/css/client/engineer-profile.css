@@ -20,28 +20,6 @@
     --ep-success-ink: #245B3A;
 }
 
-html[data-theme="dark"] {
-    --ep-bg: #15120F;
-    --ep-surface: #1F1B17;
-    --ep-surface-soft: #27221D;
-    --ep-placeholder: #2B241E;
-    --ep-border: #362E26;
-    --ep-border-strong: #4E4135;
-    --ep-ink: #F5EFE8;
-    --ep-muted: #B0A08E;
-    --ep-accent: #C49B72;
-    --ep-accent-dark: #E0BD98;
-    --ep-btn-bg: #E6CEB4;
-    --ep-btn-ink: #15120F;
-    --ep-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.78);
-    --ep-danger-bg: #321F1C;
-    --ep-danger-border: #6B3B33;
-    --ep-danger-ink: #F5C2BA;
-    --ep-success-bg: #1D2E24;
-    --ep-success-border: #355C45;
-    --ep-success-ink: #BBE0C9;
-}
-
 .eng-profile-page {
     display: flex;
     flex-direction: column;

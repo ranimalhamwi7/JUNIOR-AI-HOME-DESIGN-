@@ -197,9 +197,6 @@
             <button type="button" class="lang-btn" data-lang="en">EN</button>
             <button type="button" class="lang-btn" data-lang="ar">AR</button>
         </div>
-        <button type="button" class="theme-toggle-btn" id="themeToggleBtn">
-            <span id="themeToggleLabel" data-i18n="theme.dark">Dark</span>
-        </button>
     </x-slot:headerActions>
 
     <div class="profile-workspace" data-profile-update-url="{{ route('client.profile') }}"

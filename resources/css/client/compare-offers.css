@@ -20,28 +20,6 @@
     --cmp-bad-ink: #9E2A2B;
 }
 
-html[data-theme="dark"] {
-    --cmp-surface: #1F1B17;
-    --cmp-surface-soft: #27221D;
-    --cmp-champagne: #352B22;
-    --cmp-border: #362E26;
-    --cmp-stone: #4E4135;
-    --cmp-ink: #F5EFE8;
-    --cmp-brown: #E6CEB4;
-    --cmp-muted: #A69684;
-    --cmp-accent-dark: #A67E58;
-    --cmp-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.75);
-    --cmp-ok-bg: #17271D;
-    --cmp-ok-border: #325C41;
-    --cmp-ok-ink: #9ED6B2;
-    --cmp-warn-bg: #2A2116;
-    --cmp-warn-border: #69502F;
-    --cmp-warn-ink: #E5C089;
-    --cmp-bad-bg: #2D1817;
-    --cmp-bad-border: #6A3532;
-    --cmp-bad-ink: #F2A8A3;
-}
-
 .compare-workspace {
     display: flex;
     flex-direction: column;
@@ -195,10 +173,6 @@ html[data-theme="dark"] {
 .compare-btn--primary {
     background: var(--cmp-brown);
     color: #FFFFFF;
-}
-
-html[data-theme="dark"] .compare-btn--primary {
-    color: #15120F;
 }
 
 .compare-btn--secondary {

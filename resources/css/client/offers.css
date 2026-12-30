@@ -22,30 +22,6 @@
     --offers-bad-ink: #9E2A2B;
 }
 
-html[data-theme="dark"] {
-    --offers-bg: #15120F;
-    --offers-surface: #1F1B17;
-    --offers-surface-soft: #27221D;
-    --offers-champagne: #352B22;
-    --offers-border: #362E26;
-    --offers-stone: #4E4135;
-    --offers-ink: #F5EFE8;
-    --offers-brown: #E6CEB4;
-    --offers-muted: #A69684;
-    --offers-accent: #C49B72;
-    --offers-accent-dark: #A67E58;
-    --offers-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.75);
-    --offers-ok-bg: #17271D;
-    --offers-ok-border: #325C41;
-    --offers-ok-ink: #9ED6B2;
-    --offers-warn-bg: #2A2116;
-    --offers-warn-border: #69502F;
-    --offers-warn-ink: #E5C089;
-    --offers-bad-bg: #2D1817;
-    --offers-bad-border: #6A3532;
-    --offers-bad-ink: #F2A8A3;
-}
-
 .offers-workspace {
     display: flex;
     flex-direction: column;
@@ -378,10 +354,6 @@ html[data-theme="dark"] {
 .offers-btn--primary {
     background: var(--offers-brown);
     color: #FFFFFF;
-}
-
-html[data-theme="dark"] .offers-btn--primary {
-    color: #15120F;
 }
 
 .offers-btn--secondary {

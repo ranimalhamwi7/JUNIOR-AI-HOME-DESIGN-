@@ -20,8 +20,6 @@ const I18N_DICTIONARY = {
   en: {
     page_title: 'ARCHORA — Create Project | Architectural Consultation',
     brand_subtitle: 'Atelier & AI Spatial Consultation',
-    theme_dark: 'Dark',
-    theme_light: 'Light',
     dir_toggle_rtl: 'RTL',
     dir_toggle_ltr: 'LTR',
     dossier_ref: 'DOSSIER REF: ARC-2026-84',
@@ -262,8 +260,6 @@ const I18N_DICTIONARY = {
   ar: {
     page_title: 'أركورا (ARCHORA) — إنشاء مشروع | الاستشارة المعمارية',
     brand_subtitle: 'مرسم التصميم والاستشارة المكانية بالذكاء الاصطناعي',
-    theme_dark: 'داكن',
-    theme_light: 'فاتح',
     dir_toggle_rtl: 'RTL',
     dir_toggle_ltr: 'LTR',
     dossier_ref: 'مرجع الملف: ARC-2026-84',
@@ -807,7 +803,6 @@ function syncRoomsArrayWithCount(rawCount) {
 const initialLang = getInitialLang();
 
 const projectState = {
-  theme: 'light',
   lang: initialLang,
   dir: initialLang === 'ar' ? 'rtl' : 'ltr',
   currentStep: 1,
@@ -837,31 +832,8 @@ let leafletMap = null;
 let leafletMarker = null;
 
 // =========================================================================
-// DARK / LIGHT MODE, LANGUAGE SWITCH (EN | عربي) & STEPPER CONTROLLERS
+// LANGUAGE SWITCH (EN | عربي) & STEPPER CONTROLLERS
 // =========================================================================
-
-function applyTheme(theme) {
-  projectState.theme = theme === 'dark' ? 'dark' : 'light';
-  localStorage.setItem('archora_theme', projectState.theme);
-  document.documentElement.setAttribute('data-theme', projectState.theme);
-
-  const label = document.getElementById('themeToggleLabel');
-  const moon = document.getElementById('themeIconMoon');
-  const sun = document.getElementById('themeIconSun');
-  const btn = document.getElementById('themeToggleBtn');
-
-  if (projectState.theme === 'dark') {
-    if (label) label.textContent = t('theme_light');
-    moon?.classList.add('hidden');
-    sun?.classList.remove('hidden');
-    btn?.classList.add('is-active');
-  } else {
-    if (label) label.textContent = t('theme_dark');
-    moon?.classList.remove('hidden');
-    sun?.classList.add('hidden');
-    btn?.classList.remove('is-active');
-  }
-}
 
 function applyStaticTranslations() {
   const dict = I18N_DICTIONARY[projectState.lang] || I18N_DICTIONARY.en;
@@ -889,7 +861,6 @@ function applyStaticTranslations() {
     }
   });
 
-  applyTheme(projectState.theme);
 }
 
 function applyLanguage(lang) {
@@ -2696,11 +2667,6 @@ function attachStepListeners() {
 
 document.addEventListener('DOMContentLoaded', () => {
   applyLanguage(projectState.lang);
-  applyTheme(projectState.theme);
-
-  document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
-    applyTheme(projectState.theme === 'dark' ? 'light' : 'dark');
-  });
 
   document.getElementById('dirToggleBtn')?.addEventListener('click', () => {
     applyLanguage(projectState.lang === 'ar' ? 'en' : 'ar');
