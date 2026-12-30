@@ -35,7 +35,7 @@
         x-init="init()"
         @dashboard:section-changed.window="activeSection = $event.detail.section"
         @dashboard:refresh.window="loadDashboardData()"
-        class="space-y-7 lg:space-y-8"
+        class="client-dashboard space-y-7 lg:space-y-8"
     >
         {{-- Welcome Banner --}}
         <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 sm:p-7 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
@@ -45,7 +45,7 @@
                     <span>ARCHORA Client Workspace</span>
                 </span>
                 <h2 class="text-xl sm:text-2xl font-semibold leading-tight text-[#2D2A26]" style="font-family: 'Playfair Display', 'Inter', serif;">
-                    Welcome back, <span x-text="profile.name"></span>
+                    Welcome back, <span dir="auto" x-text="profile.name"></span>
                 </h2>
                 <p class="max-w-2xl text-sm leading-relaxed text-[#6E675F]">
                     Shape your home project, follow its progress, and review estimates and company offers.
@@ -62,7 +62,7 @@
                     <template x-if="profile.city">
                         <span class="inline-flex items-center gap-1.5 text-xs text-[#7A736B]">
                             <x-dashboard-icon name="map-pin" class="h-3.5 w-3.5" />
-                            <span>Based in <strong class="font-medium text-[#4A443E]" x-text="profile.city"></strong></span>
+                            <span>Based in <strong dir="auto" class="font-medium text-[#4A443E]" x-text="profile.city"></strong></span>
                         </span>
                     </template>
                 </div>
@@ -77,7 +77,7 @@
                     : 'bg-[#F2F8F4] border-[#B7DEC4] text-[#1E6638]'"
                 class="rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-center justify-between"
             >
-                <span x-text="feedbackMessage"></span>
+                <span dir="auto" x-text="feedbackMessage"></span>
                 <button type="button" @click="feedbackMessage = ''" class="font-semibold underline ms-4">Dismiss</button>
             </div>
         </template>
@@ -88,11 +88,12 @@
                 class="rounded-xl border border-[#E6B8B2] bg-[#FDF2F0] px-4 py-3 text-xs sm:text-sm text-[#9E2A2B] flex flex-wrap items-center justify-between gap-3"
             >
                 <div class="min-w-0 flex-1 space-y-2">
-                    <p x-text="errorMessage"></p>
-                    <div class="flex flex-wrap gap-2" x-show="failedResources.length > 0">
+                    <p dir="auto" x-text="errorMessage"></p>
+                    <div class="flex flex-wrap gap-2" x-show="failedResources.length > 0" x-cloak>
                         <template x-for="resource in failedResources" :key="resource">
                             <span
                                 class="rounded-full border border-[#E6B8B2] bg-white/70 px-2.5 py-1 text-[11px] font-medium text-[#7F2828]"
+                                dir="auto"
                                 x-text="resource"
                             ></span>
                         </template>
@@ -147,14 +148,18 @@
                     @if ($tabKey === 'notifications')
                         <span
                             x-show="unreadNotificationsCount > 0"
+                            x-cloak
                             x-text="unreadNotificationsCount"
+                            dir="ltr"
                             class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#B28C67] text-white"
                             style="display: none;"
                         ></span>
                     @elseif ($tabKey === 'messages')
                         <span
                             x-show="unreadMessagesCount > 0"
+                            x-cloak
                             x-text="unreadMessagesCount"
+                            dir="ltr"
                             class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#B28C67] text-white"
                             style="display: none;"
                         ></span>
@@ -164,12 +169,12 @@
         </div>
 
         {{-- Loading Indicator --}}
-        <div x-show="loading" class="rounded-xl bg-white border border-[#E9E1D6] p-6 text-center text-xs sm:text-sm text-[#7A736B] shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
+        <div x-show="loading" x-cloak class="rounded-xl bg-white border border-[#E9E1D6] p-6 text-center text-xs sm:text-sm text-[#7A736B] shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
             <span x-text="initialLoadComplete ? 'Refreshing your workspace data...' : 'Loading your workspace data...'"></span>
         </div>
 
         {{-- ==================== 1. OVERVIEW ==================== --}}
-        <section x-show="activeSection === 'overview' && initialLoadComplete" class="space-y-6">
+        <section x-show="activeSection === 'overview' && initialLoadComplete" x-cloak class="space-y-6">
             {{-- KPI Cards --}}
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <button
@@ -181,7 +186,7 @@
                         <x-dashboard-icon name="house" class="h-4 w-4" />
                         Registered Houses
                     </p>
-                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.houses ? houses.length : '—'"></p>
+                    <p dir="ltr" class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.houses ? houses.length : '—'"></p>
                     <p class="mt-1 text-xs text-[#8A8279]">Properties added to your account</p>
                 </button>
 
@@ -194,9 +199,9 @@
                         <x-dashboard-icon name="drafting-compass" class="h-4 w-4" />
                         Design &amp; Renovation Projects
                     </p>
-                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.projects ? projects.length : '—'"></p>
+                    <p dir="ltr" class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.projects ? projects.length : '—'"></p>
                     <p class="mt-1 text-xs text-[#8A8279]">
-                        <span x-text="resourceHasLoaded.designs ? designs.length : '—'"></span> designs · <span x-text="resourceHasLoaded.costEstimations ? costEstimations.length : '—'"></span> estimates
+                        <span dir="ltr" x-text="resourceHasLoaded.designs ? designs.length : '—'"></span> designs · <span dir="ltr" x-text="resourceHasLoaded.costEstimations ? costEstimations.length : '—'"></span> estimates
                     </p>
                 </button>
 
@@ -209,9 +214,9 @@
                         <x-dashboard-icon name="handshake" class="h-4 w-4" />
                         Project Requests
                     </p>
-                    <p class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.proposals ? proposals.length : '—'"></p>
+                    <p dir="ltr" class="mt-2 text-2xl font-bold text-[#2D2A26]" x-text="resourceHasLoaded.proposals ? proposals.length : '—'"></p>
                     <p class="mt-1 text-xs text-[#8A8279]">
-                        <span x-text="resourceHasLoaded.proposals ? totalCompanyOffers : '—'"></span> company offers received
+                        <span dir="ltr" x-text="resourceHasLoaded.proposals ? totalCompanyOffers : '—'"></span> company offers received
                     </p>
                 </button>
 
@@ -225,11 +230,12 @@
                         Unread Updates
                     </p>
                     <p
+                        dir="ltr"
                         class="mt-2 text-2xl font-bold text-[#2D2A26]"
                         x-text="resourceHasLoaded.unreadNotifications && resourceHasLoaded.unreadMessages ? unreadNotificationsCount + unreadMessagesCount : '—'"
                     ></p>
                     <p class="mt-1 text-xs text-[#8A8279]">
-                        <span x-text="resourceHasLoaded.unreadNotifications ? unreadNotificationsCount : '—'"></span> notifications · <span x-text="resourceHasLoaded.unreadMessages ? unreadMessagesCount : '—'"></span> messages
+                        <span dir="ltr" x-text="resourceHasLoaded.unreadNotifications ? unreadNotificationsCount : '—'"></span> notifications · <span dir="ltr" x-text="resourceHasLoaded.unreadMessages ? unreadMessagesCount : '—'"></span> messages
                     </p>
                 </button>
             </div>
@@ -250,28 +256,28 @@
                     <dl class="space-y-3 text-xs sm:text-sm">
                         <div class="flex items-center justify-between gap-4">
                             <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="user" class="h-3.5 w-3.5" />Full Name</dt>
-                            <dd class="font-semibold text-[#2D2A26]" x-text="profile.name || '—'"></dd>
+                            <dd dir="auto" class="font-semibold text-[#2D2A26]" x-text="profile.name || '—'"></dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="mail" class="h-3.5 w-3.5" />Email</dt>
-                            <dd class="font-medium text-[#2D2A26] truncate" x-text="profile.email || '—'"></dd>
+                            <dd dir="ltr" class="font-medium text-[#2D2A26] truncate" x-text="profile.email || '—'"></dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="phone" class="h-3.5 w-3.5" />Phone</dt>
-                            <dd class="font-medium text-[#2D2A26]" x-text="profile.phone || 'Not provided'"></dd>
+                            <dd dir="ltr" class="font-medium text-[#2D2A26]" x-text="profile.phone || 'Not provided'"></dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="map-pin" class="h-3.5 w-3.5" />City</dt>
-                            <dd class="font-medium text-[#2D2A26]" x-text="profile.city || 'Not specified'"></dd>
+                            <dd dir="auto" class="font-medium text-[#2D2A26]" x-text="profile.city || 'Not specified'"></dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <dt class="inline-flex items-center gap-2 text-[#7A736B]"><x-dashboard-icon name="star" class="h-3.5 w-3.5" />Preferred Style</dt>
-                            <dd class="font-medium text-[#2D2A26] capitalize" x-text="profile.preferred_style || 'Not specified'"></dd>
+                            <dd dir="auto" class="font-medium text-[#2D2A26] capitalize" x-text="profile.preferred_style || 'Not specified'"></dd>
                         </div>
                     </dl>
-                    <p class="inline-flex items-center rounded-full border border-[#E7E1D8] bg-[#FAF8F5] px-3 py-1 text-[11px] font-medium text-[#7A736B]">
-                        Profile editing coming soon.
-                    </p>
+                    <a href="{{ route('client.profile') }}" class="inline-flex items-center rounded-full border border-[#E7E1D8] bg-[#FAF8F5] px-3 py-1 text-[11px] font-semibold text-[#7A736B] transition hover:text-[#8C6846] hover:underline">
+                        Manage profile
+                    </a>
                 </div>
 
                 <div class="lg:col-span-2 rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
@@ -305,7 +311,7 @@
                         </div>
                     </template>
 
-                    <div x-show="projects.length > 0" class="space-y-3">
+                    <div x-show="projects.length > 0" x-cloak class="space-y-3">
                         <template x-for="project in projects.slice(0, 3)" :key="project.project_id">
                             <a
                                 :href="'/projects/' + encodeURIComponent(project.project_id)"
@@ -315,23 +321,25 @@
                                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div class="space-y-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="min-w-0 break-words [overflow-wrap:anywhere] text-sm font-bold text-[#2D2A26]" x-text="project.project_goal || formatLabel(project.service_type) || 'Home Project'"></span>
+                                        <span dir="auto" class="min-w-0 break-words [overflow-wrap:anywhere] text-sm font-bold text-[#2D2A26]" x-text="project.project_goal || formatLabel(project.service_type) || 'Home Project'"></span>
                                         <span
                                             x-show="project.status"
+                                            x-cloak
                                             class="whitespace-nowrap text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white border border-[#E7E1D8] text-[#4A443E] capitalize"
+                                            dir="auto"
                                             x-text="formatLabel(project.status)"
                                         ></span>
                                     </div>
                                     <p class="text-xs text-[#7A736B]">
-                                        <span x-text="formatLabel(project.service_type) || 'General service'"></span>
+                                        <span dir="auto" x-text="formatLabel(project.service_type) || 'General service'"></span>
                                         <template x-if="project.house">
-                                            <span> · <span x-text="project.house.city || project.house.address || 'Linked property'"></span></span>
+                                            <span> · <span dir="auto" x-text="project.house.city || project.house.address || 'Linked property'"></span></span>
                                         </template>
                                     </p>
                                 </div>
                                 <div class="text-start sm:text-end shrink-0">
                                     <p class="text-[11px] text-[#7A736B]">Estimated Budget</p>
-                                    <p class="text-sm font-bold text-[#2D2A26]" x-text="formatAmount(project.budget)"></p>
+                                    <p dir="ltr" class="text-sm font-bold text-[#2D2A26]" x-text="formatAmount(project.budget)"></p>
                                 </div>
                                 </div>
                             </a>
@@ -342,7 +350,7 @@
         </section>
 
         {{-- ==================== 2. MY HOUSES ==================== --}}
-        <section x-show="activeSection === 'houses' && initialLoadComplete" class="space-y-4" style="display: none;">
+        <section x-show="activeSection === 'houses' && initialLoadComplete" x-cloak class="space-y-4" style="display: none;">
             <div>
                 <h2 class="text-base font-bold text-[#2D2A26]">My Houses</h2>
                 <p class="text-xs text-[#7A736B]">Your registered properties, room layouts, finishing status, and architectural preferences.</p>
@@ -364,26 +372,31 @@
                 </div>
             </template>
 
-            <div x-show="houses.length > 0" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div x-show="houses.length > 0" x-cloak class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                 <template x-for="house in houses" :key="house.house_id">
                     <article class="rounded-xl bg-white border border-[#E9E1D6] p-5 flex flex-col justify-between space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                         <div class="space-y-3">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="break-words [overflow-wrap:anywhere] text-sm font-bold text-[#2D2A26]" x-text="house.address || house.location || 'Registered Property'"></h3>
+                                    <h3 dir="auto" class="break-words [overflow-wrap:anywhere] text-sm font-bold text-[#2D2A26]" x-text="house.address || house.location || 'Registered Property'"></h3>
                                     <p
                                         x-show="house.city && house.city !== (house.address || house.location)"
+                                        x-cloak
                                         class="break-words [overflow-wrap:anywhere] text-xs text-[#7A736B]"
+                                        dir="auto"
                                         x-text="house.city"
                                     ></p>
                                     <p
                                         x-show="!house.city && !house.address && !house.location"
+                                        x-cloak
                                         class="text-xs text-[#7A736B]"
                                     >Location not specified</p>
                                 </div>
                                 <span
                                     x-show="house.finishing_status"
+                                    x-cloak
                                     class="whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize shrink-0"
+                                    dir="auto"
                                     x-text="formatLabel(house.finishing_status)"
                                 ></span>
                             </div>
@@ -391,15 +404,15 @@
                             <div class="grid grid-cols-3 gap-2 rounded-xl bg-[#FAF8F5] p-3 text-xs border border-[#EFECE6]">
                                 <div>
                                     <span class="block text-[#8A8279]">Area</span>
-                                    <span class="break-words font-semibold text-[#2D2A26]" x-text="house.area ? house.area + ' m²' : '—'"></span>
+                                    <span dir="ltr" class="break-words font-semibold text-[#2D2A26]" x-text="house.area ? house.area + ' m²' : '—'"></span>
                                 </div>
                                 <div>
                                     <span class="block text-[#8A8279]">Rooms</span>
-                                    <span class="font-semibold text-[#2D2A26]" x-text="house.number_of_rooms ?? '—'"></span>
+                                    <span dir="ltr" class="font-semibold text-[#2D2A26]" x-text="house.number_of_rooms ?? '—'"></span>
                                 </div>
                                 <div>
                                     <span class="block text-[#8A8279]">Style</span>
-                                    <span class="break-words font-semibold text-[#2D2A26] capitalize" x-text="formatLabel(house.preferred_style) || '—'"></span>
+                                    <span dir="auto" class="break-words font-semibold text-[#2D2A26] capitalize" x-text="formatLabel(house.preferred_style) || '—'"></span>
                                 </div>
                             </div>
                         </div>
@@ -407,15 +420,15 @@
                         <dl class="pt-2 border-t border-[#EFECE6] space-y-1.5 text-xs text-[#5C554E]">
                             <div class="flex justify-between gap-3">
                                 <dt class="shrink-0 text-[#8A8279]">Condition</dt>
-                                <dd class="min-w-0 overflow-hidden break-words text-end font-medium text-[#2D2A26] capitalize" x-text="formatLabel(house.property_condition || house.house_condition) || '—'"></dd>
+                                <dd dir="auto" class="min-w-0 overflow-hidden break-words text-end font-medium text-[#2D2A26] capitalize" x-text="formatLabel(house.property_condition || house.house_condition) || '—'"></dd>
                             </div>
                             <div class="flex justify-between gap-3">
                                 <dt class="shrink-0 text-[#8A8279]">Flooring</dt>
-                                <dd class="min-w-0 overflow-hidden break-words text-end font-medium text-[#2D2A26]" x-text="house.floor_type || '—'"></dd>
+                                <dd dir="auto" class="min-w-0 overflow-hidden break-words text-end font-medium text-[#2D2A26]" x-text="house.floor_type || '—'"></dd>
                             </div>
                             <div class="flex justify-between gap-3">
                                 <dt class="shrink-0 text-[#8A8279]">Orientation</dt>
-                                <dd class="min-w-0 overflow-hidden break-words text-end font-medium text-[#2D2A26]" x-text="house.house_direction || '—'"></dd>
+                                <dd dir="auto" class="min-w-0 overflow-hidden break-words text-end font-medium text-[#2D2A26]" x-text="house.house_direction || '—'"></dd>
                             </div>
                         </dl>
                     </article>
@@ -424,7 +437,7 @@
         </section>
 
         {{-- ==================== 3. PROJECTS, DESIGNS & COST ESTIMATIONS ==================== --}}
-        <section x-show="activeSection === 'projects' && initialLoadComplete" class="space-y-6" style="display: none;">
+        <section x-show="activeSection === 'projects' && initialLoadComplete" x-cloak class="space-y-6" style="display: none;">
             {{-- Projects List --}}
             <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                 <div>
@@ -445,7 +458,7 @@
                     </div>
                 </template>
 
-                <div x-show="projects.length > 0" class="overflow-x-auto">
+                <div x-show="projects.length > 0" x-cloak class="overflow-x-auto">
                     <table class="w-full text-start border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="border-b border-[#E7E1D8] text-[#7A736B] text-xs">
@@ -461,13 +474,13 @@
                             <template x-for="project in projects" :key="project.project_id">
                                 <tr>
                                     <td class="max-w-[18rem] overflow-hidden py-3.5 pe-4 font-semibold text-[#2D2A26]">
-                                        <span class="block max-w-full overflow-hidden break-words [overflow-wrap:anywhere]" x-text="project.project_goal || 'Untitled Project'"></span>
+                                        <span dir="auto" class="block max-w-full overflow-hidden break-words [overflow-wrap:anywhere]" x-text="project.project_goal || 'Untitled Project'"></span>
                                     </td>
-                                    <td class="py-3.5 px-4 text-[#5C554E] capitalize" x-text="formatLabel(project.service_type) || '—'"></td>
-                                    <td class="py-3.5 px-4 text-[#5C554E]" x-text="project.house ? (project.house.address || project.house.city || 'Property') : '—'"></td>
-                                    <td class="py-3.5 px-4 font-semibold text-[#2D2A26]" x-text="formatAmount(project.budget)"></td>
+                                    <td dir="auto" class="py-3.5 px-4 text-[#5C554E] capitalize" x-text="formatLabel(project.service_type) || '—'"></td>
+                                    <td dir="auto" class="py-3.5 px-4 text-[#5C554E]" x-text="project.house ? (project.house.address || project.house.city || 'Property') : '—'"></td>
+                                    <td dir="ltr" class="py-3.5 px-4 font-semibold text-[#2D2A26]" x-text="formatAmount(project.budget)"></td>
                                     <td class="py-3.5 ps-4">
-                                        <span class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize" x-text="formatLabel(project.status) || 'In Progress'"></span>
+                                        <span dir="auto" class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize" x-text="formatLabel(project.status) || 'In Progress'"></span>
                                     </td>
                                     <td class="whitespace-nowrap py-3.5 ps-4">
                                         <a
@@ -499,12 +512,12 @@
                         </div>
                     </template>
 
-                    <div x-show="designs.length > 0" class="space-y-3">
+                    <div x-show="designs.length > 0" x-cloak class="space-y-3">
                         <template x-for="design in designs" :key="design.design_id">
                             <div class="rounded-xl border border-[#EFECE6] bg-[#FAF8F5] p-4 flex items-center justify-between gap-3">
                                 <div class="space-y-0.5">
-                                    <p class="text-sm font-semibold text-[#2D2A26] capitalize" x-text="formatLabel(design.design_type) || 'Interior Design Concept'"></p>
-                                    <p class="text-xs text-[#7A736B]" x-text="design.generated_date ? 'Generated on ' + design.generated_date : 'Ready to review'"></p>
+                                    <p dir="auto" class="text-sm font-semibold text-[#2D2A26] capitalize" x-text="formatLabel(design.design_type) || 'Interior Design Concept'"></p>
+                                    <p dir="auto" class="text-xs text-[#7A736B]" x-text="design.generated_date ? 'Generated on ' + design.generated_date : 'Ready to review'"></p>
                                 </div>
                                 <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white border border-[#E7E1D8] text-[#4A443E]">
                                     <span x-text="design.model_3d ? '3D Model' : '2D Visual'"></span>
@@ -533,29 +546,29 @@
                         </div>
                     </template>
 
-                    <div x-show="costEstimations.length > 0" class="space-y-3">
+                    <div x-show="costEstimations.length > 0" x-cloak class="space-y-3">
                         <template x-for="est in costEstimations" :key="est.estimation_id">
                             <div class="rounded-xl border border-[#EFECE6] bg-[#FAF8F5] p-4 space-y-3 text-xs">
                                 <div class="flex items-center justify-between">
                                     <span class="font-bold text-[#2D2A26]">Estimated Project Breakdown</span>
-                                    <span class="text-sm font-bold text-[#8C6846]" x-text="'Total: ' + formatAmount(est.total_cost)"></span>
+                                    <span dir="ltr" class="text-sm font-bold text-[#8C6846]" x-text="'Total: ' + formatAmount(est.total_cost)"></span>
                                 </div>
                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-[#E7E1D8] text-[#5C554E]">
                                     <div>
                                         <span class="block text-[11px] text-[#8A8279]">Painting</span>
-                                        <strong class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).painting)"></strong>
+                                        <strong dir="ltr" class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).painting)"></strong>
                                     </div>
                                     <div>
                                         <span class="block text-[11px] text-[#8A8279]">Renovation</span>
-                                        <strong class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).renovation)"></strong>
+                                        <strong dir="ltr" class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).renovation)"></strong>
                                     </div>
                                     <div>
                                         <span class="block text-[11px] text-[#8A8279]">Furnishing</span>
-                                        <strong class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).furnishing)"></strong>
+                                        <strong dir="ltr" class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).furnishing)"></strong>
                                     </div>
                                     <div>
                                         <span class="block text-[11px] text-[#8A8279]">Design</span>
-                                        <strong class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).design)"></strong>
+                                        <strong dir="ltr" class="text-[#2D2A26]" x-text="formatAmount(costCategoryAmounts(est).design)"></strong>
                                     </div>
                                 </div>
                             </div>
@@ -566,7 +579,7 @@
         </section>
 
         {{-- ==================== 4. PROPOSALS & COMPANY OFFERS ==================== --}}
-        <section x-show="activeSection === 'proposals' && initialLoadComplete" class="space-y-4" style="display: none;">
+        <section x-show="activeSection === 'proposals' && initialLoadComplete" x-cloak class="space-y-4" style="display: none;">
             <div>
                 <h2 class="text-base font-bold text-[#2D2A26]">Project Requests &amp; Company Offers</h2>
                 <p class="text-xs text-[#7A736B]">Review project requests and compare incoming company offers.</p>
@@ -588,30 +601,32 @@
                 </div>
             </template>
 
-            <div x-show="proposals.length > 0" class="space-y-4">
+            <div x-show="proposals.length > 0" x-cloak class="space-y-4">
                 <template x-for="proposal in proposals" :key="proposal.proposal_id">
                     <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                             <div class="space-y-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="text-base font-bold text-[#2D2A26]" x-text="proposal.title || 'Project Execution Request'"></h3>
+                                    <h3 dir="auto" class="text-base font-bold text-[#2D2A26]" x-text="proposal.title || 'Project Execution Request'"></h3>
                                     <span
                                         x-show="proposal.status"
+                                        x-cloak
                                         class="whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FAF8F5] border border-[#E7E1D8] text-[#4A443E] capitalize"
+                                        dir="auto"
                                         x-text="formatLabel(proposal.status)"
                                     ></span>
                                 </div>
-                                <p class="text-xs text-[#5C554E]" x-text="proposal.description || 'No description provided.'"></p>
+                                <p dir="auto" class="text-xs text-[#5C554E]" x-text="proposal.description || 'No description provided.'"></p>
                             </div>
 
                             <div class="flex flex-wrap gap-4 text-xs shrink-0">
                                 <div class="rounded-xl bg-[#FAF8F5] border border-[#EFECE6] px-3.5 py-2">
                                     <span class="block text-[#8A8279]">Target Budget</span>
-                                    <strong class="text-sm text-[#2D2A26]" x-text="formatAmount(proposal.offered_price)"></strong>
+                                    <strong dir="ltr" class="text-sm text-[#2D2A26]" x-text="formatAmount(proposal.offered_price)"></strong>
                                 </div>
                                 <div class="rounded-xl bg-[#FAF8F5] border border-[#EFECE6] px-3.5 py-2">
                                     <span class="block text-[#8A8279]">Duration</span>
-                                    <strong class="text-sm text-[#2D2A26]" x-text="proposal.execution_duration || '—'"></strong>
+                                    <strong dir="auto" class="text-sm text-[#2D2A26]" x-text="proposal.execution_duration || '—'"></strong>
                                 </div>
                             </div>
                         </div>
@@ -619,7 +634,7 @@
                         {{-- Nested Company Offers --}}
                         <div class="pt-3 border-t border-[#EFECE6] space-y-3">
                             <p class="text-xs font-semibold text-[#6E675F]">
-                                Company Offers (<span x-text="(proposal.company_offers || []).length"></span>)
+                                Company Offers (<span dir="ltr" x-text="(proposal.company_offers || []).length"></span>)
                             </p>
 
                             <template x-if="resourceStatus.proposals === 'success' && (!proposal.company_offers || proposal.company_offers.length === 0)">
@@ -635,34 +650,36 @@
                                 </div>
                             </template>
 
-                            <div x-show="proposal.company_offers && proposal.company_offers.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div x-show="proposal.company_offers && proposal.company_offers.length > 0" x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <template x-for="offer in (proposal.company_offers || [])" :key="offer.offer_id || offer.proposal_id">
                                     <div class="rounded-xl border border-[#E7E1D8] bg-[#FAF8F5] p-4 flex flex-col justify-between gap-3">
                                         <div class="space-y-1.5">
                                             <div class="flex items-center justify-between gap-2">
-                                                <span class="text-sm font-bold text-[#2D2A26]" x-text="offer.company?.company_name || offer.company?.name || 'Execution Company'"></span>
+                                                <span dir="auto" class="text-sm font-bold text-[#2D2A26]" x-text="offer.company?.company_name || offer.company?.name || 'Execution Company'"></span>
                                                 <span
                                                     :class="statusBadgeClass(offer.status)"
+                                                    x-cloak
                                                     class="whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize"
+                                                    dir="auto"
                                                     x-text="formatLabel(offer.status) || 'Pending'"
                                                 ></span>
                                             </div>
-                                            <p class="text-sm font-bold text-[#8C6846]" x-text="formatAmount(offer.price || offer.offered_price)"></p>
-                                            <p class="text-xs text-[#5C554E]" x-text="offer.details || offer.description || ''"></p>
+                                            <p dir="ltr" class="text-sm font-bold text-[#8C6846]" x-text="formatAmount(offer.price || offer.offered_price)"></p>
+                                            <p dir="auto" class="text-xs text-[#5C554E]" x-text="offer.details || offer.description || ''"></p>
                                         </div>
 
                                         <template x-if="(offer.status || 'pending') === 'pending'">
                                             <div class="flex items-center gap-2 pt-2 border-t border-[#E7E1D8]">
                                                 <button
                                                     type="button"
-                                                    @click="respondToOffer(offer.proposal_id || proposal.proposal_id, 'accepted')"
+                                                    @click="respondToOffer(offer.proposal_id, 'accepted')"
                                                     class="flex-1 py-1.5 px-3 rounded-xl bg-[#2D2A26] hover:bg-[#1E1C19] text-white text-xs font-semibold transition"
                                                 >
                                                     Accept Offer
                                                 </button>
                                                 <button
                                                     type="button"
-                                                    @click="respondToOffer(offer.proposal_id || proposal.proposal_id, 'rejected')"
+                                                    @click="respondToOffer(offer.proposal_id, 'rejected')"
                                                     class="flex-1 py-1.5 px-3 rounded-xl border border-[#D8CEC0] bg-white hover:bg-[#FDF2F0] hover:text-[#9E2A2B] text-[#4A443E] text-xs font-semibold transition"
                                                 >
                                                     Decline
@@ -679,7 +696,7 @@
         </section>
 
         {{-- ==================== 5. MESSAGES & AI ASSISTANT ==================== --}}
-        <section x-show="activeSection === 'messages' && initialLoadComplete" class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="display: none;">
+        <section x-show="activeSection === 'messages' && initialLoadComplete" x-cloak class="grid grid-cols-1 lg:grid-cols-2 gap-6" style="display: none;">
             <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
                 <div class="flex items-center justify-between">
                     <div>
@@ -688,7 +705,9 @@
                     </div>
                     <span
                         x-show="unreadMessagesCount > 0"
+                        x-cloak
                         class="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#B28C67]/15 text-[#2D2A26]"
+                        dir="ltr"
                         x-text="unreadMessagesCount + ' unread'"
                         style="display: none;"
                     ></span>
@@ -700,14 +719,14 @@
                     </div>
                 </template>
 
-                <div x-show="conversations.length > 0" class="space-y-3">
+                <div x-show="conversations.length > 0" x-cloak class="space-y-3">
                     <template x-for="conv in conversations" :key="conv.conversation_id || conv.id">
                         <div class="rounded-xl border border-[#EFECE6] bg-[#FAF8F5] p-4 flex items-center justify-between gap-3">
                             <div>
-                                <p class="text-sm font-semibold text-[#2D2A26]" x-text="conversationTitle(conv)"></p>
-                                <p class="text-xs text-[#7A736B]" x-text="conv.last_message?.content || 'Open thread to view messages'"></p>
+                                <p dir="auto" class="text-sm font-semibold text-[#2D2A26]" x-text="conversationTitle(conv)"></p>
+                                <p dir="auto" class="text-xs text-[#7A736B]" x-text="conv.last_message?.content || 'Open thread to view messages'"></p>
                             </div>
-                            <span class="text-[11px] text-[#8A8279] shrink-0" x-text="conv.updated_at ? formatDate(conv.updated_at) : ''"></span>
+                            <span dir="ltr" class="text-[11px] text-[#8A8279] shrink-0" x-text="conv.updated_at ? formatDate(conv.updated_at) : ''"></span>
                         </div>
                     </template>
                 </div>
@@ -734,12 +753,12 @@
                     </div>
                 </template>
 
-                <div x-show="aiConversations.length > 0" class="space-y-3">
+                <div x-show="aiConversations.length > 0" x-cloak class="space-y-3">
                     <template x-for="thread in aiConversations" :key="thread.conversation_id || thread.id">
                         <div class="rounded-xl border border-[#EFECE6] bg-[#FAF8F5] p-4 flex items-center justify-between gap-3">
                             <div>
-                                <p class="text-sm font-semibold text-[#2D2A26]" x-text="thread.title || 'Design Consultation'"></p>
-                                <p class="text-xs text-[#7A736B]" x-text="(thread.messages_count ?? 0) + ' messages'"></p>
+                                <p dir="auto" class="text-sm font-semibold text-[#2D2A26]" x-text="thread.title || 'Design Consultation'"></p>
+                                <p dir="ltr" class="text-xs text-[#7A736B]" x-text="(thread.messages_count ?? 0) + ' messages'"></p>
                             </div>
                             <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white border border-[#E7E1D8] text-[#8C6846]">
                                 AI Session
@@ -751,7 +770,7 @@
         </section>
 
         {{-- ==================== 6. NOTIFICATIONS ==================== --}}
-        <section x-show="activeSection === 'notifications' && initialLoadComplete" class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]" style="display: none;">
+        <section x-show="activeSection === 'notifications' && initialLoadComplete" x-cloak class="rounded-xl bg-white border border-[#E9E1D6] p-6 space-y-4 shadow-[0_10px_30px_rgba(0,0,0,0.05)]" style="display: none;">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                     <h2 class="text-base font-bold text-[#2D2A26]">Notifications</h2>
@@ -761,6 +780,7 @@
                 <button
                     type="button"
                     x-show="unreadNotificationsCount > 0"
+                    x-cloak
                     @click="markAllNotificationsRead()"
                     class="px-3 py-1.5 rounded-xl border border-[#E7E1D8] bg-[#FAF8F5] hover:bg-[#EFECE6] text-xs font-semibold text-[#2D2A26] transition self-start sm:self-auto"
                     style="display: none;"
@@ -775,12 +795,12 @@
                 </div>
             </template>
 
-            <div x-show="notifications.length > 0" class="divide-y divide-[#EFECE6]">
+            <div x-show="notifications.length > 0" x-cloak class="divide-y divide-[#EFECE6]">
                 <template x-for="item in notifications" :key="item.id">
                     <div class="py-3.5 flex items-start justify-between gap-4">
                         <div class="space-y-1">
-                            <p class="text-sm font-medium text-[#2D2A26]" x-text="formatNotificationText(item)"></p>
-                            <p class="text-xs text-[#8A8279]" x-text="item.created_at ? formatDate(item.created_at) : ''"></p>
+                            <p dir="auto" class="text-sm font-medium text-[#2D2A26]" x-text="formatNotificationText(item)"></p>
+                            <p dir="ltr" class="text-xs text-[#8A8279]" x-text="item.created_at ? formatDate(item.created_at) : ''"></p>
                         </div>
                         <span
                             class="text-[11px] px-2.5 py-1 rounded-full shrink-0"

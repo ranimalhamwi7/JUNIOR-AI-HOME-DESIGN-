@@ -17,11 +17,22 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
         rel="stylesheet">
 
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem('archora_theme');
+            document.documentElement.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
+        })();
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('head')
 
     <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
         .font-serif-editorial {
             font-family: 'Playfair Display', 'Inter', Georgia, serif;
         }
@@ -102,6 +113,38 @@
         html[data-theme="dark"] .dashboard-shell header a[href$="/"]:hover {
             background-color: #352B22;
         }
+
+        html[data-theme="dark"] .client-dashboard [class*="bg-white"],
+        html[data-theme="dark"] .client-dashboard [class*="bg-[#F8F6F2]"] {
+            background-color: #1F1B17 !important;
+            border-color: #362E26 !important;
+        }
+
+        html[data-theme="dark"] .client-dashboard [class*="bg-[#FAF8F5]"] {
+            background-color: #27221D !important;
+            border-color: #362E26 !important;
+        }
+
+        html[data-theme="dark"] .client-dashboard [class*="text-[#2D2A26]"],
+        html[data-theme="dark"] .client-dashboard [class*="text-[#4A443E]"],
+        html[data-theme="dark"] .client-dashboard [class*="text-[#5C554E]"],
+        html[data-theme="dark"] .client-dashboard [class*="text-[#6E675F]"] {
+            color: #F5EFE8 !important;
+        }
+
+        html[data-theme="dark"] .client-dashboard [class*="text-[#7A736B]"],
+        html[data-theme="dark"] .client-dashboard [class*="text-[#8A8279]"] {
+            color: #A69684 !important;
+        }
+
+        html[data-theme="dark"] .client-dashboard [class*="border-[#E9E1D6]"],
+        html[data-theme="dark"] .client-dashboard [class*="border-[#E7E1D8]"],
+        html[data-theme="dark"] .client-dashboard [class*="border-[#EFECE6]"],
+        html[data-theme="dark"] .client-dashboard [class*="border-[#DDD5C9]"],
+        html[data-theme="dark"] .client-dashboard [class*="border-[#D8CEC0]"],
+        html[data-theme="dark"] .client-dashboard [class*="divide-[#EFECE6]"] {
+            border-color: #362E26 !important;
+        }
     </style>
 </head>
 
@@ -132,7 +175,7 @@
     <div x-data="archoraDashboardShell()" @dashboard:section-changed.window="activeSection = $event.detail.section"
         @dashboard:loading.window="refreshing = $event.detail.loading" class="dashboard-shell min-h-screen flex">
         {{-- Mobile Sidebar Backdrop --}}
-        <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false"
+        <div x-show="sidebarOpen" x-cloak x-transition.opacity @click="sidebarOpen = false"
             class="fixed inset-0 z-30 bg-[#2D2A26]/40 backdrop-blur-[1px] lg:hidden" style="display: none;"></div>
 
         {{-- Sidebar --}}
