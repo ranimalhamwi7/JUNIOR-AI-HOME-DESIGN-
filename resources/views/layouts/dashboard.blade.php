@@ -17,13 +17,6 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
         rel="stylesheet">
 
-    <script>
-        (() => {
-            const savedTheme = localStorage.getItem('archora_theme');
-            document.documentElement.setAttribute('data-theme', savedTheme === 'dark' ? 'dark' : 'light');
-        })();
-    </script>
-
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('head')
@@ -43,108 +36,6 @@
             outline-offset: 2px;
         }
 
-        html[data-theme="dark"] body {
-            background-color: #15120F;
-            color: #F5EFE8;
-        }
-
-        html[data-theme="dark"] .dashboard-shell aside {
-            background-color: #1F1B17;
-            border-color: #362E26;
-        }
-
-        html[data-theme="dark"] .dashboard-shell aside>div:first-child>div:first-child,
-        html[data-theme="dark"] .dashboard-shell aside>div:last-child {
-            background-color: #1A1612;
-            border-color: #362E26;
-        }
-
-        html[data-theme="dark"] .dashboard-shell aside a,
-        html[data-theme="dark"] .dashboard-shell aside button:not([@click*="logout"]) {
-            color: #E6CEB4;
-        }
-
-        html[data-theme="dark"] .dashboard-shell aside a[aria-current="page"] {
-            background-color: #352B22;
-            color: #F5EFE8;
-        }
-
-        html[data-theme="dark"] .dashboard-shell aside a:hover:not([aria-current="page"]),
-        html[data-theme="dark"] .dashboard-shell aside button:hover {
-            background-color: #2A231C;
-        }
-
-        html[data-theme="dark"] .dashboard-shell aside>div:last-child button {
-            background-color: #27221D;
-            border-color: #4E4135;
-            color: #F5EFE8;
-        }
-
-        html[data-theme="dark"] .dashboard-shell aside>div:last-child button:hover {
-            background-color: #2D1817;
-            border-color: #6A3532;
-            color: #F2A8A3;
-        }
-
-        html[data-theme="dark"] .dashboard-shell header {
-            background-color: rgba(31, 27, 23, 0.92);
-            border-color: #362E26;
-        }
-
-        html[data-theme="dark"] .dashboard-shell header h1,
-        html[data-theme="dark"] .dashboard-shell aside p.font-semibold,
-        html[data-theme="dark"] .dashboard-shell aside span.font-bold {
-            color: #F5EFE8;
-        }
-
-        html[data-theme="dark"] .dashboard-shell header p,
-        html[data-theme="dark"] .dashboard-shell aside p.text-xs,
-        html[data-theme="dark"] .dashboard-shell aside span.capitalize {
-            color: #A69684;
-        }
-
-        html[data-theme="dark"] .dashboard-shell header a[href$="/"] {
-            background-color: #27221D;
-            border-color: #4E4135;
-            color: #E6CEB4;
-            box-shadow: none;
-        }
-
-        html[data-theme="dark"] .dashboard-shell header a[href$="/"]:hover {
-            background-color: #352B22;
-        }
-
-        html[data-theme="dark"] .client-dashboard [class*="bg-white"],
-        html[data-theme="dark"] .client-dashboard [class*="bg-[#F8F6F2]"] {
-            background-color: #1F1B17 !important;
-            border-color: #362E26 !important;
-        }
-
-        html[data-theme="dark"] .client-dashboard [class*="bg-[#FAF8F5]"] {
-            background-color: #27221D !important;
-            border-color: #362E26 !important;
-        }
-
-        html[data-theme="dark"] .client-dashboard [class*="text-[#2D2A26]"],
-        html[data-theme="dark"] .client-dashboard [class*="text-[#4A443E]"],
-        html[data-theme="dark"] .client-dashboard [class*="text-[#5C554E]"],
-        html[data-theme="dark"] .client-dashboard [class*="text-[#6E675F]"] {
-            color: #F5EFE8 !important;
-        }
-
-        html[data-theme="dark"] .client-dashboard [class*="text-[#7A736B]"],
-        html[data-theme="dark"] .client-dashboard [class*="text-[#8A8279]"] {
-            color: #A69684 !important;
-        }
-
-        html[data-theme="dark"] .client-dashboard [class*="border-[#E9E1D6]"],
-        html[data-theme="dark"] .client-dashboard [class*="border-[#E7E1D8]"],
-        html[data-theme="dark"] .client-dashboard [class*="border-[#EFECE6]"],
-        html[data-theme="dark"] .client-dashboard [class*="border-[#DDD5C9]"],
-        html[data-theme="dark"] .client-dashboard [class*="border-[#D8CEC0]"],
-        html[data-theme="dark"] .client-dashboard [class*="divide-[#EFECE6]"] {
-            border-color: #362E26 !important;
-        }
     </style>
 </head>
 

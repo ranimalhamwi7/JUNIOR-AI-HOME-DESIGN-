@@ -35,7 +35,7 @@
         x-init="init()"
         @dashboard:section-changed.window="activeSection = $event.detail.section"
         @dashboard:refresh.window="loadDashboardData()"
-        class="client-dashboard space-y-7 lg:space-y-8"
+        class="space-y-7 lg:space-y-8"
     >
         {{-- Welcome Banner --}}
         <div class="rounded-xl bg-white border border-[#E9E1D6] p-6 sm:p-7 shadow-[0_10px_30px_rgba(0,0,0,0.05)]">
