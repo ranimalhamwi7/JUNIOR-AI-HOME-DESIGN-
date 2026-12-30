@@ -22,6 +22,10 @@
     @stack('head')
 
     <style>
+        .font-serif-editorial {
+            font-family: 'Playfair Display', 'Inter', Georgia, serif;
+        }
+
         .dashboard-shell a:focus-visible,
         .dashboard-shell button:focus-visible {
             outline: 2px solid #B28C67;

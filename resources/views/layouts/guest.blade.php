@@ -3,6 +3,23 @@
     $description = $description ?? 'ARCHORA is an AI-powered home design, renovation, furnishing, material recommendation, contractor recommendation, and engineer consultation platform.';
     $canonical = $canonical ?? url()->current();
     $ogImage = $ogImage ?? asset('images/archora-og-preview.jpg');
+    $dashboardRoute = match (auth()->user()?->role) {
+        'client' => 'client.dashboard',
+        'engineer' => 'engineer.dashboard',
+        'company' => 'company.dashboard',
+        'admin' => 'admin.dashboard',
+        default => null,
+    };
+    $dashboardFallback = match (auth()->user()?->role) {
+        'client' => url('/client/dashboard'),
+        'engineer' => url('/engineer/dashboard'),
+        'company' => url('/company/dashboard'),
+        'admin' => url('/admin/dashboard'),
+        default => route('home'),
+    };
+    $dashboardUrl = $dashboardRoute && \Illuminate\Support\Facades\Route::has($dashboardRoute)
+        ? route($dashboardRoute)
+        : $dashboardFallback;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
@@ -30,10 +47,10 @@
     <meta name="twitter:description" content="{{ $description }}">
     <meta name="twitter:image" content="{{ $ogImage }}">
 
-    {{-- Official ARCHORA Typography: Playfair Display & Inter --}}
+    {{-- Official ARCHORA Typography: Playfair Display, Inter, and Tajawal --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
     {{-- Vite Assets (Tailwind CSS v4 & Alpine.js) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -51,6 +68,9 @@
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #F8F6F2;
             color: #2D2A26;
+        }
+        html[lang^="ar"] body {
+            font-family: 'Tajawal', 'Inter', sans-serif;
         }
         .font-serif-editorial {
             font-family: 'Playfair Display', Georgia, serif;
@@ -149,7 +169,7 @@
                     @auth
                         <div class="flex items-center gap-3">
                             <a
-                                href="{{ auth()->user()?->role === 'client' ? url('/client/dashboard') : url('/') }}"
+                                href="{{ $dashboardUrl }}"
                                 class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-5 py-2.5 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-sm transition-all duration-200 hover:bg-[#B28C67]"
                             >
                                 Dashboard
@@ -256,7 +276,7 @@
                     @auth
                         <div class="flex w-full flex-col gap-2">
                             <a
-                                href="{{ auth()->user()?->role === 'client' ? url('/client/dashboard') : url('/') }}"
+                                href="{{ $dashboardUrl }}"
                                 class="w-full rounded-xl bg-[#2D2A26] px-4 py-2.5 text-center text-sm font-medium text-[#F8F6F2] transition hover:bg-[#B28C67]"
                             >
                                 Dashboard

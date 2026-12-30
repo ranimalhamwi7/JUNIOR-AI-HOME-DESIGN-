@@ -2,11 +2,12 @@
 
 @php
     $isClient = auth()->check() && auth()->user()?->role === 'client';
+    $projectCtaUrl = $isClient ? url('/create-project') : route('register');
 @endphp
 
 @section('content')
     {{-- 1. Hero Section --}}
-    <section class="relative overflow-hidden bg-[#F8F6F2] pt-8 pb-14 lg:pt-12 lg:pb-20">
+    <section dir="ltr" class="relative overflow-hidden bg-[#F8F6F2] pt-8 pb-14 lg:pt-12 lg:pb-20">
         <div class="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
             <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
                 {{-- Hero Editorial Copy --}}
@@ -27,7 +28,7 @@
 
                     <div class="flex flex-wrap items-center gap-4 pt-2">
                         <a
-                            href="{{ auth()->check() && auth()->user()?->role === 'client' ? url('/create-project') : route('login') }}"
+                            href="{{ $projectCtaUrl }}"
                             class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-7 py-3.5 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-[0_10px_25px_rgba(45,42,38,0.12)] transition-all duration-200 hover:bg-[#B28C67]"
                         >
                             Start Your Project
@@ -108,7 +109,7 @@
     </section>
 
     {{-- 2. Core Services Section --}}
-    <section id="services" class="border-t border-[#D8CEC0]/80 bg-[#E9E1D6]/40 py-20 lg:py-28">
+    <section id="services" dir="ltr" class="border-t border-[#D8CEC0]/80 bg-[#E9E1D6]/40 py-20 lg:py-28">
         <div class="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
             <div class="max-w-2xl space-y-4">
                 <p class="text-xs font-medium uppercase tracking-[0.2em] text-[#B28C67]">
@@ -199,7 +200,7 @@
     </section>
 
     {{-- 3. How ARCHORA Works Section --}}
-    <section id="how-it-works" class="border-t border-[#D8CEC0]/80 bg-[#F8F6F2] py-20 lg:py-28">
+    <section id="how-it-works" dir="ltr" class="border-t border-[#D8CEC0]/80 bg-[#F8F6F2] py-20 lg:py-28">
         <div class="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
             <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
                 <div class="max-w-2xl space-y-4">
@@ -256,7 +257,7 @@
     </section>
 
     {{-- 4. Why ARCHORA Section --}}
-    <section id="why-archora" class="border-t border-[#D8CEC0]/80 bg-[#E9E1D6]/55 py-20 lg:py-28">
+    <section id="why-archora" dir="ltr" class="border-t border-[#D8CEC0]/80 bg-[#E9E1D6]/55 py-20 lg:py-28">
         <div class="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
             <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
                 <div class="lg:col-span-5 space-y-5">
@@ -305,7 +306,7 @@
     </section>
 
     {{-- 5. Featured Projects Preview Section --}}
-    <section id="projects" class="border-t border-[#D8CEC0]/80 bg-[#F8F6F2] py-20 lg:py-28">
+    <section id="projects" dir="ltr" class="border-t border-[#D8CEC0]/80 bg-[#F8F6F2] py-20 lg:py-28">
         <div class="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
             <div class="max-w-2xl space-y-4">
                 <p class="text-xs font-medium uppercase tracking-[0.2em] text-[#B28C67]">
@@ -348,7 +349,7 @@
                             Full interior reconfiguration emphasizing natural daylight, warm stone surfaces, and bespoke joinery.
                         </p>
                         <a
-                            href="{{ $isClient ? url('/create-project') : route('register') }}"
+                            href="{{ $projectCtaUrl }}"
                             class="inline-flex pt-2 text-sm font-medium text-[#B28C67] transition-colors hover:text-[#2D2A26]"
                         >
                             Start Similar Brief &rarr;
@@ -384,7 +385,7 @@
                             Thoughtful space planning, warm oak cabinetry, and balanced lighting for modern urban living.
                         </p>
                         <a
-                            href="{{ auth()->check() && auth()->user()?->role === 'client' ? url('/create-project') : route('register') }}"
+                            href="{{ $projectCtaUrl }}"
                             class="inline-flex pt-2 text-sm font-medium text-[#B28C67] transition-colors hover:text-[#2D2A26]"
                         >
                             Start Similar Brief &rarr;
@@ -420,7 +421,7 @@
                             Cohesive renovation and furnishing plan uniting tactile textiles, calm tones, and refined spatial flow.
                         </p>
                         <a
-                            href="{{ auth()->check() && auth()->user()?->role === 'client' ? url('/create-project') : route('register') }}"
+                            href="{{ $projectCtaUrl }}"
                             class="inline-flex pt-2 text-sm font-medium text-[#B28C67] transition-colors hover:text-[#2D2A26]"
                         >
                             Start Similar Brief &rarr;
@@ -432,7 +433,7 @@
     </section>
 
     {{-- 6. Strong Call To Action Section --}}
-    <section class="border-t border-[#D8CEC0] bg-[#E9E1D6]/75 py-20 lg:py-28">
+    <section dir="ltr" class="border-t border-[#D8CEC0] bg-[#E9E1D6]/75 py-20 lg:py-28">
         <div class="mx-auto max-w-[1440px] px-6 sm:px-10 lg:px-14">
             <div class="rounded-2xl border border-[#D8CEC0] bg-[#F8F6F2] px-8 py-14 sm:px-14 sm:py-16 shadow-[0_16px_45px_rgba(45,42,38,0.05)]">
                 <div class="mx-auto max-w-2xl text-center space-y-6">
@@ -447,7 +448,7 @@
                     </p>
                     <div class="flex flex-wrap items-center justify-center gap-4 pt-3">
                         <a
-                            href="{{ auth()->check() && auth()->user()?->role === 'client' ? url('/create-project') : route('register') }}"
+                            href="{{ $projectCtaUrl }}"
                             class="inline-flex items-center justify-center rounded-xl bg-[#2D2A26] px-7 py-3.5 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-[0_10px_25px_rgba(45,42,38,0.12)] transition-all duration-200 hover:bg-[#B28C67]"
                         >
                             Create Project Brief

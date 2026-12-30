@@ -87,7 +87,7 @@
                             class="mb-6 rounded-xl border border-[#B28C67]/60 bg-[#E9E1D6]/75 px-4 py-3.5 text-sm text-[#2D2A26]">
                             <p class="font-medium" x-text="successMessage"></p>
                             <p class="mt-1 text-xs text-[#2D2A26]/75" x-show="loggedInUser">
-                                Signed in as <span class="font-medium" x-text="loggedInUser?.name"></span>
+                                Signed in as <span class="font-medium" dir="auto" x-text="loggedInUser?.name"></span>
                                 (<span x-text="loggedInUser?.role"></span>).
                             </p>
                         </div>
@@ -100,7 +100,7 @@
                                 class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#2D2A26]/80">
                                 Email Address
                             </label>
-                            <input id="login-email" name="email" type="email" autocomplete="email" required
+                            <input id="login-email" name="email" type="email" autocomplete="email" dir="ltr" required
                                 x-model.trim="form.email" placeholder="name@example.com"
                                 :class="fieldErrors.email ? 'border-red-400 focus:border-red-500' :
                                     'border-[#D8CEC0] focus:border-[#B28C67]'"
@@ -118,7 +118,7 @@
                                 </label>
                             </div>
                             <div class="relative mt-2">
-                                <input id="login-password" name="password" :type="showPassword ? 'text' : 'password'"
+                                <input id="login-password" name="password" dir="ltr" :type="showPassword ? 'text' : 'password'"
                                     autocomplete="current-password" required x-model="form.password"
                                     placeholder="Enter your password"
                                     :class="fieldErrors.password ? 'border-red-400 focus:border-red-500' :
@@ -132,15 +132,6 @@
                             </div>
                             <p x-show="fieldErrors.password" x-text="fieldErrors.password?.[0]"
                                 class="mt-1.5 text-xs text-red-700"></p>
-                        </div>
-
-                        {{-- Remember Session Row --}}
-                        <div class="flex items-center justify-between gap-4 pt-1">
-                            <label class="inline-flex cursor-pointer items-center gap-2.5 text-xs text-[#2D2A26]/75">
-                                <input type="checkbox" x-model="rememberSession"
-                                    class="h-4 w-4 rounded border-[#D8CEC0] text-[#2D2A26] focus:ring-[#B28C67]">
-                                <span>Keep session token on this device</span>
-                            </label>
                         </div>
 
                         {{-- Submit Button --}}

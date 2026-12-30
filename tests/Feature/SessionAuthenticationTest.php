@@ -42,13 +42,61 @@ class SessionAuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee('X-CSRF-TOKEN')
             ->assertSee('ARCHORA Architectural Platform')
+            ->assertSee('family=Tajawal', false)
             ->assertSee("credentials: 'same-origin'", false);
 
         $this->get('/register')
             ->assertOk()
             ->assertSee('X-CSRF-TOKEN')
             ->assertSee('ARCHORA Architectural Platform')
+            ->assertSee('dir="auto"', false)
             ->assertSee("credentials: 'same-origin'", false);
+    }
+
+    public function test_guest_layout_dashboard_link_uses_the_authenticated_role_route(): void
+    {
+        $this->withoutVite();
+
+        foreach ([
+            'client' => 'client.dashboard',
+            'engineer' => 'engineer.dashboard',
+            'company' => 'company.dashboard',
+            'admin' => 'admin.dashboard',
+        ] as $role => $routeName) {
+            $user = User::create([
+                'name' => ucfirst($role) . ' User',
+                'email' => $role . '@example.com',
+                'password' => Hash::make('Password123!'),
+                'role' => $role,
+            ]);
+
+            $this->actingAs($user)
+                ->get('/login')
+                ->assertOk()
+                ->assertSee('href="' . route($routeName) . '"', false);
+        }
+    }
+
+    public function test_landing_english_sections_and_project_ctas_are_consistent(): void
+    {
+        $this->withoutVite();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('dir="ltr"', false)
+            ->assertSee('href="' . route('register') . '"', false);
+
+        $client = User::create([
+            'name' => 'Landing Client',
+            'email' => 'landing-client@example.com',
+            'password' => Hash::make('Password123!'),
+            'role' => 'client',
+        ]);
+
+        $this->actingAs($client)
+            ->get('/')
+            ->assertOk()
+            ->assertSee('href="' . url('/create-project') . '"', false);
     }
 
     public function test_browser_guests_are_redirected_to_login_for_role_protected_pages(): void

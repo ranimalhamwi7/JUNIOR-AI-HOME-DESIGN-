@@ -76,7 +76,7 @@
                     >
                         <p class="font-medium" x-text="successMessage"></p>
                         <p class="mt-1 text-xs text-[#2D2A26]/75" x-show="registeredUser">
-                            Welcome, <span class="font-medium" x-text="registeredUser?.name"></span>. Your session token is saved.
+                            Welcome, <span class="font-medium" dir="auto" x-text="registeredUser?.name"></span>. Your session is active.
                         </p>
                     </div>
                 </template>
@@ -93,6 +93,7 @@
                                 name="name"
                                 type="text"
                                 autocomplete="name"
+                                dir="auto"
                                 maxlength="255"
                                 required
                                 x-model.trim="form.name"
@@ -113,6 +114,7 @@
                                 name="email"
                                 type="email"
                                 autocomplete="email"
+                                dir="ltr"
                                 maxlength="255"
                                 required
                                 x-model.trim="form.email"
@@ -135,6 +137,7 @@
                                 name="phone"
                                 type="tel"
                                 inputmode="numeric"
+                                dir="ltr"
                                 maxlength="10"
                                 autocomplete="tel"
                                 required
@@ -156,6 +159,7 @@
                                 name="city"
                                 type="text"
                                 autocomplete="address-level2"
+                                dir="auto"
                                 maxlength="255"
                                 x-model.trim="form.city"
                                 placeholder="e.g. Damascus"
@@ -175,6 +179,7 @@
                                 name="preferred_style"
                                 type="text"
                                 list="archora-styles"
+                                dir="auto"
                                 maxlength="255"
                                 x-model.trim="form.preferred_style"
                                 placeholder="e.g. Modern"
@@ -201,6 +206,7 @@
                                 <input
                                     id="register-password"
                                     name="password"
+                                    dir="ltr"
                                     :type="showPassword ? 'text' : 'password'"
                                     autocomplete="new-password"
                                     required
@@ -229,6 +235,7 @@
                             <input
                                 id="register-password-confirmation"
                                 name="password_confirmation"
+                                dir="ltr"
                                 :type="showPassword ? 'text' : 'password'"
                                 autocomplete="new-password"
                                 required
