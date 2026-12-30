@@ -47,7 +47,7 @@
             <div>
                 <div class="eng-brand">
                     <span class="eng-brand-mark" aria-hidden="true">
-                        <x-logo class="eng-brand-logo" />
+                        <x-logo class="eng-brand-logo" aria-hidden="true" />
                     </span>
                     <div>
                         <div class="eng-brand-title">ARCHORA</div>
@@ -68,18 +68,31 @@
                             <span>My Profile</span>
                         </span>
                     </a>
-                    <button type="button" class="eng-nav-item is-disabled" aria-disabled="true">
-                        <span>Portfolio</span>
-                        <span class="eng-nav-tag">Coming Soon</span>
-                    </button>
-                    <button type="button" class="eng-nav-item is-disabled" aria-disabled="true">
-                        <span>Manage Portfolio</span>
-                        <span class="eng-nav-tag">Coming Soon</span>
-                    </button>
-                    <button type="button" class="eng-nav-item is-disabled" aria-disabled="true">
-                        <span>Messages</span>
-                        <span class="eng-nav-tag">Coming Soon</span>
-                    </button>
+
+                    <a href="{{ route('engineer.portfolio') }}"
+                        class="eng-nav-item{{ request()->routeIs('engineer.portfolio') ? ' is-active' : '' }}"
+                        @if (request()->routeIs('engineer.portfolio')) aria-current="page" @endif>
+                        <span class="eng-nav-main">
+                            <span class="eng-nav-dot" aria-hidden="true"></span>
+                            <span>Portfolio</span>
+                        </span>
+                    </a>
+                    <a href="{{ route('engineer.portfolio.manage') }}"
+                        class="eng-nav-item{{ request()->routeIs('engineer.portfolio.manage') ? ' is-active' : '' }}"
+                        @if (request()->routeIs('engineer.portfolio.manage')) aria-current="page" @endif>
+                        <span class="eng-nav-main">
+                            <span class="eng-nav-dot" aria-hidden="true"></span>
+                            <span>Manage Portfolio</span>
+                        </span>
+                    </a>
+                    <a href="{{ route('engineer.chat') }}"
+                        class="eng-nav-item{{ request()->routeIs('engineer.chat') ? ' is-active' : '' }}"
+                        @if (request()->routeIs('engineer.chat')) aria-current="page" @endif>
+                        <span class="eng-nav-main">
+                            <span class="eng-nav-dot" aria-hidden="true"></span>
+                            <span>Messages</span>
+                        </span>
+                    </a>
                 </nav>
             </div>
 

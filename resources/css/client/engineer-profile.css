@@ -329,6 +329,24 @@ html[data-theme="dark"] {
     color: var(--ep-muted);
 }
 
+.ep-contact-feedback {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    background: var(--ep-danger-bg);
+    border: 1px solid var(--ep-danger-border);
+    color: var(--ep-danger-ink);
+}
+
+.ep-collab-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
 .ep-state-card {
     text-align: center;
     padding-block: 52px;
@@ -392,6 +410,11 @@ html[data-theme="dark"] {
     background: var(--ep-surface-soft);
     color: var(--ep-ink);
     border-color: var(--ep-border-strong);
+}
+
+.ep-btn--secondary:hover:not(:disabled) {
+    background: var(--ep-surface);
+    border-color: var(--ep-accent);
 }
 
 .eng-profile-skeleton {
@@ -598,7 +621,11 @@ html[data-theme="dark"] {
         grid-template-columns: 1fr;
     }
 
-    .ep-collab-band .ep-btn,
+    .ep-collab-actions {
+        width: 100%;
+    }
+
+    .ep-collab-actions .ep-btn,
     .ep-state-actions .ep-btn,
     .ep-modal-actions .ep-btn {
         width: 100%;

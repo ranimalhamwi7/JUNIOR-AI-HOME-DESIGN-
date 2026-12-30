@@ -12,6 +12,8 @@ use App\Models\Company;
 use App\Http\Controllers\ClientProfileController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEngineerController;
+use App\Models\ConversationParticipant;
+use Illuminate\Support\Facades\Broadcast;
 
 Route::view('/', 'landing.index')->name('home');
 
@@ -885,6 +887,11 @@ Route::middleware(['auth:web', 'role:client'])->group(function () {
     Route::delete('/client/profile/photo', [ClientProfileController::class, 'destroyPhoto'])
         ->name('client.profile.photo.destroy');
 
+
+    Route::get('/client/messages', function () {
+        return view('client.messages');
+    })->name('client.messages');
+
     Route::prefix('client')
         ->name('client.')
         ->group(function () {
@@ -904,9 +911,21 @@ Route::middleware(['auth:web', 'role:engineer'])->group(function () {
         return view('engineer.dashboard');
     })->name('engineer.dashboard');
 
+    Route::get('/engineer/chat', function () {
+        return view('engineer.chat');
+    })->name('engineer.chat');
+
     Route::get('/engineer/profile', function () {
         return view('engineer.profile');
     })->name('engineer.profile');
+
+    Route::get('/engineer/portfolio', function () {
+        return view('engineer.portfolio');
+    })->name('engineer.portfolio');
+
+    Route::get('/engineer/portfolio/manage', function () {
+        return view('engineer.portfolio-manage');
+    })->name('engineer.portfolio.manage');
 });
 
 // Admin management pages and actions
@@ -1067,4 +1086,15 @@ Route::middleware(['web', 'auth:web', 'role:admin'])->prefix('admin')->group(fun
 
         return back()->with('status', "Cleared the category from {$updated} product(s).");
     })->name('admin.categories.destroy');
+});
+
+Broadcast::channel('conversation.{conversationId}', function ($user, int $conversationId) {
+    if (! $user) {
+        return false;
+    }
+
+    return ConversationParticipant::query()
+        ->where('conversation_id', $conversationId)
+        ->where('user_id', $user->user_id)
+        ->exists();
 });

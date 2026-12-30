@@ -48,17 +48,7 @@
             <div>
                 <div class="eng-brand">
                     <span class="eng-brand-mark" aria-hidden="true">
-                        @if (view()->exists('components.logo'))
-                            <x-logo class="eng-brand-logo" />
-                        @else
-                            <svg viewBox="0 0 36 36" width="22" height="22" fill="none" stroke="currentColor"
-                                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M9 28V15a9 9 0 0 1 18 0v13"></path>
-                                <circle cx="18" cy="17" r="4"></circle>
-                                <path d="M18 21v7"></path>
-                                <path d="M6 31h24"></path>
-                            </svg>
-                        @endif
+                        <x-logo class="eng-brand-logo" aria-hidden="true" />
                     </span>
                     <div>
                         <div class="eng-brand-title">ARCHORA</div>
@@ -79,18 +69,30 @@
                             <span>My Profile</span>
                         </span>
                     </a>
-                    <button type="button" class="eng-nav-item is-disabled" aria-disabled="true">
-                        <span>Portfolio</span>
-                        <span class="eng-nav-tag">Coming Soon</span>
-                    </button>
-                    <button type="button" class="eng-nav-item is-disabled" aria-disabled="true">
-                        <span>Manage Portfolio</span>
-                        <span class="eng-nav-tag">Coming Soon</span>
-                    </button>
-                    <button type="button" class="eng-nav-item is-disabled" aria-disabled="true">
-                        <span>Messages</span>
-                        <span class="eng-nav-tag">Coming Soon</span>
-                    </button>
+                    <a href="{{ route('engineer.portfolio') }}"
+                        class="eng-nav-item{{ request()->routeIs('engineer.portfolio') ? ' is-active' : '' }}"
+                        @if (request()->routeIs('engineer.portfolio')) aria-current="page" @endif>
+                        <span class="eng-nav-main">
+                            <span class="eng-nav-dot" aria-hidden="true"></span>
+                            <span>Portfolio</span>
+                        </span>
+                    </a>
+                    <a href="{{ route('engineer.portfolio.manage') }}"
+                        class="eng-nav-item{{ request()->routeIs('engineer.portfolio.manage') ? ' is-active' : '' }}"
+                        @if (request()->routeIs('engineer.portfolio.manage')) aria-current="page" @endif>
+                        <span class="eng-nav-main">
+                            <span class="eng-nav-dot" aria-hidden="true"></span>
+                            <span>Manage Portfolio</span>
+                        </span>
+                    </a>
+                    <a href="{{ route('engineer.chat') }}"
+                        class="eng-nav-item{{ request()->routeIs('engineer.chat') ? ' is-active' : '' }}"
+                        @if (request()->routeIs('engineer.chat')) aria-current="page" @endif>
+                        <span class="eng-nav-main">
+                            <span class="eng-nav-dot" aria-hidden="true"></span>
+                            <span>Messages</span>
+                        </span>
+                    </a>
                 </nav>
             </div>
 

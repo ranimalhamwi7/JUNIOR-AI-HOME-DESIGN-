@@ -96,16 +96,26 @@ class EngineerController extends Controller
             ], 404);
         }
 
-        // Convert stored image paths to public URLs
-        $imagePaths = json_decode(
+        // Convert stored image paths to public URLs while preserving original paths
+        $rawPaths = json_decode(
             $engineer->portfolio_images ?? '[]',
             true
         ) ?? [];
 
-        $engineer->portfolio_images = array_map(
-            fn($path) => asset('storage/' . $path),
+        $imagePaths = is_array($rawPaths)
+            ? array_values(array_filter($rawPaths, fn($path) => is_string($path) && trim($path) !== ''))
+            : [];
+
+        $portfolioImageItems = array_map(
+            fn($path) => [
+                'path' => $path,
+                'url' => asset('storage/' . ltrim($path, '/')),
+            ],
             $imagePaths
         );
+
+        $engineer->portfolio_images = array_column($portfolioImageItems, 'url');
+        $engineer->setAttribute('portfolio_image_items', $portfolioImageItems);
 
         return response()->json([
             'message' => 'Engineer profile retrieved successfully.',

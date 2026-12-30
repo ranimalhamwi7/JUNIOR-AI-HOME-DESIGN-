@@ -46,6 +46,13 @@ export default defineConfig({
 
                     'resources/css/admin/engineers.css',
                     'resources/js/admin/engineers.js',
+
+
+                    'resources/css/engineer/portfolio.css',
+                    'resources/js/engineer/portfolio.js',
+
+                  'resources/css/engineer/portfolio-manage.css',
+                   'resources/js/engineer/portfolio-manage.js',
             ],
             refresh: true,
         }),

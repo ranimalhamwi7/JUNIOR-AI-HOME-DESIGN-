@@ -30,6 +30,40 @@
         return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     }
 
+    function extractEngineerUserId(engineer) {
+        if (!engineer || typeof engineer !== 'object') return null;
+        const candidates = [
+            engineer?.user?.user_id,
+            engineer?.user?.id,
+            engineer?.user_id,
+        ];
+
+        for (const candidate of candidates) {
+            const num = Number(candidate);
+            if (Number.isInteger(num) && num > 0) {
+                return num;
+            }
+        }
+        return null;
+    }
+
+    function extractConversationId(payload) {
+        if (!payload || typeof payload !== 'object') return null;
+        const candidates = [
+            payload?.conversation_id,
+            payload?.data?.conversation_id,
+            payload?.conversation?.conversation_id,
+            payload?.data?.conversation?.conversation_id,
+        ];
+
+        for (const candidate of candidates) {
+            if (candidate !== undefined && candidate !== null && String(candidate).trim() !== '') {
+                return String(candidate).trim();
+            }
+        }
+        return null;
+    }
+
     function createPortraitPlaceholder() {
         const wrap = document.createElement('div');
         wrap.className = 'ep-placeholder-svg';
@@ -50,11 +84,14 @@
         const endpoint = workspace.dataset.endpoint;
         const projectsEndpoint = workspace.dataset.projectsEndpoint;
         const assignUrlTemplate = workspace.dataset.assignUrlTemplate || '';
+        const conversationsEndpoint = workspace.dataset.conversationsEndpoint || '/api/conversations';
+        const messagesUrl = workspace.dataset.messagesUrl || '/client/messages';
         const storageBase = workspace.dataset.storageBase || '/storage';
         const initialEngineerId = Number(workspace.dataset.engineerId);
 
         let activeEngineer = null;
         let isSubmittingCollab = false;
+        let isStartingConversation = false;
 
         const states = {
             loading: document.getElementById('epLoadingState'),
@@ -65,6 +102,10 @@
         };
 
         const retryBtn = document.getElementById('epRetryBtn');
+
+        // Contact Engineer elements
+        const contactBtn = document.getElementById('epContactEngineerBtn');
+        const contactFeedback = document.getElementById('epContactFeedback');
 
         // Lightbox elements
         const lightbox = document.getElementById('epLightbox');
@@ -113,6 +154,100 @@
             collabFeedback.hidden = true;
             collabFeedback.textContent = '';
             collabFeedback.className = 'ep-modal-alert';
+        }
+
+        function showContactFeedback(message) {
+            if (!contactFeedback) return;
+            contactFeedback.textContent = message;
+            contactFeedback.hidden = !message;
+        }
+
+        function clearContactFeedback() {
+            if (!contactFeedback) return;
+            contactFeedback.textContent = '';
+            contactFeedback.hidden = true;
+        }
+
+        async function startConsultationConversation() {
+            if (isStartingConversation) return;
+            clearContactFeedback();
+
+            if (!activeEngineer || typeof activeEngineer !== 'object') {
+                showContactFeedback('Please wait for the engineer profile to finish loading.');
+                return;
+            }
+
+            const receiverId = extractEngineerUserId(activeEngineer);
+            if (!receiverId) {
+                showContactFeedback('Unable to start conversation because this engineer account is unavailable.');
+                return;
+            }
+
+            isStartingConversation = true;
+            if (contactBtn) {
+                contactBtn.disabled = true;
+                contactBtn.textContent = 'Opening Chat...';
+            }
+
+            try {
+                const headers = {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                };
+                const csrf = getCsrfToken();
+                if (csrf) headers['X-CSRF-TOKEN'] = csrf;
+
+                const res = await fetch(conversationsEndpoint, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers,
+                    body: JSON.stringify({ receiver_id: receiverId }),
+                });
+
+                const data = await res.json().catch(() => ({}));
+
+                if (res.status === 401) {
+                    showContactFeedback('Your session has expired. Please sign in again.');
+                    return;
+                }
+                if (res.status === 403) {
+                    showContactFeedback('You do not have permission to start a consultation conversation.');
+                    return;
+                }
+                if (res.status === 404) {
+                    showContactFeedback(data?.message || 'Engineer account was not found.');
+                    return;
+                }
+                if (res.status === 419) {
+                    showContactFeedback('Your session token expired. Please refresh the page and try again.');
+                    return;
+                }
+                if (res.status === 422) {
+                    const validationMsg = data?.errors?.receiver_id?.[0] || data?.message || 'Invalid consultation request.';
+                    showContactFeedback(validationMsg);
+                    return;
+                }
+                if (!res.ok) {
+                    showContactFeedback(data?.message || 'Unable to start conversation. Please try again.');
+                    return;
+                }
+
+                const conversationId = extractConversationId(data);
+                const targetUrl = new URL(messagesUrl, window.location.origin);
+                if (conversationId) {
+                    targetUrl.searchParams.set('conversation', conversationId);
+                }
+                window.location.assign(targetUrl.toString());
+            } catch (_err) {
+                showContactFeedback('Network error while opening conversation. Please try again.');
+            } finally {
+                isStartingConversation = false;
+                if (contactBtn) {
+                    contactBtn.disabled = false;
+                    contactBtn.textContent = 'Contact Engineer';
+                }
+            }
         }
 
         function openLightbox(url, caption) {
@@ -326,6 +461,7 @@
 
         function renderProfile(engineer) {
             activeEngineer = engineer;
+            clearContactFeedback();
 
             const name = engineer?.user?.name || 'Engineer';
             const specialization = engineer?.specialization || 'Architecture';
@@ -383,6 +519,7 @@
 
         async function loadProfile() {
             showState('loading');
+            clearContactFeedback();
 
             try {
                 const res = await fetch(endpoint, {
@@ -422,6 +559,7 @@
 
         // Event bindings
         retryBtn?.addEventListener('click', loadProfile);
+        contactBtn?.addEventListener('click', startConsultationConversation);
         openCollabBtn?.addEventListener('click', openCollabModal);
         collabCloseBtn?.addEventListener('click', closeCollabModal);
         collabCancelBtn?.addEventListener('click', closeCollabModal);

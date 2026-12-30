@@ -11,6 +11,10 @@
         ? route('client.engineers')
         : url('/client/engineers');
 
+    $messagesUrl = \Illuminate\Support\Facades\Route::has('client.messages')
+        ? route('client.messages')
+        : url('/client/messages');
+
     $dashboardNavItems = [
         [
             'key' => 'overview',
@@ -40,6 +44,13 @@
             'icon' => 'user',
             'href' => $engineersUrl,
             'active' => true,
+        ],
+        [
+            'key' => 'messages',
+            'label' => 'Messages',
+            'sub' => 'Consultations & replies',
+            'icon' => 'send',
+            'href' => $messagesUrl,
         ],
         [
             'key' => 'profile',
@@ -82,6 +93,7 @@
         data-endpoint="{{ url('/api/client/engineers/' . (int) $engineerId) }}"
         data-projects-endpoint="{{ url('/api/client/projects') }}"
         data-assign-url-template="{{ url('/api/client/projects/__PROJECT_ID__/engineers') }}"
+        data-conversations-endpoint="{{ url('/api/conversations') }}" data-messages-url="{{ $messagesUrl }}"
         data-back-url="{{ $engineersUrl }}" data-storage-base="{{ rtrim(asset('storage'), '/') }}">
         <div class="eng-profile-topbar">
             <nav class="ep-breadcrumb" aria-label="Breadcrumb">
@@ -190,16 +202,26 @@
                 </div>
             </section>
 
-            {{-- Single Bottom Collaboration CTA --}}
+            {{-- Bottom Collaboration & Consultation CTA --}}
             <section class="ep-collab-band" aria-labelledby="epCollabHeading">
                 <div class="ep-collab-copy">
                     <h2 id="epCollabHeading" class="ep-collab-title">Bring Your Vision to Life</h2>
                     <p class="ep-collab-text">Explore professional support for your next residential design project.
                     </p>
+                    <p id="epContactFeedback" class="ep-contact-feedback" role="status" aria-live="polite" hidden>
+                    </p>
                 </div>
-                <button type="button" id="epOpenCollabBtn" class="ep-btn ep-btn--collab">
-                    Collaborate on a Project
-                </button>
+                <div class="ep-collab-actions">
+                    <div class="ep-collab-actions">
+                        <button type="button" id="epContactEngineerBtn" class="ep-btn ep-btn--collab">
+                            Contact Engineer
+                        </button>
+                        <button type="button" id="epOpenCollabBtn" class="ep-btn ep-btn--collab">
+                            Collaborate on a Project
+                        </button>
+                    </div>
+
+                </div>
             </section>
         </article>
 

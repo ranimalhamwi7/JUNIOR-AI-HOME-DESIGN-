@@ -30,7 +30,7 @@ html[data-theme="dark"] {
     --eng-border: #362E26;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
 .eng-body {
     margin: 0;
@@ -64,21 +64,25 @@ html[data-theme="dark"] {
     gap: 12px;
 }
 .eng-brand-mark {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--eng-ivory);
-    border: 1px solid #DDD1C2;
-    color: #9B806B;
-    display: grid;
-    place-items: center;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--eng-taupe);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
 }
 
 .eng-brand-logo {
-    width: 22px;
-    height: 22px;
+    width: 34px;
+    height: 34px;
+    display: block;
 }
+
 .eng-brand-title {
     font-family: 'Playfair Display', 'Inter', serif;
     font-weight: 700;
@@ -89,9 +93,11 @@ html[data-theme="dark"] {
 }
 
 .eng-brand-sub {
-    font-size: 11px;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: var(--eng-muted);
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 .eng-nav {
