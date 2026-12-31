@@ -33,29 +33,6 @@
     text-transform: uppercase;
 }
 
-.lang-toggle {
-    display: inline-flex;
-    border: 1px solid var(--profile-stone);
-    border-radius: 999px;
-    overflow: hidden;
-    background: var(--profile-soft-bg);
-}
-
-.lang-btn {
-    border: none;
-    background: transparent;
-    padding: 6px 12px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--profile-muted);
-    cursor: pointer;
-}
-
-.lang-btn.is-active {
-    background: var(--profile-brown);
-    color: #FFFFFF;
-}
-
 .avatar-circle {
     border-radius: 999px;
     background: var(--profile-accent);

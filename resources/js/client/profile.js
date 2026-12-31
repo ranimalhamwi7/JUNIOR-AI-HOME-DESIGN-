@@ -14,6 +14,19 @@
             'nav.messages': 'Messages & AI',
             'nav.notifications': 'Notifications',
             'nav.profile': 'Profile',
+            'dashboard.sidebar.overview': 'Summary & stats',
+            'dashboard.sidebar.houses': 'Property profiles',
+            'dashboard.sidebar.projects': 'Budgets, designs & estimates',
+            'dashboard.sidebar.proposals': 'Bids & execution terms',
+            'dashboard.sidebar.messages': 'Chats & design assistant',
+            'dashboard.sidebar.notifications': 'Activity updates',
+            'dashboard.sidebar.profile': 'Account & preferences',
+            'dashboard.pageHeading': 'Client Workspace',
+            'dashboard.refresh': 'Refresh',
+            'dashboard.landingPage': 'Landing Page',
+            'dashboard.edit': 'Edit',
+            'dashboard.signOut': 'Sign Out',
+            'dashboard.signingOut': 'Signing out...',
             'header.breadcrumb': 'CLIENT SPACE / MY PROFILE',
             'overview.badge': 'CLIENT ACCOUNT',
             'overview.memberSince': 'Member Since',
@@ -54,6 +67,19 @@
             'nav.messages': 'الرسائل والذكاء الاصطناعي',
             'nav.notifications': 'الإشعارات',
             'nav.profile': 'الملف الشخصي',
+            'dashboard.sidebar.overview': 'ملخص وإحصاءات',
+            'dashboard.sidebar.houses': 'ملفات العقارات',
+            'dashboard.sidebar.projects': 'الميزانيات والتصاميم والتقديرات',
+            'dashboard.sidebar.proposals': 'الطلبات وشروط التنفيذ',
+            'dashboard.sidebar.messages': 'المحادثات ومساعد التصميم',
+            'dashboard.sidebar.notifications': 'تحديثات النشاط',
+            'dashboard.sidebar.profile': 'الحساب والتفضيلات',
+            'dashboard.pageHeading': 'مساحة العميل',
+            'dashboard.refresh': 'تحديث',
+            'dashboard.landingPage': 'الصفحة الرئيسية',
+            'dashboard.edit': 'تعديل',
+            'dashboard.signOut': 'تسجيل الخروج',
+            'dashboard.signingOut': 'جارٍ تسجيل الخروج...',
             'header.breadcrumb': 'مساحة العميل / ملفي الشخصي',
             'overview.badge': 'حساب عميل',
             'overview.memberSince': 'عضو منذ',
@@ -94,16 +120,52 @@
         return document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
     }
 
+    async function persistLocale(locale) {
+        const response = await fetch('/locale', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'text/html',
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: new URLSearchParams({ locale }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Locale update failed with status ${response.status}.`);
+        }
+    }
+
     function applyLang(lang) {
         const normalized = lang === 'ar' ? 'ar' : 'en';
         document.documentElement.setAttribute('lang', normalized);
         document.documentElement.setAttribute('dir', normalized === 'ar' ? 'rtl' : 'ltr');
         localStorage.setItem(LANG_KEY, normalized);
+        persistLocale(normalized).catch((error) => {
+            console.error('Unable to persist the selected locale.', error);
+        });
 
         const dict = I18N[normalized];
+        const pageHeading = document.querySelector('.dashboard-shell > div > header h1');
+        if (pageHeading) pageHeading.dataset.i18n = 'dashboard.pageHeading';
+
+        const landingLink = document.querySelector('.dashboard-shell > div > header a');
+        if (landingLink) landingLink.dataset.i18n = 'dashboard.landingPage';
+
         document.querySelectorAll('[data-i18n]').forEach((el) => {
             const key = el.getAttribute('data-i18n');
-            if (key && dict[key]) el.textContent = dict[key];
+            if (!key || !dict[key]) return;
+
+            if (key === 'dashboard.landingPage') {
+                const textNode = Array.from(el.childNodes).find((node) =>
+                    node.nodeType === Node.TEXT_NODE && node.textContent.trim()
+                );
+                if (textNode) textNode.textContent = ` ${dict[key]} `;
+                return;
+            }
+
+            el.textContent = dict[key];
         });
 
         document.querySelectorAll('.lang-btn').forEach((btn) => {

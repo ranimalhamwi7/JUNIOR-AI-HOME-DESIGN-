@@ -9,3 +9,26 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+.lang-toggle {
+    display: inline-flex;
+    border: 1px solid #DDD5C9;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #F8F6F2;
+}
+
+.lang-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #7A736B;
+    cursor: pointer;
+}
+
+.lang-btn.is-active {
+    background: #5B3829;
+    color: #FFFFFF;
+}

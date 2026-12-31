@@ -222,14 +222,15 @@
 
                     <a href="{{ $profileUrl }}"
                         class="shrink-0 px-2.5 py-1.5 rounded-lg border border-[#DDD5C9] bg-white text-[11px] font-semibold text-[#5B3829] hover:bg-[#F1E5DC] transition">
-                        Edit
+                        <span data-i18n="dashboard.edit">Edit</span>
                     </a>
                 </div>
 
                 <button type="button" @click="logout()" :disabled="loggingOut"
                     class="w-full py-2 px-3 rounded-xl border border-[#DDD5C9] bg-white hover:bg-[#FDF2F0] hover:border-[#E6B8B2] hover:text-[#9E2A2B] text-xs font-semibold text-[#4A443E] transition flex items-center justify-center gap-2 disabled:opacity-60">
                     <x-dashboard-icon name="log-out" class="h-4 w-4" />
-                    <span x-text="loggingOut ? 'Signing out...' : 'Sign Out'"></span>
+                    <span x-show="!loggingOut" data-i18n="dashboard.signOut">Sign Out</span>
+                    <span x-show="loggingOut" x-cloak data-i18n="dashboard.signingOut">Signing out...</span>
                 </button>
             </div>
         </aside>

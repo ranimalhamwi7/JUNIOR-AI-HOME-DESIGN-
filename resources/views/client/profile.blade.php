@@ -18,7 +18,7 @@
             'label' => 'Overview',
             'sub' => 'Summary & stats',
             'icon' => 'house',
-            'href' => url('/client/dashboard'),
+            'href' => url('/client/dashboard#overview'),
         ],
         [
             'key' => 'houses',
@@ -32,7 +32,7 @@
             'label' => 'Projects & Costs',
             'sub' => 'Budgets, designs & estimates',
             'icon' => 'wallet',
-            'href' => url('/my-projects'),
+            'href' => url('/client/dashboard#projects'),
         ],
         [
             'key' => 'proposals',
@@ -46,7 +46,7 @@
             'label' => 'Messages & AI',
             'sub' => 'Chats & design assistant',
             'icon' => 'message-circle',
-            'href' => url('/client/ai/chat'),
+            'href' => url('/client/dashboard#messages'),
         ],
         [
             'key' => 'notifications',
@@ -66,7 +66,7 @@
     ];
 @endphp
 
-<x-layouts.dashboard title="My Profile — ARCHORA" pageHeading="My Profile"
+<x-layouts.dashboard title="My Profile — ARCHORA" pageHeading="Client Workspace"
     pageSubtitle="Manage your personal details and design preferences." initialSection="profile">
     @push('head')
         @vite(['resources/css/client/profile.css', 'resources/js/client/profile.js'])
@@ -182,8 +182,8 @@
                         class="h-4 w-4 {{ $isActive ? '' : 'group-hover:stroke-[#3F281D]' }}" />
                     <div>
                         <div class="text-sm font-semibold" data-i18n="nav.{{ $item['key'] }}">{{ $item['label'] }}</div>
-                        <div class="text-[11px] {{ $isActive ? 'text-[#7A6558]' : 'text-[#A3978D]' }}">
-                            {{ $item['sub'] }}</div>
+                        <div class="text-[11px] {{ $isActive ? 'text-[#7A6558]' : 'text-[#A3978D]' }}"
+                            data-i18n="dashboard.sidebar.{{ $item['key'] }}">{{ $item['sub'] }}</div>
                     </div>
                 </div>
                 <span
@@ -193,6 +193,14 @@
     </x-slot:navigation>
 
     <x-slot:headerActions>
+        <button
+            type="button"
+            onclick="window.location.reload()"
+            class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-2xl border border-[#E9DDD3] bg-[#F7F1EC] px-3 py-1.5 text-xs font-semibold text-[#5B3829] shadow-[0_2px_6px_rgba(91,56,41,0.08)] transition-all duration-200 hover:bg-[#EFE5DC] hover:shadow-[0_4px_10px_rgba(91,56,41,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B3829]/40"
+        >
+            <x-dashboard-icon name="refresh" class="h-3.5 w-3.5" />
+            <span data-i18n="dashboard.refresh">Refresh</span>
+        </button>
         <div class="lang-toggle" role="group" aria-label="Language toggle">
             <button type="button" class="lang-btn" data-lang="en">EN</button>
             <button type="button" class="lang-btn" data-lang="ar">AR</button>
