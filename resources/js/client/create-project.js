@@ -3,10 +3,10 @@
 // =========================================================================
 
 const STEP_META_EN = [
-  { num: 1, code: '01', label: 'Property & Scope', coordinate: 'SECTION 01 // SPATIAL & PROPERTY PARAMETERS' },
-  { num: 2, code: '02', label: 'Services', coordinate: 'SECTION 02 // CONSULTATION & EXECUTION SERVICES' },
-  { num: 3, code: '03', label: 'Style & Palette', coordinate: 'SECTION 03 // AESTHETIC & MATERIAL DIRECTION' },
-  { num: 4, code: '04', label: 'Summary', coordinate: 'SECTION 04 // ARCHITECTURAL DOSSIER & SAVE' },
+  { num: 1, code: '01', label: 'Property & Scope', coordinate: 'SECTION 01 // PROPERTY DETAILS' },
+  { num: 2, code: '02', label: 'Services', coordinate: 'SECTION 02 // CHOOSE YOUR SERVICE' },
+  { num: 3, code: '03', label: 'Style & Palette', coordinate: 'SECTION 03 // CHOOSE YOUR DESIGN STYLE' },
+  { num: 4, code: '04', label: 'Summary', coordinate: 'SECTION 04 // REVIEW YOUR PROJECT' },
 ];
 
 const STEP_META_AR = [
@@ -16,16 +16,18 @@ const STEP_META_AR = [
   { num: 4, code: '٠٤', label: 'الملخص', coordinate: 'القسم ٠٤ // الملف المعماري والحفظ' },
 ];
 
+const MAX_PROPERTY_PHOTOS = 4;
+const SQFT_TO_M2 = 0.092903;
+const AREA_EPSILON = 0.005;
+
 const I18N_DICTIONARY = {
   en: {
     page_title: 'ARCHORA — Create Project | Architectural Consultation',
-    brand_subtitle: 'Atelier & AI Spatial Consultation',
+    brand_subtitle: 'Architectural Intelligence',
     theme_dark: 'Dark',
     theme_light: 'Light',
     dir_toggle_rtl: 'RTL',
     dir_toggle_ltr: 'LTR',
-    dossier_ref: 'DOSSIER REF: ARC-2026-84',
-    private_client_onboarding: 'PRIVATE CLIENT ONBOARDING',
     ask_ai_assistant: 'Ask AI Assistant',
     redirect_eyebrow: 'Architectural Brief Saved',
     redirect_heading: 'Redirecting to Project Details',
@@ -41,11 +43,10 @@ const I18N_DICTIONARY = {
     btn_edit: 'Edit',
     btn_save_project: 'Save Project',
 
-    // Step 1
-    s1_eyebrow: '01 · Property & Scope',
-    s1_title: 'Spatial & Property Parameters',
-    s1_desc:
-      'Establish the physical scale, room-by-room breakdown, site location, budget allocation, and current condition of your residence.',
+    // Step 1 (Changes 04 & 05)
+    s1_eyebrow: 'Property Details',
+    s1_title: 'Property Details',
+    s1_desc: 'Tell us about your property, rooms, location, and budget.',
     s1_g1_title: 'Spatial Dimensions & Site Location',
     s1_area_label: 'Total Property Area',
     s1_area_placeholder: 'e.g. 240',
@@ -54,7 +55,11 @@ const I18N_DICTIONARY = {
     s1_rooms_label: 'Number of Rooms',
     s1_rooms_placeholder: 'e.g. 5',
     s1_rooms_breakdown_title: 'Room-by-Room Spatial Breakdown',
-    s1_rooms_total_area: 'Calculated Rooms Area',
+    s1_rooms_total_area: 'Allocated Rooms Area',
+    s1_area_summary_title: 'Area Allocation Summary',
+    s1_area_total_property: 'Total Property Area',
+    s1_area_allocated_rooms: 'Allocated Rooms Area',
+    s1_area_remaining: 'Remaining Area',
     s1_room_card_label: 'Room',
     s1_room_type_label: 'Room Type',
     s1_room_type_placeholder: 'Select room type',
@@ -85,7 +90,8 @@ const I18N_DICTIONARY = {
     s1_structural_section_title: 'Structural Condition',
     s1_finishing_section_title: 'Finishing Status',
     s1_upload_title: 'Upload Property Photos',
-    s1_upload_sub: 'Up to 5 clear photos (JPG, PNG, WEBP) · Optional · Click or drag & drop',
+    s1_upload_sub: 'Up to 4 clear photos (JPG, PNG, WEBP)',
+    s1_upload_drop_hint: 'Optional · Click or drag & drop · Up to 4 clear photos (JPG, PNG, WEBP)',
     s1_load_samples: 'Load Sample Photos',
     s1_replace_photo: 'Replace',
     s1_remove_photo_aria: 'Remove photo',
@@ -120,10 +126,10 @@ const I18N_DICTIONARY = {
     cond_finished_title: 'Finished',
     cond_finished_desc: 'Completed architectural finishes ready for styling, furnishing, or targeted refinement.',
 
-    // Step 2
-    s2_eyebrow: '02 · Services',
-    s2_title: 'Consultation & Execution Services',
-    s2_desc: 'Select the primary architectural or interior scope tailored to your residence.',
+    // Step 2 (Changes 06 & 07)
+    s2_eyebrow: 'Choose Your Service',
+    s2_title: 'Choose Your Service',
+    s2_desc: 'Select the design or renovation service that best fits your project.',
     s2_helper_title: 'Tailored Atelier Scope',
     s2_helper_sub: 'Choose one core discipline to guide spatial modeling and specification depth.',
     s2_status_selected: 'Selected Scope',
@@ -131,52 +137,58 @@ const I18N_DICTIONARY = {
 
     srv_full_design_tag: 'Comprehensive Architecture',
     srv_full_design_title: 'Full Design',
-    srv_full_design_desc: 'End-to-end architectural planning, interior spatial design, material specification, and styling.',
+    srv_full_design_desc:
+      'Complete architectural and interior design, from space planning and material selection to the final design concept.',
 
     srv_interior_design_tag: 'Spatial & Interior',
     srv_interior_design_title: 'Interior Design',
-    srv_interior_design_desc: 'Complete room zoning, custom joinery concepts, lighting hierarchy, and material palettes.',
+    srv_interior_design_desc:
+      'Transform interior spaces through thoughtful layouts, lighting, colors, materials, and functional design solutions.',
 
     srv_exterior_design_tag: 'Facade & Landscape',
     srv_exterior_design_title: 'Exterior Design',
-    srv_exterior_design_desc: 'Architectural facade articulation, outdoor terraces, entry courts, and landscape harmony.',
+    srv_exterior_design_desc:
+      "Enhance your property's exterior with facade design, outdoor spaces, entrances, and landscape coordination.",
 
     srv_painting_tag: 'Surface & Tone',
     srv_painting_title: 'Painting & Wall Finishes',
-    srv_painting_desc: 'Limewash, mineral plaster, tonal paint schedules, and sheen calibration across rooms.',
+    srv_painting_desc:
+      'Refresh your spaces with coordinated paint colors, wall finishes, textures, and decorative treatments.',
 
     srv_renovation_tag: 'Structural & Spatial',
     srv_renovation_title: 'Renovation & Remodeling',
-    srv_renovation_desc: 'Reconfiguring partitions, upgrading openings, and modernizing existing interior architecture.',
+    srv_renovation_desc:
+      'Renovate and improve existing spaces through layout updates, modern finishes, and functional enhancements.',
 
     srv_furnishing_tag: 'FF&E & Styling',
     srv_furnishing_title: 'Furnishing & Styling',
-    srv_furnishing_desc: 'Curated furniture selection, textiles, rugs, lighting fixtures, and final spatial styling.',
+    srv_furnishing_desc:
+      'Complete your space with carefully selected furniture, lighting, textiles, accessories, and coordinated styling.',
 
-    // Step 3
-    s3_eyebrow: '03 · Style & Palette',
-    s3_title: 'Aesthetic & Material Direction',
-    s3_desc: 'Define your preferred architectural language and tonal material palette.',
-    s3_g1_title: 'Architectural & Interior Style',
-    s3_g2_title: 'Color & Material Preference',
+    // Step 3 (Changes 09, 10 & 11)
+    s3_eyebrow: 'Choose Your Design Style',
+    s3_title: 'Choose Your Design Style',
+    s3_desc: 'Explore architectural styles and color palettes to shape the look and feel of your home.',
+    s3_g1_title: 'Select Your Architectural Style',
+    s3_g2_title: 'Choose Your Color Palette',
 
     style_modern_title: 'Modern',
-    style_modern_sub: 'Clean horizontal lines, balanced proportions, and calm architectural clarity.',
+    style_modern_sub: 'Clean lines, open spaces, and a balanced blend of function and contemporary elegance.',
     style_luxury_title: 'Luxury',
-    style_luxury_sub: 'Rich natural stone, warm bronze accents, and bespoke spatial drama.',
+    style_luxury_sub: 'Refined materials, elegant details, and sophisticated spaces designed for comfort and distinction.',
     style_minimal_title: 'Minimal',
-    style_minimal_sub: 'Essential forms, uncluttered surfaces, and serene daylight interplay.',
+    style_minimal_sub: 'Simple forms, uncluttered interiors, and thoughtful details that create calm, airy spaces.',
     style_classic_title: 'Classic',
-    style_classic_sub: 'Timeless symmetry, refined moldings, and enduring residential poise.',
+    style_classic_sub: 'Timeless proportions, refined moldings, and enduring architectural elegance.',
     style_contemporary_title: 'Contemporary',
-    style_contemporary_sub: 'Current organic warmth, tactile textures, and fluid living transitions.',
+    style_contemporary_sub: 'Current design trends, flexible layouts, and a creative mix of materials and textures.',
 
     color_warm_title: 'Warm Colors',
-    color_warm_sub: 'Sand, travertine, brushed bronze, and sunlit earthy undertones.',
+    color_warm_sub: 'Inviting earthy tones, soft beiges, and natural finishes that create a welcoming atmosphere.',
     color_neutral_title: 'Neutral Colors',
-    color_neutral_sub: 'Alabaster, limestone, soft clay, and quiet balanced neutrals.',
+    color_neutral_sub: 'Balanced shades of white, gray, and beige for a calm, versatile, and timeless look.',
     color_dark_title: 'Dark Colors',
-    color_dark_sub: 'Smoked oak, charcoal slate, deep umber, and dramatic shadow contrast.',
+    color_dark_sub: 'Rich charcoal, deep brown, and muted tones that bring depth and sophistication.',
 
     swatch_warm_linen: 'Warm Linen',
     swatch_roman_travertine: 'Roman Travertine',
@@ -191,16 +203,16 @@ const I18N_DICTIONARY = {
     swatch_charcoal_slate: 'Charcoal Slate',
     swatch_nero_marquina: 'Nero Marquina',
 
-    // Step 4
-    s4_eyebrow: '04 · Summary',
-    s4_title: 'Architectural Dossier & Save',
-    s4_desc: 'Review your project parameters before saving your project brief.',
+    // Step 4 (Change 12)
+    s4_eyebrow: 'Review Your Project',
+    s4_title: 'Review Your Project',
+    s4_desc: 'Review your property details, selected service, and design preferences before saving.',
     s4_banner_title: 'ARCHORA Project Specification Dossier',
     s4_banner_tag: 'READY TO SAVE PROJECT',
     s4_badge_verified: 'Brief Verified',
-    s4_sec1_title: 'Spatial & Property Parameters',
+    s4_sec1_title: 'Property Details',
     s4_sec2_title: 'Selected Service',
-    s4_sec3_title: 'Style & Color Palette',
+    s4_sec3_title: 'Design Preferences',
     s4_dt_area: 'Total Area',
     s4_dt_rooms: 'Rooms Count',
     s4_dt_location: 'Site Location',
@@ -210,13 +222,13 @@ const I18N_DICTIONARY = {
     s4_dt_condition: 'Structural Condition',
     s4_dt_finishing: 'Finishing Status',
     s4_dt_goal: 'Project Goal & Vision',
-    s4_dt_rooms_breakdown: 'Rooms Breakdown',
+    s4_dt_rooms_breakdown: 'Room Details',
     s4_photos_prefix: 'Property Photos',
     s4_no_photos: 'No photos attached.',
     s4_no_service: 'No service selected.',
-    s4_dt_style: 'Preferred Style',
-    s4_dt_color: 'Color Preference',
-    s4_not_specified: 'Not pinned',
+    s4_dt_style: 'Architectural Style',
+    s4_dt_color: 'Color Palette',
+    s4_not_provided: 'Not provided',
 
     // Validation & Toasts
     err_area_required: 'Please enter the total property area.',
@@ -238,7 +250,7 @@ const I18N_DICTIONARY = {
     err_goal_min: 'Please provide at least 10 characters describing your goal.',
     err_condition_required: 'Please select the structural condition.',
     err_finishing_required: 'Please select the finishing status.',
-    err_photo_max_exceeded: 'You can upload up to 5 property photos (JPG, PNG, WEBP).',
+    err_photo_max_exceeded: 'You can upload up to 4 property photos.',
     err_photo_type: 'Only JPG, PNG, and WEBP image formats are allowed.',
     err_service_required: 'Please select a consultation or execution service.',
     err_style_required: 'Please select a preferred architectural style.',
@@ -253,7 +265,7 @@ const I18N_DICTIONARY = {
     toast_unsupported_format_title: 'Unsupported File Format',
     toast_unsupported_format_msg: 'Please upload JPG, PNG, or WEBP files only.',
     toast_max_photos_title: 'Photo Limit Reached',
-    toast_max_photos_msg: 'You can attach up to 5 property photos per project.',
+    toast_max_photos_msg: 'You can upload up to 4 property photos.',
     toast_sample_photos_title: 'Sample Photos Loaded',
     toast_sample_photos_msg: '3 reference property photos have been attached.',
     toast_location_not_found: 'Could not locate that address on the map. Try another search term or click the map.',
@@ -266,8 +278,6 @@ const I18N_DICTIONARY = {
     theme_light: 'فاتح',
     dir_toggle_rtl: 'RTL',
     dir_toggle_ltr: 'LTR',
-    dossier_ref: 'مرجع الملف: ARC-2026-84',
-    private_client_onboarding: 'تسجيل العملاء الخاص',
     ask_ai_assistant: 'اسأل مساعد الذكاء الاصطناعي',
     redirect_eyebrow: 'تم حفظ الموجز المعماري',
     redirect_heading: 'جارٍ الانتقال إلى تفاصيل المشروع',
@@ -284,10 +294,9 @@ const I18N_DICTIONARY = {
     btn_save_project: 'حفظ المشروع',
 
     // Step 1
-    s1_eyebrow: '٠١ · العقار والنطاق',
-    s1_title: 'المعايير المكانية والعقارية',
-    s1_desc:
-      'حدد المساحة الإجمالية وتفاصيل كل غرفة وموقع العقار والميزانية التقديرية وحالة العقار الحالية.',
+    s1_eyebrow: 'تفاصيل العقار',
+    s1_title: 'Property Details',
+    s1_desc: 'Tell us about your property, rooms, location, and budget.',
     s1_g1_title: 'الأبعاد المكانية وموقع العقار',
     s1_area_label: 'إجمالي مساحة العقار',
     s1_area_placeholder: 'مثال: 240',
@@ -296,7 +305,11 @@ const I18N_DICTIONARY = {
     s1_rooms_label: 'عدد الغرف',
     s1_rooms_placeholder: 'مثال: 5',
     s1_rooms_breakdown_title: 'تفصيل الغرف والأبعاد',
-    s1_rooms_total_area: 'إجمالي مساحة الغرف المحسوبة',
+    s1_rooms_total_area: 'إجمالي مساحة الغرف المخصصة',
+    s1_area_summary_title: 'ملخص توزيع المساحات',
+    s1_area_total_property: 'إجمالي مساحة العقار',
+    s1_area_allocated_rooms: 'مساحة الغرف المخصصة',
+    s1_area_remaining: 'المساحة المتبقية',
     s1_room_card_label: 'غرفة',
     s1_room_type_label: 'نوع الغرفة',
     s1_room_type_placeholder: 'اختر نوع الغرفة',
@@ -327,7 +340,8 @@ const I18N_DICTIONARY = {
     s1_structural_section_title: 'Structural Condition',
     s1_finishing_section_title: 'Finishing Status',
     s1_upload_title: 'رفع صور العقار',
-    s1_upload_sub: 'حتى ٥ صور واضحة (JPG, PNG, WEBP) · اختياري · انقر أو اسحب وأفلت',
+    s1_upload_sub: 'Up to 4 clear photos (JPG, PNG, WEBP)',
+    s1_upload_drop_hint: 'اختياري · انقر أو اسحب وأفلت · Up to 4 clear photos (JPG, PNG, WEBP)',
     s1_load_samples: 'تحميل صور نموذجية',
     s1_replace_photo: 'استبدال',
     s1_remove_photo_aria: 'حذف الصورة',
@@ -363,9 +377,9 @@ const I18N_DICTIONARY = {
     cond_finished_desc: 'تشطيبات معمارية مكتملة وجاهزة للتنسيق والأثاث أو التحسين الموجه.',
 
     // Step 2
-    s2_eyebrow: '٠٢ · الخدمات',
-    s2_title: 'الخدمات الاستشارية والتنفيذية',
-    s2_desc: 'اختر النطاق المعماري أو الداخلي الأساسي الملائم لعقارك.',
+    s2_eyebrow: 'Choose Your Service',
+    s2_title: 'Choose Your Service',
+    s2_desc: 'Select the design or renovation service that best fits your project.',
     s2_helper_title: 'نطاق عمل مخصص للمشروع',
     s2_helper_sub: 'اختر مجالاً أساسياً واحداً لتوجيه النمذجة المكانية وعمق المواصفات.',
     s2_status_selected: 'النطاق المختار',
@@ -373,52 +387,58 @@ const I18N_DICTIONARY = {
 
     srv_full_design_tag: 'تصميم معماري شامل',
     srv_full_design_title: 'Full Design',
-    srv_full_design_desc: 'تخطيط معماري متكامل، تصميم داخلي، تحديد المواد، وتنسيق نهائي شامل.',
+    srv_full_design_desc:
+      'Complete architectural and interior design, from space planning and material selection to the final design concept.',
 
     srv_interior_design_tag: 'تصميم مكاني وداخلي',
     srv_interior_design_title: 'Interior Design',
-    srv_interior_design_desc: 'توزيع الفراغات، مفاهيم النجارة المخصصة، تدرج الإضاءة، ولوحات المواد.',
+    srv_interior_design_desc:
+      'Transform interior spaces through thoughtful layouts, lighting, colors, materials, and functional design solutions.',
 
     srv_exterior_design_tag: 'واجهات ومناظر خارجية',
     srv_exterior_design_title: 'Exterior Design',
-    srv_exterior_design_desc: 'صياغة الواجهات المعمارية، الجلسات الخارجية، المداخل، وتناغم المساحات الخارجية.',
+    srv_exterior_design_desc:
+      "Enhance your property's exterior with facade design, outdoor spaces, entrances, and landscape coordination.",
 
     srv_painting_tag: 'أسطح وألوان',
     srv_painting_title: 'Painting & Wall Finishes',
-    srv_painting_desc: 'دهانات الجير، التكسية المعدنية، جداول الألوان، وضبط اللمعان بين الغرف.',
+    srv_painting_desc:
+      'Refresh your spaces with coordinated paint colors, wall finishes, textures, and decorative treatments.',
 
     srv_renovation_tag: 'إنشائي وتطويري',
     srv_renovation_title: 'Renovation & Remodeling',
-    srv_renovation_desc: 'إعادة تشكيل القواطع، تطوير الفتحات، وتحديث العمارة الداخلية القائمة.',
+    srv_renovation_desc:
+      'Renovate and improve existing spaces through layout updates, modern finishes, and functional enhancements.',
 
     srv_furnishing_tag: 'أثاث وتنسيق',
     srv_furnishing_title: 'Furnishing & Styling',
-    srv_furnishing_desc: 'انتقاء الأثاث والمنسوجات والسجاد ووحدات الإضاءة واللمسات النهائية.',
+    srv_furnishing_desc:
+      'Complete your space with carefully selected furniture, lighting, textiles, accessories, and coordinated styling.',
 
     // Step 3
-    s3_eyebrow: '٠٣ · الطراز والألوان',
-    s3_title: 'التوجه الجمالي والمواد',
-    s3_desc: 'حدد الطراز المعماري المفضل ولوحة الألوان والمواد المناسبة لذائقتك.',
-    s3_g1_title: 'الطراز المعماري والداخلي',
-    s3_g2_title: 'تفضيلات الألوان والمواد',
+    s3_eyebrow: 'Choose Your Design Style',
+    s3_title: 'Choose Your Design Style',
+    s3_desc: 'Explore architectural styles and color palettes to shape the look and feel of your home.',
+    s3_g1_title: 'Select Your Architectural Style',
+    s3_g2_title: 'Choose Your Color Palette',
 
     style_modern_title: 'Modern',
-    style_modern_sub: 'خطوط أفقية نقية، نسب متوازنة، ووضوح معماري هادئ.',
+    style_modern_sub: 'Clean lines, open spaces, and a balanced blend of function and contemporary elegance.',
     style_luxury_title: 'Luxury',
-    style_luxury_sub: 'حجر طبيعي غني، لمسات برونزية دافئة، وحضور فراغي راقٍ.',
+    style_luxury_sub: 'Refined materials, elegant details, and sophisticated spaces designed for comfort and distinction.',
     style_minimal_title: 'Minimal',
-    style_minimal_sub: 'أشكال جوهرية، أسطح هادئة، وتناغم مريح مع الضوء الطبيعي.',
+    style_minimal_sub: 'Simple forms, uncluttered interiors, and thoughtful details that create calm, airy spaces.',
     style_classic_title: 'Classic',
-    style_classic_sub: 'تماثل أصيل، تفاصيل زخرفية متزنة، وطابع سكني عريق.',
+    style_classic_sub: 'Timeless proportions, refined moldings, and enduring architectural elegance.',
     style_contemporary_title: 'Contemporary',
-    style_contemporary_sub: 'دفء عضوي معاصر، ملمس غني، وانسيابية مريحة للحياة اليومية.',
+    style_contemporary_sub: 'Current design trends, flexible layouts, and a creative mix of materials and textures.',
 
     color_warm_title: 'Warm Colors',
-    color_warm_sub: 'درجات الرمل والترافرتين والبرونز المصقول والألوان الترابية الدافئة.',
+    color_warm_sub: 'Inviting earthy tones, soft beiges, and natural finishes that create a welcoming atmosphere.',
     color_neutral_title: 'Neutral Colors',
-    color_neutral_sub: 'أبيض مرمر وحجر جيري وطين ناعم وحيادية متوازنة.',
+    color_neutral_sub: 'Balanced shades of white, gray, and beige for a calm, versatile, and timeless look.',
     color_dark_title: 'Dark Colors',
-    color_dark_sub: 'بلوط مدخن وأردواز داكن وبني عميق وتباين مدروس للظلال.',
+    color_dark_sub: 'Rich charcoal, deep brown, and muted tones that bring depth and sophistication.',
 
     swatch_warm_linen: 'كتان دافئ',
     swatch_roman_travertine: 'ترافرتين روماني',
@@ -434,15 +454,15 @@ const I18N_DICTIONARY = {
     swatch_nero_marquina: 'نيرو ماركينا',
 
     // Step 4
-    s4_eyebrow: '٠٤ · الملخص',
-    s4_title: 'الملف المعماري وحفظ المشروع',
-    s4_desc: 'راجع بيانات مشروعك قبل حفظ موجز المشروع.',
+    s4_eyebrow: 'Review Your Project',
+    s4_title: 'Review Your Project',
+    s4_desc: 'Review your property details, selected service, and design preferences before saving.',
     s4_banner_title: 'ملف مواصفات مشروع أركورا',
     s4_banner_tag: 'جاهز لحفظ المشروع',
     s4_badge_verified: 'تم التحقق من الموجز',
-    s4_sec1_title: 'المعايير المكانية والعقارية',
-    s4_sec2_title: 'الخدمة المختارة',
-    s4_sec3_title: 'الطراز ولوحة الألوان',
+    s4_sec1_title: 'Property Details',
+    s4_sec2_title: 'Selected Service',
+    s4_sec3_title: 'Design Preferences',
     s4_dt_area: 'المساحة الإجمالية',
     s4_dt_rooms: 'عدد الغرف',
     s4_dt_location: 'موقع العقار',
@@ -452,13 +472,13 @@ const I18N_DICTIONARY = {
     s4_dt_condition: 'الحالة الإنشائية',
     s4_dt_finishing: 'حالة التشطيب',
     s4_dt_goal: 'هدف المشروع والرؤية',
-    s4_dt_rooms_breakdown: 'تفصيل الغرف',
+    s4_dt_rooms_breakdown: 'Room Details',
     s4_photos_prefix: 'صور العقار',
     s4_no_photos: 'لا توجد صور مرفقة.',
     s4_no_service: 'لم يتم اختيار خدمة.',
-    s4_dt_style: 'الطراز المفضل',
-    s4_dt_color: 'تفضيل الألوان',
-    s4_not_specified: 'غير محدد على الخريطة',
+    s4_dt_style: 'Architectural Style',
+    s4_dt_color: 'Color Palette',
+    s4_not_provided: 'Not provided',
 
     // Validation & Toasts
     err_area_required: 'يرجى إدخال إجمالي مساحة العقار.',
@@ -480,7 +500,7 @@ const I18N_DICTIONARY = {
     err_goal_min: 'يرجى كتابة 10 أحرف على الأقل لوصف هدف المشروع.',
     err_condition_required: 'يرجى اختيار الحالة الإنشائية للعقار.',
     err_finishing_required: 'يرجى اختيار حالة التشطيب للعقار.',
-    err_photo_max_exceeded: 'يمكنك رفع 5 صور كحد أقصى للعقار (JPG, PNG, WEBP).',
+    err_photo_max_exceeded: 'You can upload up to 4 property photos.',
     err_photo_type: 'يُسمح فقط بملفات الصور من نوع JPG و PNG و WEBP.',
     err_service_required: 'يرجى اختيار خدمة استشارية أو تنفيذية.',
     err_style_required: 'يرجى اختيار الطراز المعماري المفضل.',
@@ -495,14 +515,12 @@ const I18N_DICTIONARY = {
     toast_unsupported_format_title: 'صيغة ملف غير مدعومة',
     toast_unsupported_format_msg: 'يرجى رفع صور بصيغة JPG أو PNG أو WEBP فقط.',
     toast_max_photos_title: 'تم الوصول للحد الأقصى للصور',
-    toast_max_photos_msg: 'يمكنك إرفاق ما يصل إلى 5 صور للعقار في المشروع الواحد.',
+    toast_max_photos_msg: 'You can upload up to 4 property photos.',
     toast_sample_photos_title: 'تم تحميل الصور النموذجية',
     toast_sample_photos_msg: 'تم إرفاق 3 صور مرجعية للعقار.',
     toast_location_not_found: 'تعذر العثور على هذا العنوان على الخريطة. جرّب عبارة أخرى أو انقر على الخريطة.',
   },
 };
-
-const MAX_PROPERTY_PHOTOS = 5;
 
 function getInitialLang() {
   const savedLang = localStorage.getItem('archora_lang');
@@ -577,10 +595,6 @@ function getFinishingStatuses() {
       description: t('cond_finished_desc'),
     },
   ];
-}
-
-function getPropertyConditions() {
-  return [...getStructuralConditions(), ...getFinishingStatuses()];
 }
 
 function getServicesData() {
@@ -775,10 +789,60 @@ function createEmptyRoom(index) {
 function calculateRoomArea(lengthVal, widthVal) {
   const l = parseFloat(lengthVal);
   const w = parseFloat(widthVal);
-  if (Number.isNaN(l) || Number.isNaN(w) || l <= 0 || w <= 0) {
+  if (!Number.isFinite(l) || !Number.isFinite(w) || l <= 0 || w <= 0) {
     return null;
   }
   return Number((l * w).toFixed(2));
+}
+
+function getTotalPropertyAreaInM2() {
+  const raw = parseFloat(projectState.houseArea);
+  if (!Number.isFinite(raw) || raw <= 0) return null;
+  const m2 = projectState.areaUnit === 'sq ft' ? raw * SQFT_TO_M2 : raw;
+  return Number(m2.toFixed(2));
+}
+
+function getTotalRoomsAreaInM2() {
+  const sum = (projectState.rooms || []).reduce((acc, room) => {
+    const l = parseFloat(room.length_m);
+    const w = parseFloat(room.width_m);
+    if (!Number.isFinite(l) || !Number.isFinite(w) || l <= 0 || w <= 0) return acc;
+    return acc + l * w;
+  }, 0);
+  return Number(sum.toFixed(2));
+}
+
+function getAreaAllocationState() {
+  const totalPropertyM2 = getTotalPropertyAreaInM2();
+  const totalRoomsM2 = getTotalRoomsAreaInM2();
+
+  if (totalPropertyM2 === null) {
+    return {
+      hasPropertyArea: false,
+      totalPropertyM2: 0,
+      totalRoomsM2,
+      remainingM2: null,
+      exceeds: false,
+      excessM2: 0,
+      message: '',
+    };
+  }
+
+  const diff = Number((totalPropertyM2 - totalRoomsM2).toFixed(2));
+  const exceeds = diff < -AREA_EPSILON;
+  const excessM2 = exceeds ? Number((totalRoomsM2 - totalPropertyM2).toFixed(2)) : 0;
+
+  return {
+    hasPropertyArea: true,
+    totalPropertyM2,
+    totalRoomsM2,
+    remainingM2: exceeds ? 0 : Math.max(0, diff),
+    exceeds,
+    excessM2,
+    message: exceeds
+      ? `The combined room area exceeds the total property area by ${excessM2.toFixed(2)} m². Please adjust the room dimensions.`
+      : '',
+  };
 }
 
 function syncRoomsArrayWithCount(rawCount) {
@@ -837,35 +901,17 @@ let leafletMap = null;
 let leafletMarker = null;
 
 // =========================================================================
-// DARK / LIGHT MODE, LANGUAGE SWITCH (EN | عربي) & STEPPER CONTROLLERS
+// THEME, LANGUAGE & STEPPER CONTROLLERS
 // =========================================================================
 
 function applyTheme(theme) {
   projectState.theme = theme === 'dark' ? 'dark' : 'light';
   localStorage.setItem('archora_theme', projectState.theme);
   document.documentElement.setAttribute('data-theme', projectState.theme);
-
-  const label = document.getElementById('themeToggleLabel');
-  const moon = document.getElementById('themeIconMoon');
-  const sun = document.getElementById('themeIconSun');
-  const btn = document.getElementById('themeToggleBtn');
-
-  if (projectState.theme === 'dark') {
-    if (label) label.textContent = t('theme_light');
-    moon?.classList.add('hidden');
-    sun?.classList.remove('hidden');
-    btn?.classList.add('is-active');
-  } else {
-    if (label) label.textContent = t('theme_dark');
-    moon?.classList.remove('hidden');
-    sun?.classList.add('hidden');
-    btn?.classList.remove('is-active');
-  }
 }
 
 function applyStaticTranslations() {
   const dict = I18N_DICTIONARY[projectState.lang] || I18N_DICTIONARY.en;
-
   document.title = dict.page_title || document.title;
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -905,29 +951,6 @@ function applyLanguage(lang) {
   document.documentElement.setAttribute('lang', projectState.lang);
   document.documentElement.setAttribute('dir', dir);
 
-  const label = document.getElementById('dirToggleLabel');
-  const btn = document.getElementById('dirToggleBtn');
-  const enBtn = document.getElementById('langSwitchEn');
-  const arBtn = document.getElementById('langSwitchAr');
-
-  if (label) {
-    label.textContent = isArabic ? 'عربي' : 'EN';
-  }
-
-  if (btn) {
-    btn.classList.toggle('is-active', isArabic);
-  }
-
-  if (enBtn) {
-    enBtn.classList.toggle('is-active', !isArabic);
-    enBtn.setAttribute('aria-pressed', String(!isArabic));
-  }
-
-  if (arBtn) {
-    arBtn.classList.toggle('is-active', isArabic);
-    arBtn.setAttribute('aria-pressed', String(isArabic));
-  }
-
   applyStaticTranslations();
 }
 
@@ -940,7 +963,7 @@ function getArrows() {
 }
 
 // =========================================================================
-// UTILITIES & VALIDATION (TRIGGERED ON NEXT STEP / SAVE PROJECT)
+// UTILITIES & VALIDATION
 // =========================================================================
 
 function showAtelierToast(title, message) {
@@ -954,7 +977,7 @@ function showAtelierToast(title, message) {
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
     toast.classList.remove('is-visible');
-  }, 4000);
+  }, 4200);
 }
 
 function escapeHtml(str) {
@@ -1006,7 +1029,7 @@ function validateHouseAreaValue(val) {
   if (!trimmed) return t('err_area_required');
   if (!/^\d+(\.\d+)?$/.test(trimmed)) return t('err_area_invalid');
   const num = Number(trimmed);
-  if (Number.isNaN(num) || num < 10 || num > 50000) return t('err_area_invalid');
+  if (!Number.isFinite(num) || num < 10 || num > 50000) return t('err_area_invalid');
   return '';
 }
 
@@ -1015,7 +1038,7 @@ function validateRoomsValue(val) {
   if (!trimmed) return t('err_rooms_required');
   if (!/^\d+$/.test(trimmed)) return t('err_rooms_numeric');
   const num = Number(trimmed);
-  if (Number.isNaN(num) || num < 1) return t('err_rooms_min');
+  if (!Number.isFinite(num) || num < 1) return t('err_rooms_min');
   if (num > 40) return t('err_rooms_numeric');
   return '';
 }
@@ -1028,15 +1051,17 @@ function validateRoomsBreakdown() {
       singleErr.room_type = t('err_room_type_required');
     }
     const lenStr = String(room.length_m ?? '').trim();
+    const lenNum = Number(lenStr);
     if (!lenStr) {
       singleErr.length_m = t('err_room_length_required');
-    } else if (Number.isNaN(Number(lenStr)) || Number(lenStr) <= 0) {
+    } else if (!Number.isFinite(lenNum) || lenNum <= 0) {
       singleErr.length_m = t('err_room_length_invalid');
     }
     const widStr = String(room.width_m ?? '').trim();
+    const widNum = Number(widStr);
     if (!widStr) {
       singleErr.width_m = t('err_room_width_required');
-    } else if (Number.isNaN(Number(widStr)) || Number(widStr) <= 0) {
+    } else if (!Number.isFinite(widNum) || widNum <= 0) {
       singleErr.width_m = t('err_room_width_invalid');
     }
     if (Object.keys(singleErr).length > 0) {
@@ -1057,7 +1082,7 @@ function validateBudgetValue(val) {
   if (!trimmed) return t('err_budget_required');
   if (!/^\d+(\.\d+)?$/.test(trimmed)) return t('err_budget_numeric');
   const num = Number(trimmed);
-  if (Number.isNaN(num) || num <= 0) return t('err_budget_positive');
+  if (!Number.isFinite(num) || num <= 0) return t('err_budget_positive');
   return '';
 }
 
@@ -1083,6 +1108,11 @@ function validateStep1() {
     if (Object.keys(roomBreakdownErrs).length > 0) {
       errors.roomsBreakdown = roomBreakdownErrs;
     }
+  }
+
+  const areaAlloc = getAreaAllocationState();
+  if (areaAlloc.exceeds) {
+    errors.areaAllocation = areaAlloc.message;
   }
 
   const locErr = validateLocationValue(projectState.location);
@@ -1154,7 +1184,11 @@ function validateAllBeforeSave() {
   const s2 = validateStep2();
   const s3 = validateStep3();
 
-  if (!s1) return { ok: false, step: 1, message: t('toast_step1_incomplete') };
+  if (!s1) {
+    const areaAlloc = getAreaAllocationState();
+    const message = areaAlloc.exceeds ? areaAlloc.message : t('toast_step1_incomplete');
+    return { ok: false, step: 1, message };
+  }
   if (!s2) return { ok: false, step: 2, message: t('err_service_required') };
   if (!s3) return { ok: false, step: 3, message: t('toast_prefs_incomplete_msg') };
   return { ok: true };
@@ -1162,8 +1196,8 @@ function validateAllBeforeSave() {
 
 function buildStructuredRoomsPayload() {
   return projectState.rooms.map((room, idx) => {
-    const lengthNum = room.length_m !== '' && !Number.isNaN(Number(room.length_m)) ? Number(room.length_m) : null;
-    const widthNum = room.width_m !== '' && !Number.isNaN(Number(room.width_m)) ? Number(room.width_m) : null;
+    const lengthNum = room.length_m !== '' && Number.isFinite(Number(room.length_m)) ? Number(room.length_m) : null;
+    const widthNum = room.width_m !== '' && Number.isFinite(Number(room.width_m)) ? Number(room.width_m) : null;
     const calcArea = calculateRoomArea(room.length_m, room.width_m);
     return {
       room_number: idx + 1,
@@ -1178,9 +1212,13 @@ function buildStructuredRoomsPayload() {
 
 function buildAiReadyPayload() {
   const structuredRooms = buildStructuredRoomsPayload();
+  const areaAlloc = getAreaAllocationState();
   return {
     area: projectState.houseArea ? Number(projectState.houseArea) : null,
     area_unit: projectState.areaUnit,
+    total_property_area_m2: areaAlloc.hasPropertyArea ? areaAlloc.totalPropertyM2 : null,
+    total_rooms_area_m2: areaAlloc.totalRoomsM2,
+    remaining_area_m2: areaAlloc.remainingM2,
     numberofrooms: projectState.numberOfRooms ? Number(projectState.numberOfRooms) : structuredRooms.length || null,
     rooms: structuredRooms,
     location: projectState.location.trim(),
@@ -1227,7 +1265,7 @@ function syncBackendPayload() {
 }
 
 // =========================================================================
-// LEAFLET + OPENSTREETMAP INTERACTIVE LOCATION PICKER (SYRIA)
+// LEAFLET + OPENSTREETMAP INTERACTIVE LOCATION PICKER
 // =========================================================================
 
 function updateLocationMetaStrip() {
@@ -1371,12 +1409,10 @@ function initLocationMap() {
 function renderStepper() {
   const nav = document.getElementById('stepper-nav');
   const mobileNum = document.getElementById('mobile-step-num');
-  const coordEl = document.getElementById('section-coordinate');
   const stepMeta = getStepMeta();
 
   const activeMeta = stepMeta.find((s) => s.num === projectState.currentStep);
   if (mobileNum && activeMeta) mobileNum.textContent = activeMeta.code;
-  if (coordEl && activeMeta) coordEl.textContent = activeMeta.coordinate;
 
   if (!nav) return;
 
@@ -1407,16 +1443,51 @@ function renderStepper() {
   }).join('');
 }
 
+function renderAreaAllocationSummaryCard() {
+  const alloc = getAreaAllocationState();
+  const explicitErr = projectState.validationErrors.areaAllocation || '';
+  const showError = alloc.exceeds || Boolean(explicitErr);
+  const errorMsg = alloc.message || explicitErr;
+
+  const remainingText = alloc.hasPropertyArea
+    ? `${alloc.remainingM2.toFixed(2)} m²`
+    : '— m²';
+
+  return `
+    <div id="areaAllocationSummary" class="area-summary-card ${showError ? 'has-error' : (alloc.hasPropertyArea ? 'is-valid' : '')}">
+      <div class="area-summary-grid">
+        <div class="area-summary-item">
+          <span class="area-summary-label">${t('s1_area_total_property')}</span>
+          <span id="summaryTotalPropertyArea" class="area-summary-value">
+            ${alloc.hasPropertyArea ? `${alloc.totalPropertyM2.toFixed(2)} m²` : '— m²'}
+          </span>
+        </div>
+        <div class="area-summary-item">
+          <span class="area-summary-label">${t('s1_area_allocated_rooms')}</span>
+          <span id="summaryAllocatedRoomsArea" class="area-summary-value ${showError ? 'is-error' : ''}">
+            ${alloc.totalRoomsM2.toFixed(2)} m²
+          </span>
+        </div>
+        <div class="area-summary-item">
+          <span class="area-summary-label">${t('s1_area_remaining')}</span>
+          <span id="summaryRemainingArea" class="area-summary-value ${showError ? 'is-error' : (alloc.hasPropertyArea ? 'is-ok' : '')}">
+            ${remainingText}
+          </span>
+        </div>
+      </div>
+      <div id="areaAllocationError" class="area-error-banner ${showError ? '' : 'hidden'}" role="alert">
+        ${escapeHtml(errorMsg)}
+      </div>
+    </div>
+  `;
+}
+
 function renderRoomsBreakdownSection() {
   if (!projectState.rooms || projectState.rooms.length === 0) return '';
 
   const roomTypes = getRoomTypeOptions();
   const roomErrors = projectState.validationErrors.roomsBreakdown || {};
-
-  const totalCalculatedArea = projectState.rooms.reduce((sum, r) => {
-    const calc = calculateRoomArea(r.length_m, r.width_m);
-    return sum + (calc !== null ? calc : 0);
-  }, 0);
+  const totalCalculatedArea = getTotalRoomsAreaInM2();
 
   return `
     <div id="roomsBreakdownContainer" class="rooms-breakdown-wrap">
@@ -1427,6 +1498,8 @@ function renderRoomsBreakdownSection() {
         </span>
       </div>
 
+      ${renderAreaAllocationSummaryCard()}
+
       ${projectState.rooms.map((room, idx) => {
         const rErr = roomErrors[idx] || {};
         const calcArea = calculateRoomArea(room.length_m, room.width_m);
@@ -1435,7 +1508,7 @@ function renderRoomsBreakdownSection() {
             <div class="room-card-top">
               <span class="room-card-index">${t('s1_room_card_label')} #${String(idx + 1).padStart(2, '0')}</span>
               <span class="room-calc-badge" data-room-badge="${idx}">
-                ${calcArea !== null ? `${calcArea} m²` : '0.00 m²'}
+                ${calcArea !== null ? `${calcArea.toFixed(2)} m²` : '0.00 m²'}
               </span>
             </div>
 
@@ -1567,11 +1640,13 @@ function renderPropertyImagesSection() {
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
           </div>
-          <p class="dropzone-main">${t('s1_upload_title')} <span class="dropzone-browse">${t('s1_upload_sub')}</span></p>
+          <p class="dropzone-main">${t('s1_upload_title')} <span class="dropzone-browse">${t('s1_upload_drop_hint')}</span></p>
         </div>
-      ` : ''}
+      ` : `
+        <p class="upload-limit-note">${photosCount} / ${MAX_PROPERTY_PHOTOS} · ${t('err_photo_max_exceeded')}</p>
+      `}
 
-      ${err.uploadedPhotos ? `<p class="error-text">${err.uploadedPhotos}</p>` : ''}
+      ${err.uploadedPhotos ? `<p class="upload-error-text" role="alert">${err.uploadedPhotos}</p>` : ''}
 
       ${photosCount > 0 ? `
         <div class="photos-grid">
@@ -1628,7 +1703,6 @@ function renderStep1() {
   return `
     <section class="animate-step">
       <div class="step-header">
-        <span class="step-eyebrow">${t('s1_eyebrow')}</span>
         <h1 class="step-main-title">${t('s1_title')}</h1>
         <p class="step-description">
           ${t('s1_desc')}
@@ -1647,7 +1721,7 @@ function renderStep1() {
               <label for="houseAreaInput" class="field-label">
                 ${t('s1_area_label')} <span class="required-star">*</span>
               </label>
-              <div class="area-box ${err.houseArea ? 'has-error' : ''}">
+              <div class="area-box ${err.houseArea || err.areaAllocation ? 'has-error' : ''}">
                 <input
                   id="houseAreaInput"
                   name="house_area"
@@ -1845,7 +1919,6 @@ function renderStep2() {
   return `
     <section class="animate-step">
       <div class="step-header">
-        <span class="step-eyebrow">${t('s2_eyebrow')}</span>
         <h1 class="step-main-title">${t('s2_title')}</h1>
         <p class="step-description">
           ${t('s2_desc')}
@@ -1916,7 +1989,6 @@ function renderStep3() {
   return `
     <section class="animate-step">
       <div class="step-header">
-        <span class="step-eyebrow">${t('s3_eyebrow')}</span>
         <h1 class="step-main-title">${t('s3_title')}</h1>
         <p class="step-description">
           ${t('s3_desc')}
@@ -2019,20 +2091,20 @@ function renderStep4() {
   const serviceLabel = getServiceLabel(projectState.selectedService);
   const styleLabel = getStyleLabel(projectState.preferredStyle);
   const colorLabel = getColorPreferenceLabel(projectState.colorPreference);
+  const alloc = getAreaAllocationState();
 
   const budgetDisplay = projectState.budget
     ? `${escapeHtml(projectState.budget)} ${t('s1_budget_currency')}`
-    : '—';
+    : t('s4_not_provided');
 
   const coordsDisplay =
     projectState.latitude !== null && projectState.longitude !== null
       ? `${Number(projectState.latitude).toFixed(5)}, ${Number(projectState.longitude).toFixed(5)}`
-      : t('s4_not_specified');
+      : t('s4_not_provided');
 
   return `
     <section class="animate-step">
       <div class="step-header">
-        <span class="step-eyebrow">${t('s4_eyebrow')}</span>
         <h1 class="step-main-title">${t('s4_title')}</h1>
         <p class="step-description">
           ${t('s4_desc')}
@@ -2058,15 +2130,15 @@ function renderStep4() {
             <div class="grid-3" style="gap:1rem;">
               <div class="summary-tile">
                 <dt class="summary-dt">${t('s4_dt_area')}</dt>
-                <dd class="summary-dd-serif">${projectState.houseArea ? `${escapeHtml(projectState.houseArea)} ${escapeHtml(projectState.areaUnit)}` : '—'}</dd>
+                <dd class="summary-dd-serif">${projectState.houseArea ? `${escapeHtml(projectState.houseArea)} ${escapeHtml(projectState.areaUnit)}` : t('s4_not_provided')}</dd>
               </div>
               <div class="summary-tile">
                 <dt class="summary-dt">${t('s4_dt_rooms')}</dt>
-                <dd class="summary-dd-serif">${projectState.numberOfRooms ? escapeHtml(projectState.numberOfRooms) : '—'}</dd>
+                <dd class="summary-dd-serif">${projectState.numberOfRooms ? escapeHtml(projectState.numberOfRooms) : t('s4_not_provided')}</dd>
               </div>
               <div class="summary-tile">
                 <dt class="summary-dt">${t('s4_dt_location')}</dt>
-                <dd class="summary-dd-text">${projectState.location ? escapeHtml(projectState.location) : '—'}</dd>
+                <dd class="summary-dd-text">${projectState.location ? escapeHtml(projectState.location) : t('s4_not_provided')}</dd>
               </div>
               <div class="summary-tile">
                 <dt class="summary-dt">${t('s4_dt_coordinates')}</dt>
@@ -2078,21 +2150,25 @@ function renderStep4() {
               </div>
               <div class="summary-tile">
                 <dt class="summary-dt">${t('s4_dt_prop_type')}</dt>
-                <dd class="summary-dd-serif">${projectState.propertyType ? escapeHtml(propertyTypeLabel) : '—'}</dd>
+                <dd class="summary-dd-serif">${projectState.propertyType ? escapeHtml(propertyTypeLabel) : t('s4_not_provided')}</dd>
               </div>
               <div class="summary-tile">
                 <dt class="summary-dt">${t('s4_dt_condition')}</dt>
-                <dd class="summary-dd-serif">${projectState.propertyCondition ? escapeHtml(conditionLabel) : '—'}</dd>
+                <dd class="summary-dd-serif">${projectState.propertyCondition ? escapeHtml(conditionLabel) : t('s4_not_provided')}</dd>
               </div>
               <div class="summary-tile">
                 <dt class="summary-dt">${t('s4_dt_finishing')}</dt>
-                <dd class="summary-dd-serif">${projectState.finishingStatus ? escapeHtml(finishingLabel) : '—'}</dd>
+                <dd class="summary-dd-serif">${projectState.finishingStatus ? escapeHtml(finishingLabel) : t('s4_not_provided')}</dd>
               </div>
+            </div>
+
+            <div style="margin-top:1rem;">
+              ${renderAreaAllocationSummaryCard()}
             </div>
 
             <div class="summary-tile" style="margin-top:1rem;">
               <dt class="summary-dt">${t('s4_dt_goal')}</dt>
-              <dd class="summary-dd-text">${projectState.projectGoal ? escapeHtml(projectState.projectGoal) : '—'}</dd>
+              <dd class="summary-dd-text">${projectState.projectGoal ? escapeHtml(projectState.projectGoal) : t('s4_not_provided')}</dd>
             </div>
 
             ${projectState.rooms.length > 0 ? `
@@ -2103,9 +2179,9 @@ function renderStep4() {
                     const calc = calculateRoomArea(rm.length_m, rm.width_m);
                     return `
                       <div class="summary-tile">
-                        <p class="summary-dt">${t('s1_room_card_label')} #${idx + 1} · ${escapeHtml(getRoomTypeLabel(rm.room_type) || '—')}</p>
+                        <p class="summary-dt">${t('s1_room_card_label')} #${idx + 1} · ${escapeHtml(getRoomTypeLabel(rm.room_type) || t('s4_not_provided'))}</p>
                         <p class="summary-dd-text">
-                          ${rm.length_m || '—'} m × ${rm.width_m || '—'} m = <strong>${calc !== null ? `${calc.toFixed(2)} m²` : '— m²'}</strong>
+                          ${rm.length_m || t('s4_not_provided')} m × ${rm.width_m || t('s4_not_provided')} m = <strong>${calc !== null ? `${calc.toFixed(2)} m²` : `— m²`}</strong>
                         </p>
                         ${rm.details ? `<p class="upload-sub" style="margin-top:0.35rem;">${escapeHtml(rm.details)}</p>` : ''}
                       </div>
@@ -2156,7 +2232,7 @@ function renderStep4() {
               <div class="pref-summary-card">
                 <div>
                   <dt class="summary-dt">${t('s4_dt_style')}</dt>
-                  <dd class="summary-dd-serif">${projectState.preferredStyle ? escapeHtml(styleLabel) : '—'}</dd>
+                  <dd class="summary-dd-serif">${projectState.preferredStyle ? escapeHtml(styleLabel) : t('s4_not_provided')}</dd>
                   ${selectedStyleObj ? `<p class="upload-sub">${escapeHtml(selectedStyleObj.subtitle)}</p>` : ''}
                 </div>
               </div>
@@ -2164,7 +2240,7 @@ function renderStep4() {
               <div class="pref-summary-card">
                 <div>
                   <dt class="summary-dt">${t('s4_dt_color')}</dt>
-                  <dd class="summary-dd-serif">${projectState.colorPreference ? escapeHtml(colorLabel) : '—'}</dd>
+                  <dd class="summary-dd-serif">${projectState.colorPreference ? escapeHtml(colorLabel) : t('s4_not_provided')}</dd>
                   ${selectedPalette ? `<p class="upload-sub">${escapeHtml(selectedPalette.subtitle)}</p>` : ''}
                 </div>
                 ${selectedPalette ? `
@@ -2183,7 +2259,7 @@ function renderStep4() {
           <span>${arrows.back}</span>
           <span>${t('btn_back')}</span>
         </button>
-        <button type="button" id="saveProjectBtn" class="btn-save btn-generate">
+        <button type="button" id="saveProjectBtn" class="btn-save btn-generate" ${alloc.exceeds ? 'aria-disabled="true"' : ''}>
           <span>${t('btn_save_project')}</span>
           <span>✓</span>
         </button>
@@ -2214,8 +2290,52 @@ function goToStep(stepNum) {
 }
 
 // =========================================================================
-// STEP EVENT LISTENERS & LIVE ROOM AREA CALCULATION
+// STEP EVENT LISTENERS & LIVE AREA ALLOCATION SYNC
 // =========================================================================
+
+function updateAreaSummaryUI() {
+  const alloc = getAreaAllocationState();
+
+  const totalBadge = document.getElementById('roomsTotalAreaBadge');
+  if (totalBadge) {
+    totalBadge.textContent = `${t('s1_rooms_total_area')}: ${alloc.totalRoomsM2.toFixed(2)} m²`;
+  }
+
+  const totalPropEl = document.getElementById('summaryTotalPropertyArea');
+  if (totalPropEl) {
+    totalPropEl.textContent = alloc.hasPropertyArea ? `${alloc.totalPropertyM2.toFixed(2)} m²` : '— m²';
+  }
+
+  const allocRoomsEl = document.getElementById('summaryAllocatedRoomsArea');
+  if (allocRoomsEl) {
+    allocRoomsEl.textContent = `${alloc.totalRoomsM2.toFixed(2)} m²`;
+    allocRoomsEl.classList.toggle('is-error', alloc.exceeds);
+  }
+
+  const remEl = document.getElementById('summaryRemainingArea');
+  if (remEl) {
+    remEl.textContent = alloc.hasPropertyArea ? `${alloc.remainingM2.toFixed(2)} m²` : '— m²';
+    remEl.classList.toggle('is-error', alloc.exceeds);
+    remEl.classList.toggle('is-ok', alloc.hasPropertyArea && !alloc.exceeds);
+  }
+
+  const cardEl = document.getElementById('areaAllocationSummary');
+  if (cardEl) {
+    cardEl.classList.toggle('has-error', alloc.exceeds);
+    cardEl.classList.toggle('is-valid', alloc.hasPropertyArea && !alloc.exceeds);
+  }
+
+  const errBanner = document.getElementById('areaAllocationError');
+  if (errBanner) {
+    errBanner.textContent = alloc.message;
+    errBanner.classList.toggle('hidden', !alloc.exceeds);
+  }
+
+  const areaBoxEl = document.getElementById('houseAreaInput')?.closest('.area-box');
+  if (areaBoxEl) {
+    areaBoxEl.classList.toggle('has-error', alloc.exceeds || Boolean(projectState.validationErrors.houseArea));
+  }
+}
 
 function updateRoomCalculatedUI(idx) {
   const room = projectState.rooms[idx];
@@ -2233,15 +2353,7 @@ function updateRoomCalculatedUI(idx) {
     displayEl.textContent = calc !== null ? `${calc.toFixed(2)} m²` : '— m²';
   }
 
-  const totalArea = projectState.rooms.reduce((sum, r) => {
-    const rCalc = calculateRoomArea(r.length_m, r.width_m);
-    return sum + (rCalc !== null ? rCalc : 0);
-  }, 0);
-
-  const totalBadge = document.getElementById('roomsTotalAreaBadge');
-  if (totalBadge) {
-    totalBadge.textContent = `${t('s1_rooms_total_area')}: ${totalArea.toFixed(2)} m²`;
-  }
+  updateAreaSummaryUI();
 }
 
 function handlePhotoFiles(fileList, targetReplaceIdx = null) {
@@ -2254,6 +2366,7 @@ function handlePhotoFiles(fileList, targetReplaceIdx = null) {
     if (!validMime && !validExt) {
       projectState.validationErrors.uploadedPhotos = t('err_photo_type');
       showAtelierToast(t('toast_unsupported_format_title'), t('toast_unsupported_format_msg'));
+      renderCurrentStep();
       return;
     }
     delete projectState.validationErrors.uploadedPhotos;
@@ -2268,12 +2381,15 @@ function handlePhotoFiles(fileList, targetReplaceIdx = null) {
 
   const remainingSlots = MAX_PROPERTY_PHOTOS - projectState.uploadedPhotos.length;
   if (remainingSlots <= 0) {
+    projectState.validationErrors.uploadedPhotos = t('err_photo_max_exceeded');
     showAtelierToast(t('toast_max_photos_title'), t('toast_max_photos_msg'));
+    renderCurrentStep();
     return;
   }
 
   const filesArray = Array.from(fileList);
   if (filesArray.length > remainingSlots) {
+    projectState.validationErrors.uploadedPhotos = t('err_photo_max_exceeded');
     showAtelierToast(t('toast_max_photos_title'), t('toast_max_photos_msg'));
   }
 
@@ -2285,7 +2401,9 @@ function handlePhotoFiles(fileList, targetReplaceIdx = null) {
       showAtelierToast(t('toast_unsupported_format_title'), t('toast_unsupported_format_msg'));
       return;
     }
-    delete projectState.validationErrors.uploadedPhotos;
+    if (filesArray.length <= remainingSlots) {
+      delete projectState.validationErrors.uploadedPhotos;
+    }
     realUploadFiles.push(file);
     projectState.uploadedPhotos.push({
       name: file.name,
@@ -2337,7 +2455,7 @@ function buildProjectFormData(form) {
   formData.set('preferred_style', payload.preferred_style || '');
   formData.set('color_preference', payload.color_preference || '');
 
-  const validFiles = realUploadFiles.filter((file) => file instanceof File);
+  const validFiles = realUploadFiles.filter((file) => file instanceof File).slice(0, MAX_PROPERTY_PHOTOS);
   validFiles.forEach((file) => {
     formData.append('house_photos[]', file, file.name);
   });
@@ -2452,17 +2570,8 @@ function attachStepListeners() {
   houseAreaEl?.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const allowedControlKeys = [
-      'Backspace',
-      'Delete',
-      'Tab',
-      'Escape',
-      'Enter',
-      'ArrowLeft',
-      'ArrowRight',
-      'ArrowUp',
-      'ArrowDown',
-      'Home',
-      'End',
+      'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+      'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End',
     ];
     if (allowedControlKeys.includes(e.key)) return;
     if (/^[0-9]$/.test(e.key)) return;
@@ -2477,6 +2586,8 @@ function attachStepListeners() {
     }
     projectState.houseArea = sanitized;
     delete projectState.validationErrors.houseArea;
+    delete projectState.validationErrors.areaAllocation;
+    updateAreaSummaryUI();
     syncBackendPayload();
   });
 
@@ -2491,6 +2602,7 @@ function attachStepListeners() {
     projectState.numberOfRooms = e.target.value;
     delete projectState.validationErrors.numberOfRooms;
     delete projectState.validationErrors.roomsBreakdown;
+    delete projectState.validationErrors.areaAllocation;
     syncRoomsArrayWithCount(projectState.numberOfRooms);
     renderCurrentStep();
   });
@@ -2506,6 +2618,7 @@ function attachStepListeners() {
         delete projectState.validationErrors.roomsBreakdown[idx][prop];
         fieldEl.classList.remove('has-error');
       }
+      delete projectState.validationErrors.areaAllocation;
       if (prop === 'length_m' || prop === 'width_m') {
         updateRoomCalculatedUI(idx);
       }
@@ -2608,6 +2721,7 @@ function attachStepListeners() {
       if (idx >= 0 && idx < realUploadFiles.length) {
         realUploadFiles.splice(idx, 1);
       }
+      delete projectState.validationErrors.uploadedPhotos;
       renderCurrentStep();
     });
   });
@@ -2624,8 +2738,12 @@ function attachStepListeners() {
     if (validateStep1()) {
       goToStep(2);
     } else {
+      const alloc = getAreaAllocationState();
       renderCurrentStep();
-      showAtelierToast(t('toast_incomplete_title'), t('toast_step1_incomplete'));
+      showAtelierToast(
+        t('toast_incomplete_title'),
+        alloc.exceeds ? alloc.message : t('toast_step1_incomplete')
+      );
     }
   });
 

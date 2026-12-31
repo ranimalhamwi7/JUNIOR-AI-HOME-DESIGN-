@@ -31,42 +31,22 @@
     <!-- Top Minimalist Atelier Header -->
     <header class="archora-header">
         <div class="header-container">
-            <div class="header-top-row" style="flex-wrap: wrap;">
+            <div class="header-top-row">
                 <a href="{{ route('home') }}" id="brandResetLink" class="brand-link" aria-label="ARCHORA Home">
-                    <x-logo
-                        class="brand-monogram"
-                        style="width: 2.5rem; height: 2.5rem; border: 0; background: transparent;"
-                    />
+                    <x-logo class="brand-monogram"
+                        style="width: 2.5rem; height: 2.5rem; border: 0; background: transparent;" />
                     <div>
                         <span class="brand-title">ARCHORA</span>
                         <span class="brand-subtitle">Architectural Intelligence</span>
                     </div>
                 </a>
 
-                <div class="header-right-cluster" style="flex-wrap: wrap; justify-content: flex-end;">
-                    <nav aria-label="Client Navigation" style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; justify-content: flex-end;">
-                        <a href="{{ url('/client/dashboard') }}" class="utility-btn">Dashboard</a>
-                        <a href="{{ url('/my-projects') }}" class="utility-btn">My Projects</a>
+                <div class="header-right-cluster">
+                    <nav class="header-nav" aria-label="Client Navigation">
+                        <a href="{{ url('/client/dashboard') }}" class="header-nav-link">Dashboard</a>
+                        <a href="{{ url('/my-projects') }}" class="header-nav-link">My Projects</a>
                     </nav>
 
-                    {{--
-                    <!-- Theme Toggle Button (Dark / Light Mode) -->
-                    <button type="button" id="themeToggleBtn" class="utility-btn"
-                        aria-label="Toggle Dark or Light Mode" title="Switch Dark / Light Mode">
-                        <svg id="themeIconMoon" width="14" height="14" viewBox="0 0 24 24" fill="none"
-                            stroke="currentColor" stroke-width="1.6">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                        </svg>
-                        <svg id="themeIconSun" class="hidden" width="14" height="14" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" stroke-width="1.6">
-                            <circle cx="12" cy="12" r="5" />
-                            <path
-                                d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-                        </svg>
-                        <span id="themeToggleLabel" data-i18n="theme_dark">Dark</span>
-                    </button>
-
-                    --}}
                     <!-- Mobile Step Counter Badge -->
                     <div class="mobile-step-badge">
                         <span id="mobile-step-num">01</span> / <span id="mobile-step-total">04</span>
@@ -93,19 +73,6 @@
 
     <!-- Main Consultation Form Container -->
     <main class="main-container">
-        <div class="meta-bar">
-            <div class="meta-left">
-                <span class="meta-dot"></span>
-                <span id="section-coordinate" data-i18n="section_01_coordinate">SECTION 01 // SPATIAL &amp; PROPERTY
-                    PARAMETERS</span>
-            </div>
-            <div class="meta-right">
-                <span data-i18n="dossier_ref">DOSSIER REF: ARC-2026-84</span>
-                <span>•</span>
-                <span data-i18n="private_client_onboarding">PRIVATE CLIENT ONBOARDING</span>
-            </div>
-        </div>
-
         <form id="archoraCreateProjectForm"
             action="{{ \Illuminate\Support\Facades\Route::has('client.projects.store') ? route('client.projects.store') : '#' }}"
             data-generated-url="{{ \Illuminate\Support\Facades\Route::has('client.projects.generated') ? route('client.projects.generated') : '/generated-design' }}"
@@ -125,8 +92,7 @@
 
     <!-- Ask AI Assistant Navigation Trigger -->
     <a href="{{ \Illuminate\Support\Facades\Route::has('client.ai.chat') ? route('client.ai.chat') : '/client/ai/chat' }}"
-        id="aiAssistantFabBtn" class="ai-fab-btn" aria-label="Ask AI Assistant"
-        data-i18n-aria-label="ask_ai_assistant">
+        id="aiAssistantFabBtn" class="ai-fab-btn" aria-label="Ask AI Assistant" data-i18n-aria-label="ask_ai_assistant">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.6">
             <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
