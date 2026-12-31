@@ -12,23 +12,112 @@
 
 .lang-toggle {
     display: inline-flex;
-    border: 1px solid #DDD5C9;
+    padding: 2px;
+    border: 1px solid #D8CEC0;
     border-radius: 999px;
-    overflow: hidden;
     background: #F8F6F2;
 }
 
 .lang-btn {
     border: none;
     background: transparent;
-    padding: 6px 12px;
+    border-radius: 999px;
+    min-width: 36px;
+    padding: 4px 8px;
     font-size: 0.75rem;
     font-weight: 600;
-    color: #7A736B;
+    color: #2D2A26;
     cursor: pointer;
+    transition: color 150ms ease, background-color 150ms ease;
+}
+
+@media (min-width: 480px) {
+    .lang-btn {
+        min-width: 40px;
+        padding: 5px 10px;
+    }
 }
 
 .lang-btn.is-active {
-    background: #5B3829;
-    color: #FFFFFF;
+    background: #2D2A26;
+    color: #F8F6F2;
+}
+
+.lang-btn:focus-visible {
+    outline: 2px solid #B28C67;
+    outline-offset: 2px;
+    position: relative;
+    z-index: 1;
+}
+
+.archora-header-locale {
+    display: flex;
+    align-items: center;
+}
+
+.archora-header-controls a:focus-visible,
+.archora-header-controls button:focus-visible {
+    outline: 2px solid #B28C67;
+    outline-offset: 2px;
+    position: relative;
+    z-index: 1;
+}
+
+@media (min-width: 1024px) {
+    .archora-header-locale {
+        border-inline-start: 1px solid #D8CEC0;
+        padding-inline-start: 0.75rem;
+    }
+}
+
+[data-reveal] {
+    transition: opacity 450ms ease, transform 450ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-reveal].archora-reveal-pending {
+    opacity: 0;
+    transform: translateY(12px);
+}
+
+[data-reveal].archora-reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.archora-project-card img {
+    transition: transform 250ms ease;
+}
+
+.archora-project-card:hover img {
+    transform: scale(1.02);
+}
+
+.archora-directional-arrow {
+    transition: transform 150ms ease;
+}
+
+[dir="rtl"] .archora-directional-arrow {
+    transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
+    .archora-guest-layout *,
+    .archora-guest-layout *::before,
+    .archora-guest-layout *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .archora-guest-layout [data-reveal].archora-reveal-pending {
+        opacity: 1;
+        transform: none;
+    }
+
+    .archora-project-card:hover img {
+        transform: none;
+    }
 }

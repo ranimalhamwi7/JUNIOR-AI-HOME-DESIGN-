@@ -29,16 +29,15 @@
                         <div
                             class="inline-flex items-center gap-2 rounded-full border border-[#D8CEC0] bg-[#F8F6F2] px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#2D2A26]/75">
                             <span class="h-1.5 w-1.5 rounded-full bg-[#B28C67]"></span>
-                            <span>Client &amp; Partner Access</span>
+                            <span data-i18n="guest.login.eyebrow">{{ app()->getLocale() === 'ar' ? 'دخول العملاء والمهنيين' : 'Client & Professional Access' }}</span>
                         </div>
 
                         <h1 class="font-serif-editorial text-3xl sm:text-4xl font-normal leading-[1.15] text-[#2D2A26]">
-                            Welcome Back to <span class="italic text-[#B28C67]">ARCHORA</span>
+                            <span data-i18n="guest.login.heroTitle">Welcome Back to</span> <span class="italic text-[#B28C67]">ARCHORA</span>
                         </h1>
 
                         <p class="text-sm leading-relaxed text-[#2D2A26]/75">
-                            Access your renovation briefs, spatial design directions, cost estimates, contractor offers, and
-                            engineering consultations in one structured workspace.
+                            <span data-i18n="guest.login.heroDescription">Access your renovation briefs, spatial design directions, cost estimates, contractor offers, and engineering consultations in one structured workspace.</span>
                         </p>
                     </div>
 
@@ -46,13 +45,13 @@
                         <div class="flex items-start gap-3">
                             <span class="mt-0.5 font-serif-editorial text-sm text-[#B28C67]">01</span>
                             <p class="text-xs leading-relaxed text-[#2D2A26]/70">
-                                Continue planning rooms, budgets, and property specifications seamlessly.
+                                <span data-i18n="guest.login.benefit1">Continue planning rooms, budgets, and property specifications seamlessly.</span>
                             </p>
                         </div>
                         <div class="flex items-start gap-3">
                             <span class="mt-0.5 font-serif-editorial text-sm text-[#B28C67]">02</span>
                             <p class="text-xs leading-relaxed text-[#2D2A26]/70">
-                                Review proposals, compare company quotes, and communicate with professionals.
+                                <span data-i18n="guest.login.benefit2">Review proposals, compare company quotes, and communicate with professionals.</span>
                             </p>
                         </div>
                     </div>
@@ -63,13 +62,13 @@
                     class="rounded-2xl border border-[#D8CEC0] bg-[#F8F6F2] p-8 shadow-[0_14px_40px_rgba(45,42,38,0.05)] sm:p-10 lg:col-span-7">
                     <div class="mb-8">
                         <p class="text-xs font-medium uppercase tracking-[0.2em] text-[#B28C67]">
-                            Account Authentication
+                            <span data-i18n="guest.login.formEyebrow">Account Sign In</span>
                         </p>
                         <h2 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-normal text-[#2D2A26]">
-                            Sign In to Your Account
+                            <span data-i18n="guest.login.formTitle">Sign In to Your Account</span>
                         </h2>
                         <p class="mt-2 text-sm text-[#2D2A26]/70">
-                            Enter your registered email address and password to continue.
+                            <span data-i18n="guest.login.formDescription">Enter your email address and password to continue.</span>
                         </p>
                     </div>
 
@@ -87,8 +86,8 @@
                             class="mb-6 rounded-xl border border-[#B28C67]/60 bg-[#E9E1D6]/75 px-4 py-3.5 text-sm text-[#2D2A26]">
                             <p class="font-medium" x-text="successMessage"></p>
                             <p class="mt-1 text-xs text-[#2D2A26]/75" x-show="loggedInUser">
-                                Signed in as <span class="font-medium" dir="auto" x-text="loggedInUser?.name"></span>
-                                (<span x-text="loggedInUser?.role"></span>).
+                                <span data-i18n="guest.login.signedInAs">Signed in as</span> <span class="font-medium" dir="auto" x-text="loggedInUser?.name"></span>
+                                (<span dir="auto" x-text="window.archoraTranslate('guest.auth.role.' + loggedInUser?.role)"></span>).
                             </p>
                         </div>
                     </template>
@@ -97,7 +96,7 @@
                         {{-- Email Field --}}
                         <div>
                             <label for="login-email"
-                                class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#2D2A26]/80">
+                                class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#2D2A26]/80" data-i18n="guest.auth.email">
                                 Email Address
                             </label>
                             <input id="login-email" name="email" type="email" autocomplete="email" dir="ltr" required
@@ -113,21 +112,21 @@
                         <div>
                             <div class="flex items-center justify-between gap-2">
                                 <label for="login-password"
-                                    class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#2D2A26]/80">
+                                    class="block text-xs font-semibold uppercase tracking-[0.14em] text-[#2D2A26]/80" data-i18n="guest.auth.password">
                                     Password
                                 </label>
                             </div>
                             <div class="relative mt-2">
                                 <input id="login-password" name="password" dir="ltr" :type="showPassword ? 'text' : 'password'"
                                     autocomplete="current-password" required x-model="form.password"
-                                    placeholder="Enter your password"
+                                    placeholder="Enter your password" data-i18n-attr="placeholder:guest.login.passwordPlaceholder"
                                     :class="fieldErrors.password ? 'border-red-400 focus:border-red-500' :
                                         'border-[#D8CEC0] focus:border-[#B28C67]'"
                                     class="block w-full rounded-xl border bg-[#F8F6F2] px-4 py-3 pr-12 text-sm text-[#2D2A26] placeholder-[#2D2A26]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B28C67]/20">
                                 <button type="button" @click="showPassword = !showPassword"
-                                    :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                                    :aria-label="showPassword ? window.archoraTranslate('guest.auth.hidePassword') : window.archoraTranslate('guest.auth.showPassword')"
                                     class="absolute inset-y-0 right-0 flex items-center px-3.5 text-xs font-medium text-[#2D2A26]/65 transition-colors hover:text-[#2D2A26]">
-                                    <span x-text="showPassword ? 'Hide' : 'Show'"></span>
+                                    <span x-text="window.archoraTranslate(showPassword ? 'guest.auth.hide' : 'guest.auth.show')"></span>
                                 </button>
                             </div>
                             <p x-show="fieldErrors.password" x-text="fieldErrors.password?.[0]"
@@ -138,8 +137,8 @@
                         <div class="pt-2">
                             <button type="submit" :disabled="submitting"
                                 class="inline-flex w-full items-center justify-center rounded-xl bg-[#2D2A26] px-6 py-3.5 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-[0_10px_24px_rgba(45,42,38,0.12)] transition-all duration-200 hover:bg-[#B28C67] disabled:cursor-not-allowed disabled:opacity-60">
-                                <span x-show="!submitting">Sign In</span>
-                                <span x-show="submitting" x-cloak>Signing In...</span>
+                                <span x-show="!submitting" data-i18n="guest.login.submit">Sign In</span>
+                                <span x-show="submitting" x-cloak data-i18n="guest.login.submitting">Signing In...</span>
                             </button>
                         </div>
                     </form>
@@ -147,10 +146,10 @@
                     {{-- Footer Switch to Register --}}
                     <div
                         class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#D8CEC0]/80 pt-6 text-xs text-[#2D2A26]/70 sm:flex-row">
-                        <span>Your sign-in is secured with a session cookie.</span>
+                        <span data-i18n="guest.login.securityNote">Your account is protected.</span>
                         <a href="{{ Route::has('register') ? route('register') : url('/register') }}"
                             class="font-medium text-[#2D2A26] underline decoration-[#B28C67] underline-offset-4 transition-colors hover:text-[#B28C67]">
-                            New to ARCHORA? Create an Account
+                            <span data-i18n="guest.login.registerLink">New to ARCHORA? Create an Account</span>
                         </a>
                     </div>
                 </div>
@@ -184,12 +183,12 @@
             validateClient() {
                 const errors = {};
                 if (!this.form.email) {
-                    errors.email = ['Email address is required.'];
+                    errors.email = [window.archoraTranslate('guest.feedback.emailRequired')];
                 } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email)) {
-                    errors.email = ['Please enter a valid email address.'];
+                    errors.email = [window.archoraTranslate('guest.feedback.emailInvalid')];
                 }
                 if (!this.form.password) {
-                    errors.password = ['Password is required.'];
+                    errors.password = [window.archoraTranslate('guest.feedback.passwordRequired')];
                 }
                 this.fieldErrors = errors;
                 return Object.keys(errors).length === 0;
@@ -228,11 +227,11 @@
                     if (!response.ok) {
                         if (response.status === 422 && data.errors) {
                             this.fieldErrors = data.errors;
-                            this.generalError = data.message || 'Please check the highlighted fields.';
+                            this.generalError = data.message || window.archoraTranslate('guest.feedback.checkLoginFields');
                         } else if (response.status === 401) {
-                            this.generalError = data.message || 'The email address or password is incorrect.';
+                            this.generalError = data.message || window.archoraTranslate('guest.feedback.invalidCredentials');
                         } else {
-                            this.generalError = data.message || 'Sign in could not be completed. Please try again.';
+                            this.generalError = data.message || window.archoraTranslate('guest.feedback.loginFailed');
                         }
                         return;
                     }
@@ -242,17 +241,17 @@
                         !['client', 'engineer', 'company', 'admin'].includes(data.user.role) ||
                         typeof data.redirect_url !== 'string'
                     ) {
-                        this.generalError = 'The server returned an incomplete sign-in response. Please try again.';
+                        this.generalError = window.archoraTranslate('guest.feedback.incompleteLogin');
                         return;
                     }
 
                     this.loggedInUser = data.user;
 
-                    this.successMessage = data.message || 'Login successful.';
+                    this.successMessage = data.message || window.archoraTranslate('guest.feedback.loginSuccess');
 
                     setTimeout(() => window.location.assign(data.redirect_url), 900);
                 } catch (error) {
-                    this.generalError = 'Sign in could not be completed. Check your connection and try again.';
+                    this.generalError = window.archoraTranslate('guest.feedback.loginConnection');
                 } finally {
                     this.submitting = false;
                 }
