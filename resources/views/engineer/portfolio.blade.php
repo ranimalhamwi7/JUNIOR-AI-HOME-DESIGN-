@@ -24,12 +24,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>My Portfolio — ARCHORA</title>
+    <title data-i18n="epf.pageTitle">My Portfolio — ARCHORA</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap"
         rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/css/engineer/dashboard.css', 'resources/css/engineer/portfolio.css', 'resources/js/engineer/portfolio.js'])
@@ -43,42 +43,62 @@
         <div class="eng-backdrop" id="engSidebarBackdrop" hidden></div>
 
         {{-- Shared ARCHORA Engineer Sidebar --}}
-        <aside class="eng-sidebar" id="engSidebar" aria-label="Engineer workspace navigation">
+        <aside class="eng-sidebar" id="engSidebar" aria-label="Engineer workspace navigation"
+            data-i18n-aria-label="nav.ariaLabel">
             <div>
                 <div class="eng-brand">
                     <span class="eng-brand-mark" aria-hidden="true">
                         <x-logo class="eng-brand-logo" aria-hidden="true" />
                     </span>
                     <div>
-                        <div class="eng-brand-title">ARCHORA</div>
-                        <div class="eng-brand-sub">Engineer workspace</div>
+                        <div class="eng-brand-title" data-i18n="brand.name">ARCHORA</div>
+                        <div class="eng-brand-sub" data-i18n="brand.subtitle">Engineer workspace</div>
                     </div>
                 </div>
 
                 <nav class="eng-nav">
                     <a href="{{ route('engineer.dashboard') }}" class="eng-nav-item">
                         <span class="eng-nav-main">
-                            <span class="eng-nav-dot" aria-hidden="true"></span>
-                            <span>Dashboard</span>
+                            <svg class="eng-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                                stroke-width="1.6" aria-hidden="true">
+                                <rect x="3" y="3" width="6" height="6" rx="1.5"></rect>
+                                <rect x="11" y="3" width="6" height="4" rx="1.5"></rect>
+                                <rect x="11" y="9" width="6" height="8" rx="1.5"></rect>
+                                <rect x="3" y="11" width="6" height="6" rx="1.5"></rect>
+                            </svg>
+                            <span data-i18n="nav.dashboard">Dashboard</span>
                         </span>
                     </a>
                     <a href="{{ route('engineer.profile') }}" class="eng-nav-item">
                         <span class="eng-nav-main">
-                            <span class="eng-nav-dot" aria-hidden="true"></span>
-                            <span>My Profile</span>
+                            <svg class="eng-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                                stroke-width="1.6" aria-hidden="true">
+                                <circle cx="10" cy="6.5" r="3"></circle>
+                                <path d="M4 16.5c0-2.8 2.7-4.5 6-4.5s6 1.7 6 4.5" stroke-linecap="round"></path>
+                            </svg>
+                            <span data-i18n="nav.profile">My Profile</span>
                         </span>
                     </a>
                     <a href="{{ route('engineer.portfolio') }}" class="eng-nav-item is-active" aria-current="page">
                         <span class="eng-nav-main">
-                            <span class="eng-nav-dot" aria-hidden="true"></span>
-                            <span>Portfolio</span>
+                            <svg class="eng-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                                stroke-width="1.6" aria-hidden="true">
+                                <rect x="3" y="4" width="14" height="12" rx="2"></rect>
+                                <path d="M6.5 13l2.5-2.5 2 2 2.5-3 2 3.5" stroke-linecap="round"
+                                    stroke-linejoin="round"></path>
+                            </svg>
+                            <span data-i18n="nav.portfolio">Portfolio</span>
                         </span>
                     </a>
                     @if (\Illuminate\Support\Facades\Route::has('engineer.portfolio.manage'))
                         <a href="{{ route('engineer.portfolio.manage') }}" class="eng-nav-item">
                             <span class="eng-nav-main">
-                                <span class="eng-nav-dot" aria-hidden="true"></span>
-                                <span>Manage Portfolio</span>
+                                <svg class="eng-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                                    stroke-width="1.6" aria-hidden="true">
+                                    <path d="M4 14.5V16h1.5L14.8 6.7l-1.5-1.5L4 14.5z" stroke-linejoin="round"></path>
+                                    <path d="M11.8 6.7l1.5 1.5" stroke-linecap="round"></path>
+                                </svg>
+                                <span data-i18n="nav.managePortfolio">Manage Portfolio</span>
                             </span>
                         </a>
                     @else
@@ -87,8 +107,13 @@
                         class="eng-nav-item{{ request()->routeIs('engineer.chat') ? ' is-active' : '' }}"
                         @if (request()->routeIs('engineer.chat')) aria-current="page" @endif>
                         <span class="eng-nav-main">
-                            <span class="eng-nav-dot" aria-hidden="true"></span>
-                            <span>Messages</span>
+                            <svg class="eng-nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                                stroke-width="1.6" aria-hidden="true">
+                                <path
+                                    d="M4.5 5.5h11a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5H8.5L5 17.5v-3H4.5A1.5 1.5 0 0 1 3 13V7a1.5 1.5 0 0 1 1.5-1.5z"
+                                    stroke-linejoin="round"></path>
+                            </svg>
+                            <span data-i18n="nav.messages">Messages</span>
                         </span>
                     </a>
                 </nav>
@@ -105,11 +130,12 @@
                     </div>
                     <div class="eng-user-meta">
                         <div class="eng-user-name" id="epSidebarName">{{ $userName }}</div>
-                        <div class="eng-user-spec" id="epSidebarSpec">{{ ucfirst($userRole) }}</div>
+                        <div class="eng-user-spec" id="epSidebarSpec" data-i18n="role.engineer">
+                            {{ ucfirst($userRole) }}</div>
                     </div>
                 </div>
 
-                <button type="button" class="eng-signout-btn" id="epSignOutBtn">
+                <button type="button" class="eng-signout-btn" id="epSignOutBtn" data-i18n="controls.signOut">
                     Sign Out
                 </button>
             </div>
@@ -118,32 +144,42 @@
         <div class="eng-main-col">
             <header class="eng-topbar">
                 <div class="eng-topbar-left">
-                    <button type="button" class="eng-menu-btn" id="engMenuBtn"
-                        aria-label="Toggle navigation">☰</button>
+                    <button type="button" class="eng-menu-btn" id="engMenuBtn" aria-label="Toggle navigation"
+                        data-i18n-aria-label="controls.menuToggle">☰</button>
                     <div>
-                        <div class="eng-breadcrumb">Workspace / Engineer Portfolio</div>
-                        <h1 class="eng-page-title">My Portfolio</h1>
-                        <p class="eng-page-sub">A curated showcase of your architectural work and professional design
+                        <div class="eng-breadcrumb" data-i18n="epf.breadcrumb">Workspace / Engineer Portfolio</div>
+                        <h1 class="eng-page-title" data-i18n="epf.title">My Portfolio</h1>
+                        <p class="eng-page-sub" data-i18n="epf.subtitle">A curated showcase of your architectural work
+                            and professional design
                             expertise.</p>
                     </div>
+                </div>
+
+                <div class="eng-lang-bar" role="group" aria-label="Language switcher"
+                    data-i18n-aria-label="lang.ariaLabel">
+                    <button type="button" class="eng-lang-btn" data-eng-lang="en" lang="en">EN</button>
+                    <button type="button" class="eng-lang-btn" data-eng-lang="ar" lang="ar">AR</button>
                 </div>
             </header>
 
             <main class="eng-content">
-                <div class="epf-skeleton" id="epfLoadingState">Loading portfolio...</div>
+                <div class="epf-skeleton" id="epfLoadingState" data-i18n="epf.loading">Loading portfolio...</div>
 
                 <div class="eng-alert eng-alert--error" id="epfLoadError" role="alert" hidden>
                     <div>
-                        <div id="epfLoadErrorText">Unable to load portfolio data.</div>
-                        <a href="{{ url('/login') }}" id="epfLoginLink" class="epf-inline-link" hidden>Sign in
+                        <div id="epfLoadErrorText" data-i18n="epf.loadError">Unable to load portfolio data.</div>
+                        <a href="{{ url('/login') }}" id="epfLoginLink" class="epf-inline-link" hidden
+                            data-i18n="epf.signInAgain">Sign in
                             again</a>
                     </div>
-                    <button type="button" class="eng-btn eng-btn--outline" id="epfRetryBtn">Retry</button>
+                    <button type="button" class="eng-btn eng-btn--outline" id="epfRetryBtn"
+                        data-i18n="common.retry">Retry</button>
                 </div>
 
                 <div id="epfWorkspace" hidden>
                     {{-- Portfolio Hero --}}
-                    <section class="epf-hero" aria-label="Portfolio summary">
+                    <section class="epf-hero" aria-label="Portfolio summary"
+                        data-i18n-aria-label="epf.heroAriaLabel">
                         <div class="epf-hero-left">
                             <div class="epf-avatar" id="epfHeroAvatar" data-initials="{{ $userInitials }}">
                                 @if ($userPhotoUrl)
@@ -155,7 +191,7 @@
                             </div>
 
                             <div class="epf-hero-meta">
-                                <span class="epf-eyebrow">ARCHORA ENGINEER PORTFOLIO</span>
+                                <span class="epf-eyebrow" data-i18n="epf.eyebrow">ARCHORA ENGINEER PORTFOLIO</span>
                                 <h2 class="epf-hero-name" id="epfHeroName">{{ $userName }}</h2>
                                 <div class="epf-hero-sub" id="epfHeroMeta"></div>
                             </div>
@@ -174,21 +210,22 @@
                     {{-- Professional Overview --}}
                     <section class="epf-card" aria-labelledby="epfOverviewHeading">
                         <div class="epf-card-head">
-                            <span class="epf-eyebrow">PROFILE SUMMARY</span>
-                            <h2 class="epf-card-title" id="epfOverviewHeading">Professional Overview</h2>
+                            <span class="epf-eyebrow" data-i18n="epf.summaryEyebrow">PROFILE SUMMARY</span>
+                            <h2 class="epf-card-title" id="epfOverviewHeading" data-i18n="epf.overviewTitle">
+                                Professional Overview</h2>
                         </div>
 
                         <dl class="epf-overview-grid">
                             <div>
-                                <dt>Specialization</dt>
+                                <dt data-i18n="epf.specialization">Specialization</dt>
                                 <dd id="epfSpecialization">—</dd>
                             </div>
                             <div>
-                                <dt>Years of Experience</dt>
+                                <dt data-i18n="epf.experience">Years of Experience</dt>
                                 <dd id="epfExperience">—</dd>
                             </div>
                             <div class="epf-span-all">
-                                <dt>Portfolio Description</dt>
+                                <dt data-i18n="epf.description">Portfolio Description</dt>
                                 <dd id="epfDescription" class="epf-description">—</dd>
                             </div>
                         </dl>
@@ -197,9 +234,11 @@
                     {{-- Portfolio Gallery --}}
                     <section class="epf-card" aria-labelledby="epfGalleryHeading">
                         <div class="epf-card-head">
-                            <span class="epf-eyebrow">CURATED WORKS</span>
-                            <h2 class="epf-card-title" id="epfGalleryHeading">Portfolio Gallery</h2>
-                            <p class="epf-card-sub">Explore your uploaded architectural work.</p>
+                            <span class="epf-eyebrow" data-i18n="epf.galleryEyebrow">CURATED WORKS</span>
+                            <h2 class="epf-card-title" id="epfGalleryHeading" data-i18n="epf.galleryTitle">Portfolio
+                                Gallery</h2>
+                            <p class="epf-card-sub" data-i18n="epf.gallerySub">Explore your uploaded architectural
+                                work.</p>
                         </div>
 
                         <div class="epf-gallery" id="epfGalleryGrid" hidden></div>
@@ -213,8 +252,9 @@
                                     <circle cx="13" cy="13" r="2"></circle>
                                 </svg>
                             </div>
-                            <h3 class="epf-empty-title">No portfolio images yet</h3>
-                            <p class="epf-empty-copy">Your architectural work will appear here once images are added to
+                            <h3 class="epf-empty-title" data-i18n="epf.emptyTitle">No portfolio images yet</h3>
+                            <p class="epf-empty-copy" data-i18n="epf.emptySub">Your architectural work will appear
+                                here once images are added to
                                 your portfolio.</p>
                         </div>
                     </section>
@@ -227,11 +267,13 @@
     <div class="epf-modal-backdrop" id="epfPreviewModal" hidden>
         <div class="epf-modal" role="dialog" aria-modal="true" aria-labelledby="epfPreviewTitle">
             <div class="epf-modal-head">
-                <h2 class="epf-modal-title" id="epfPreviewTitle">Portfolio Image Preview</h2>
-                <button type="button" class="eng-btn eng-btn--outline" id="epfPreviewCloseBtn">Close</button>
+                <h2 class="epf-modal-title" id="epfPreviewTitle" data-i18n="epf.previewTitle">Portfolio Image Preview
+                </h2>
+                <button type="button" class="eng-btn eng-btn--outline" id="epfPreviewCloseBtn"
+                    data-i18n="epf.close">Close</button>
             </div>
             <div class="epf-modal-body">
-                <img id="epfPreviewImg" src="" alt="Portfolio image preview">
+                <img id="epfPreviewImg" src="" alt="Portfolio image preview" data-i18n-alt="epf.previewAlt">
             </div>
         </div>
     </div>

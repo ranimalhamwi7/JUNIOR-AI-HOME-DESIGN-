@@ -345,6 +345,17 @@
     color: var(--eng-muted);
 }
 
+html[dir="rtl"] .eng-shell .ep-hero,
+html[dir="rtl"] .eng-shell .ep-card,
+html[dir="rtl"] .eng-shell .ep-dl,
+html[dir="rtl"] .eng-shell .ep-feedback {
+    text-align: start;
+}
+
+html[dir="rtl"] .eng-shell .ep-form-actions {
+    justify-content: flex-start;
+}
+
 @media (max-width: 960px) {
     .ep-cards-grid,
     .ep-dl {
@@ -353,7 +364,7 @@
 
     .ep-hero {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
     }
 
     .ep-hero-art {

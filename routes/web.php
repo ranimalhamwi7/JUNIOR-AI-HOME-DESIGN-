@@ -781,7 +781,11 @@ Route::get('/my-projects', function (Request $request) {
     }
 
     $projects = $client->projects()
-        ->with('house')
+        ->with([
+            'house.propertyImages' => function ($query) {
+                $query->orderBy('image_id');
+            },
+        ])
         ->latest()
         ->get();
 
@@ -915,6 +919,8 @@ Route::middleware(['auth:web', 'role:client'])->group(function () {
             })->whereNumber('engineerId')->name('engineers.show');
         });
 });
+
+
 Route::middleware(['auth:web', 'role:engineer'])->group(function () {
 
     Route::get('/engineer/dashboard', function () {

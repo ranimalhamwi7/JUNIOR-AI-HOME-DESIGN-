@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() === 'ar' ? 'ar' : 'en' }}"
-    dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
+    dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}" data-theme="light">
 
 <head>
     <meta charset="UTF-8" />
@@ -33,22 +33,20 @@
     <!-- Top Minimalist Atelier Header -->
     <header class="archora-header">
         <div class="header-container">
-            <div class="header-top-row" style="flex-wrap: wrap;">
+            <div class="header-top-row">
                 <a href="{{ route('home') }}" id="brandResetLink" class="brand-link" aria-label="ARCHORA Home">
-                    <x-logo
-                        class="brand-monogram"
-                        style="width: 2.5rem; height: 2.5rem; border: 0; background: transparent;"
-                    />
+                    <x-logo class="brand-monogram"
+                        style="width: 2.5rem; height: 2.5rem; border: 0; background: transparent;" />
                     <div>
                         <span class="brand-title">ARCHORA</span>
                         <span class="brand-subtitle">Architectural Intelligence</span>
                     </div>
                 </a>
 
-                <div class="header-right-cluster" style="flex-wrap: wrap; justify-content: flex-end;">
-                    <nav aria-label="Client Navigation" style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; justify-content: flex-end;">
-                        <a href="{{ url('/client/dashboard') }}" class="utility-btn">Dashboard</a>
-                        <a href="{{ url('/my-projects') }}" class="utility-btn">My Projects</a>
+                <div class="header-right-cluster">
+                    <nav class="header-nav" aria-label="Client Navigation">
+                        <a href="{{ url('/client/dashboard') }}" class="header-nav-link">Dashboard</a>
+                        <a href="{{ url('/my-projects') }}" class="header-nav-link">My Projects</a>
                     </nav>
 
                     <div id="langToggleGroup" class="utility-btn" role="group" aria-label="Language switch">
@@ -60,7 +58,6 @@
                                 aria-pressed="false">عربي</button>
                         </span>
                     </div>
-
                     <!-- Mobile Step Counter Badge -->
                     <div class="mobile-step-badge">
                         <span id="mobile-step-num">01</span> / <span id="mobile-step-total">04</span>
@@ -87,19 +84,6 @@
 
     <!-- Main Consultation Form Container -->
     <main class="main-container">
-        <div class="meta-bar">
-            <div class="meta-left">
-                <span class="meta-dot"></span>
-                <span id="section-coordinate" data-i18n="section_01_coordinate">SECTION 01 // SPATIAL &amp; PROPERTY
-                    PARAMETERS</span>
-            </div>
-            <div class="meta-right">
-                <span data-i18n="dossier_ref">DOSSIER REF: ARC-2026-84</span>
-                <span>•</span>
-                <span data-i18n="private_client_onboarding">PRIVATE CLIENT ONBOARDING</span>
-            </div>
-        </div>
-
         <form id="archoraCreateProjectForm"
             action="{{ \Illuminate\Support\Facades\Route::has('client.projects.store') ? route('client.projects.store') : '#' }}"
             data-generated-url="{{ route('client.projects.index') }}"
@@ -119,8 +103,7 @@
 
     <!-- Ask AI Assistant Navigation Trigger -->
     <a href="{{ \Illuminate\Support\Facades\Route::has('client.ai.chat') ? route('client.ai.chat') : '/client/ai/chat' }}"
-        id="aiAssistantFabBtn" class="ai-fab-btn" aria-label="Ask AI Assistant"
-        data-i18n-aria-label="ask_ai_assistant">
+        id="aiAssistantFabBtn" class="ai-fab-btn" aria-label="Ask AI Assistant" data-i18n-aria-label="ask_ai_assistant">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.6">
             <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />

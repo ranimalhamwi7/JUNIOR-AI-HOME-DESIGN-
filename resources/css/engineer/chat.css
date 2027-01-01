@@ -13,6 +13,10 @@
 
 .ech-topbar-status {
     margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
 }
 
 .ech-conn-pill {
@@ -25,6 +29,7 @@
     border: 1px solid var(--eng-border);
     background: var(--eng-ivory);
     color: var(--eng-muted);
+    white-space: nowrap;
 }
 
 .ech-conn-pill.is-connected {
@@ -353,9 +358,24 @@
     white-space: nowrap;
 }
 
+html[dir="rtl"] .eng-shell .ech-panel-head,
+html[dir="rtl"] .eng-shell .ech-conv-item,
+html[dir="rtl"] .eng-shell .ech-thread-head,
+html[dir="rtl"] .eng-shell .ech-msg {
+    text-align: start;
+}
+
 @media (max-width: 1024px) {
     .ech-layout {
         grid-template-columns: 290px minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .ech-topbar-status {
+        margin-inline-start: 0;
+        width: 100%;
+        justify-content: space-between;
     }
 }
 
