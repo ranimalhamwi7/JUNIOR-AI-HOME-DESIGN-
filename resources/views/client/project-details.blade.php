@@ -89,6 +89,89 @@
             object-fit: cover;
             object-position: center;
             border-radius: 9px;
+            cursor: zoom-in;
+        }
+
+        .property-photo-trigger {
+            display: block;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            cursor: zoom-in;
+        }
+
+        .rooms-summary-bar {
+            margin-top: 1.15rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid var(--border-subtle, rgba(45, 42, 38, 0.12));
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary, #2D2A26);
+        }
+
+        .image-preview-modal[hidden] {
+            display: none;
+        }
+
+        .image-preview-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(24, 21, 18, 0.82);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+        }
+
+        .image-preview-dialog {
+            position: relative;
+            max-width: min(960px, 100%);
+            max-height: 90vh;
+            background: #FAF8F5;
+            border: 1px solid #D8CEC0;
+            border-radius: 14px;
+            padding: 1rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .image-preview-close {
+            align-self: flex-end;
+            border: 1px solid #C6B49E;
+            background: #FFFFFF;
+            color: #2D2A26;
+            border-radius: 8px;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .image-preview-img {
+            max-width: 100%;
+            max-height: 74vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 10px;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .image-preview-caption {
+            font-size: 0.85rem;
+            color: #5C432E;
+            text-align: center;
+            margin: 0;
         }
 
         :root[data-theme="dark"] .property-photos-subblock,
@@ -158,10 +241,7 @@
     <header class="archora-header">
         <div class="header-container">
             <a href="{{ url('/') }}" class="brand-identity">
-                <x-logo
-                    class="brand-monogram"
-                    style="width: 40px; height: 40px; border: 0; background: transparent;"
-                />
+                <x-logo class="brand-monogram" style="width: 40px; height: 40px; border: 0; background: transparent;" />
                 <div class="brand-text-group">
                     <span class="brand-name" data-i18n="brand.name">ARCHORA</span>
                     <span class="brand-tagline">Architectural Intelligence</span>
@@ -189,29 +269,6 @@
                     <span class="mobile-menu-icon" aria-hidden="true">☰</span>
                     <span class="mobile-menu-label" data-i18n="controls.menu">Menu</span>
                 </button>
-
-                {{--
-                <button type="button" class="control-pill theme-toggle-btn" id="themeToggleBtn"
-                    aria-label="Toggle Dark or Light Mode">
-                    <svg id="themeIconMoon" class="theme-icon" width="14" height="14" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                    </svg>
-                    <svg id="themeIconSun" class="theme-icon hidden" width="14" height="14" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                        <circle cx="12" cy="12" r="5" />
-                        <path
-                            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-                    </svg>
-                    <span id="themeLabel" data-i18n="controls.darkMode">Dark</span>
-                </button>
-
-                <div class="lang-switch" role="group" aria-label="Language Switch">
-                    <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
-                    <span class="lang-divider" aria-hidden="true">|</span>
-                    <button type="button" class="lang-btn" data-lang="ar">عربي</button>
-                </div>
-                --}}
             </div>
         </div>
 
@@ -234,7 +291,7 @@
     </header>
 
     <main class="dossier-container" @if (!empty($projectId)) data-project-id="{{ $projectId }}" @endif>
-        {{-- Page Title Header --}}
+        {{-- Page Title Header (Change 01) --}}
         <div class="dossier-page-header">
             <h1 class="dossier-page-title">
                 <span data-i18n="page.titlePrefix">Project Details</span>
@@ -243,8 +300,7 @@
                 @endif
             </h1>
             <p class="dossier-page-subtitle" data-i18n="page.subtitle">
-                Architectural specifications, rooms breakdown, vision generation, and tailored studio, product, and
-                engineering recommendations.
+                Explore your project details, design vision, and recommendations.
             </p>
         </div>
 
@@ -282,8 +338,16 @@
                     'in_progress' => 'In Progress',
                     'completed' => 'Completed',
                 ];
-                $statusBadgeClass = $statusClassMap[$rawStatus] ?? '';
-                $statusDisplayText = $statusLabelMap[$rawStatus] ?? (data_get($project ?? null, 'status') ?: '');
+                $statusBadgeClass = $statusClassMap[$rawStatus] ?? 'status--neutral';
+                $statusDisplayText =
+                    $statusLabelMap[$rawStatus] ?? (data_get($project ?? null, 'status') ?: 'Unspecified');
+
+                $budgetFormatted = '';
+                if ($budgetVal !== null && $budgetVal !== '') {
+                    $budgetFormatted = is_numeric($budgetVal)
+                        ? number_format((float) $budgetVal, 0, '.', ',')
+                        : (string) $budgetVal;
+                }
 
                 $formattedCreatedDate = '';
                 if (!empty($rawCreatedDate)) {
@@ -321,11 +385,11 @@
                         </div>
                     @endif
 
-                    @if ($budgetVal !== null && $budgetVal !== '')
+                    @if ($budgetFormatted !== '')
                         <div class="overview-tile overview-tile--featured overview-tile--budget">
                             <span class="meta-label" data-i18n="sec01.budget">Budget</span>
                             <span class="meta-value meta-value--budget"
-                                id="overviewBudget">{{ $budgetVal }}</span>
+                                id="overviewBudget">{{ $budgetFormatted }}</span>
                         </div>
                     @endif
 
@@ -364,7 +428,6 @@
                 $houseObj = $house ?? data_get($project ?? null, 'house');
                 $locationVal = data_get($houseObj, 'location', data_get($project ?? null, 'location'));
                 $areaVal = data_get($houseObj, 'area', data_get($project ?? null, 'area'));
-                $areaUnitVal = data_get($houseObj, 'area_unit', data_get($project ?? null, 'area_unit', ''));
                 $roomsVal = data_get($houseObj, 'number_of_rooms', data_get($project ?? null, 'number_of_rooms'));
                 $conditionVal = data_get($houseObj, 'house_condition', data_get($project ?? null, 'house_condition'));
                 $finishingVal = data_get($houseObj, 'finishing_status', data_get($project ?? null, 'finishing_status'));
@@ -374,14 +437,32 @@
                     data_get($project ?? null, 'preferred_style'),
                 );
 
-                $areaFormatted = $areaVal !== null && $areaVal !== '' ? trim($areaVal . ' ' . $areaUnitVal) : '';
+                $areaFormatted = '';
+                if ($areaVal !== null && $areaVal !== '') {
+                    $areaFormatted = is_numeric($areaVal)
+                        ? rtrim(rtrim(number_format((float) $areaVal, 2, '.', ''), '0'), '.') . ' m²'
+                        : (string) $areaVal;
+                }
+
+                $conditionLabel = match (strtolower(trim((string) $conditionVal))) {
+                    'new_house', 'new house', 'new' => 'New House',
+                    'needs_renovation', 'needs renovation', 'renovation' => 'Needs Renovation',
+                    default => (string) $conditionVal,
+                };
+
+                $finishingLabel = match (strtolower(trim((string) $finishingVal))) {
+                    'shell' => 'Shell',
+                    'semi_finished', 'semi finished', 'semi-finished' => 'Semi Finished',
+                    'finished' => 'Finished',
+                    default => (string) $finishingVal,
+                };
 
                 $hasPropertyData =
                     !empty($locationVal) ||
                     $areaFormatted !== '' ||
                     ($roomsVal !== null && $roomsVal !== '') ||
-                    !empty($conditionVal) ||
-                    !empty($finishingVal) ||
+                    $conditionLabel !== '' ||
+                    $finishingLabel !== '' ||
                     !empty($preferredStyleVal);
             @endphp
 
@@ -408,17 +489,17 @@
                         </div>
                     @endif
 
-                    @if (!empty($conditionVal))
+                    @if ($conditionLabel !== '')
                         <div class="property-tile">
                             <dt class="spec-label" data-i18n="sec02.condition">House Condition</dt>
-                            <dd class="spec-value" id="houseCondition">{{ $conditionVal }}</dd>
+                            <dd class="spec-value" id="houseCondition">{{ $conditionLabel }}</dd>
                         </div>
                     @endif
 
-                    @if (!empty($finishingVal))
+                    @if ($finishingLabel !== '')
                         <div class="property-tile">
                             <dt class="spec-label" data-i18n="sec02.finishingStatus">Finishing Status</dt>
-                            <dd class="spec-value spec-value--code" id="houseFinishingStatus">{{ $finishingVal }}
+                            <dd class="spec-value spec-value--code" id="houseFinishingStatus">{{ $finishingLabel }}
                             </dd>
                         </div>
                     @endif
@@ -438,9 +519,9 @@
                 </div>
             @endif
 
-            @if ($house && $house->propertyImages()->count())
+            @if ($houseObj && method_exists($houseObj, 'propertyImages') && $houseObj->propertyImages()->count())
                 @php
-                    $propertyImages = $house->propertyImages()->get();
+                    $propertyImages = $houseObj->propertyImages()->orderBy('image_id')->get();
                     $isSinglePropertyPhoto = $propertyImages->count() === 1;
                 @endphp
 
@@ -452,12 +533,20 @@
 
                     <div
                         class="property-gallery-grid {{ $isSinglePropertyPhoto ? 'property-gallery-grid--single' : '' }}">
-                        @foreach ($propertyImages as $image)
+                        @foreach ($propertyImages as $photoIdx => $image)
+                            @php
+                                $photoAlt = 'Property photo ' . ($photoIdx + 1) . ' for Project #' . $projectId;
+                            @endphp
                             <figure
                                 class="property-photo-card {{ $isSinglePropertyPhoto ? 'property-photo-card--single' : '' }}">
                                 <div class="property-photo-frame">
-                                    <img src="{{ asset('storage/' . $image->image_path) }}" alt="Property Photo"
-                                        class="property-photo-img" loading="lazy">
+                                    <button type="button" class="property-photo-trigger"
+                                        data-preview-src="{{ asset('storage/' . $image->image_path) }}"
+                                        data-preview-alt="{{ $photoAlt }}"
+                                        aria-label="Preview {{ $photoAlt }}">
+                                        <img src="{{ asset('storage/' . $image->image_path) }}"
+                                            alt="{{ $photoAlt }}" class="property-photo-img" loading="lazy">
+                                    </button>
                                 </div>
                             </figure>
                         @endforeach
@@ -491,6 +580,9 @@
                 } else {
                     $roomItems = [];
                 }
+
+                $totalRoomsAreaSum = 0.0;
+                $hasAnyRoomArea = false;
             @endphp
 
             @if (count($roomItems) > 0)
@@ -519,6 +611,11 @@
                                 $roomCalcArea = round((float) $roomLength * (float) $roomWidth, 2);
                             }
 
+                            if (is_numeric($roomCalcArea)) {
+                                $totalRoomsAreaSum += (float) $roomCalcArea;
+                                $hasAnyRoomArea = true;
+                            }
+
                             $roomNotes =
                                 data_get($room, 'details') ??
                                 (data_get($room, 'notes') ?? (data_get($room, 'description') ?? ''));
@@ -526,18 +623,16 @@
 
                         <article class="room-dossier-card" data-room-index="{{ $index }}">
                             <div class="room-dossier-top">
-                                <span class="room-dossier-code">
-                                    <span data-i18n="sec03Rooms.roomLabel">Room</span>
-                                    #{{ str_pad((string) $roomNumber, 2, '0', STR_PAD_LEFT) }}
-                                </span>
+                                <div class="room-dossier-type-block">
+                                    <h3 class="room-dossier-type">{{ $roomType !== '' ? $roomType : '—' }}</h3>
+                                    <span class="room-dossier-code">
+                                        <span data-i18n="sec03Rooms.roomLabel">Room</span>
+                                        #{{ str_pad((string) $roomNumber, 2, '0', STR_PAD_LEFT) }}
+                                    </span>
+                                </div>
                                 @if ($roomCalcArea !== null && $roomCalcArea !== '')
                                     <span class="room-area-pill">{{ $roomCalcArea }} m²</span>
                                 @endif
-                            </div>
-
-                            <div class="room-dossier-type-block">
-                                <span class="spec-label" data-i18n="sec03Rooms.roomType">Room Type</span>
-                                <h3 class="room-dossier-type">{{ $roomType !== '' ? $roomType : '—' }}</h3>
                             </div>
 
                             <dl class="room-dimensions-grid">
@@ -572,6 +667,13 @@
                         </article>
                     @endforeach
                 </div>
+
+                @if ($hasAnyRoomArea)
+                    <div class="rooms-summary-bar" id="roomsTotalAreaSummary">
+                        Total Rooms Area: {{ rtrim(rtrim(number_format($totalRoomsAreaSum, 2, '.', ''), '0'), '.') }}
+                        m²
+                    </div>
+                @endif
             @else
                 <div class="empty-state-box" id="emptyRoomsState">
                     <p class="empty-state-title" data-i18n="sec03Rooms.emptyMessage">No room breakdown recorded for
@@ -618,50 +720,53 @@
             @if ($vision ?? ($project->vision ?? null))
                 @php
                     $visionResult = $vision ?? $project->vision;
-
                     $roomVisionImages = $visionResult->images->where('image_type', 'room');
                 @endphp
 
                 <div class="vision-result" id="visionResult">
-
                     <div class="vision-result-content">
                         <h3 class="design-type-value">
                             {{ $visionResult->vision_title }}
                         </h3>
 
-                        <div class="design-date-group">
-                            <span class="design-date-label">Generated Date</span>
-                            <time class="design-date-value" datetime="{{ $visionResult->created_at }}">
-                                {{ $visionResult->created_at->format('d M Y') }}
-                            </time>
-                        </div>
+                        @if ($visionResult->created_at)
+                            <div class="design-date-group">
+                                <span class="design-date-label">Generated Date</span>
+                                <time class="design-date-value" datetime="{{ $visionResult->created_at }}">
+                                    {{ $visionResult->created_at->format('d M Y') }}
+                                </time>
+                            </div>
+                        @endif
                     </div>
 
-                    {{-- Individual Room Designs --}}
                     @if ($roomVisionImages->isNotEmpty())
                         <div class="vision-rooms-gallery">
                             <h3 class="design-type-value">Individual Room Designs</h3>
 
                             <div class="vision-rooms-grid">
                                 @foreach ($roomVisionImages as $roomImage)
+                                    @php
+                                        $roomTitle = $roomImage->room?->room_type ?? 'Room Design';
+                                    @endphp
                                     <div class="vision-room-card">
-
                                         <div class="vision-room-image-frame">
-                                            <img src="{{ asset('storage/' . $roomImage->image_path) }}"
-                                                alt="{{ $roomImage->room?->room_type ?? 'Room Design' }}"
-                                                class="vision-room-image" loading="lazy">
+                                            <button type="button" class="property-photo-trigger"
+                                                data-preview-src="{{ asset('storage/' . $roomImage->image_path) }}"
+                                                data-preview-alt="{{ $roomTitle }} generated design"
+                                                aria-label="Preview {{ $roomTitle }} design">
+                                                <img src="{{ asset('storage/' . $roomImage->image_path) }}"
+                                                    alt="{{ $roomTitle }}" class="vision-room-image"
+                                                    loading="lazy">
+                                            </button>
                                         </div>
 
                                         <h4 class="vision-room-title">
-                                            {{ $roomImage->room?->room_type ?? 'Room Design' }}
+                                            {{ $roomTitle }}
                                         </h4>
 
-                                        {{-- Room Vision Description and Recommended Materials --}}
                                         <div class="vision-room-details">
-
                                             <div class="vision-detail-box">
                                                 <span class="meta-label">Vision Description</span>
-
                                                 <p class="vision-detail-copy">
                                                     {{ $roomImage->room_description ?? 'No description available.' }}
                                                 </p>
@@ -669,7 +774,6 @@
 
                                             <div class="vision-detail-box">
                                                 <span class="meta-label">Recommended Materials</span>
-
                                                 @if (!empty($roomImage->recommended_materials))
                                                     <ul class="recommended-materials-list">
                                                         @foreach ($roomImage->recommended_materials as $material)
@@ -682,9 +786,7 @@
                                                     </p>
                                                 @endif
                                             </div>
-
                                         </div>
-
                                     </div>
                                 @endforeach
                             </div>
@@ -808,14 +910,30 @@
         </section>
     </main>
 
+    {{-- Accessible Image Preview Modal (Changes 04 & 09) --}}
+    <div class="image-preview-modal" id="imagePreviewModal" role="dialog" aria-modal="true"
+        aria-labelledby="imagePreviewCaption" hidden>
+        <div class="image-preview-dialog">
+            <button type="button" class="image-preview-close" id="imagePreviewCloseBtn"
+                aria-label="Close image preview">
+                Close ✕
+            </button>
+            <img src="" alt="" class="image-preview-img" id="imagePreviewImg">
+            <p class="image-preview-caption" id="imagePreviewCaption"></p>
+        </div>
+    </div>
+
     {{-- Minimal Feedback Toast --}}
     <div class="dossier-toast" id="dossierToast" role="status" aria-live="polite" hidden></div>
 
-    <footer class="archora-editorial-footer" style="border-top: 1px solid #E9E1D6; background: #FAF8F5; color: #2D2A26; padding: 1.5rem 1.25rem;">
-        <div style="max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+    <footer class="archora-editorial-footer"
+        style="border-top: 1px solid #E9E1D6; background: #FAF8F5; color: #2D2A26; padding: 1.5rem 1.25rem;">
+        <div
+            style="max-width: 1180px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
             <a href="{{ url('/') }}" class="brand-identity" style="text-decoration: none;">
                 <x-logo style="width: 32px; height: 32px;" />
-                <span class="brand-text-group"><span class="brand-name">ARCHORA</span><span class="brand-tagline">Architectural Intelligence</span></span>
+                <span class="brand-text-group"><span class="brand-name">ARCHORA</span><span
+                        class="brand-tagline">Architectural Intelligence</span></span>
             </a>
             <nav aria-label="Footer Navigation" style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
                 <a href="{{ url('/') }}" style="color: inherit; text-decoration: none;">Home</a>

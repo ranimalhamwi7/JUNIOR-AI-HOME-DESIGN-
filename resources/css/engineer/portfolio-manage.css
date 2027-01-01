@@ -430,6 +430,18 @@
     border-radius: 10px;
 }
 
+html[dir="rtl"] .eng-shell .epm-card,
+html[dir="rtl"] .eng-shell .epm-stat-card,
+html[dir="rtl"] .eng-shell .epm-modal-head,
+html[dir="rtl"] .eng-shell .epm-modal-copy {
+    text-align: start;
+}
+
+html[dir="rtl"] .eng-shell .epm-form-actions,
+html[dir="rtl"] .eng-shell .epm-modal-actions {
+    justify-content: flex-start;
+}
+
 @media (max-width: 1100px) {
     .epm-stats-grid,
     .epm-selected-grid,
@@ -442,9 +454,11 @@
     .epm-topbar-actions {
         margin-inline-start: 0;
         width: 100%;
+        flex-wrap: wrap;
+        justify-content: space-between;
     }
     .epm-topbar-actions .epm-view-portfolio-btn {
-        width: 100%;
+        flex: 1 1 180px;
         justify-content: center;
     }
     .epm-stats-grid {

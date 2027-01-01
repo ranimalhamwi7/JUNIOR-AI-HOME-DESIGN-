@@ -4,6 +4,123 @@ document.addEventListener('DOMContentLoaded', () => {
     const app = document.getElementById('engineerChatApp');
     if (!app) return;
 
+    const LANG_STORAGE_KEY = 'archora_lang';
+
+    const I18N = {
+        en: {
+            'ech.pageTitle': 'Messages — ARCHORA',
+            'brand.name': 'ARCHORA',
+            'brand.subtitle': 'Engineer workspace',
+            'nav.ariaLabel': 'Engineer workspace navigation',
+            'nav.dashboard': 'Dashboard',
+            'nav.profile': 'My Profile',
+            'nav.portfolio': 'Portfolio',
+            'nav.managePortfolio': 'Manage Portfolio',
+            'nav.messages': 'Messages',
+            'lang.ariaLabel': 'Language switcher',
+            'role.engineer': 'Engineer',
+            'controls.signOut': 'Sign Out',
+            'controls.menuToggle': 'Toggle navigation',
+            'ech.breadcrumb': 'Workspace / Messages',
+            'ech.title': 'Messages',
+            'ech.subtitle': 'Respond to client consultation inquiries in real time.',
+            'ech.disconnected': 'Disconnected',
+            'ech.workspaceAria': 'Engineer messaging workspace',
+            'ech.conversationsTitle': 'Conversations',
+            'ech.searchPlaceholder': 'Search client conversations...',
+            'ech.searchAria': 'Search conversations',
+            'ech.loadingConversations': 'Loading conversations...',
+            'ech.loadConversationsError': 'Unable to load conversations.',
+            'common.retry': 'Retry',
+            'ech.emptyConversations': 'No client conversations yet. Clients initiate consultations from your profile.',
+            'ech.convListAria': 'Conversation list',
+            'ech.threadAria': 'Conversation messages',
+            'ech.selectConvTitle': 'Select a conversation',
+            'ech.selectConvSub': 'Choose a client thread from the list to review messages and reply.',
+            'ech.backToConversations': 'Back to Conversations',
+            'ech.defaultClient': 'Client',
+            'ech.defaultConsultation': 'Client consultation',
+            'ech.loadMessagesError': 'Unable to load messages.',
+            'ech.replyLabel': 'Reply message',
+            'ech.replyPlaceholder': 'Write your reply to the client...',
+            'ech.send': 'Send',
+            'conn.connecting': 'Connecting...',
+            'conn.connected': 'Connected',
+            'conn.reconnecting': 'Reconnecting...',
+            'conn.disconnected': 'Disconnected',
+            'conn.error': 'Connection error',
+            'noMessagesYet': 'No messages yet',
+            'errSessionExpired': 'Session expired. Please sign in again.',
+            'errLoadConvNet': 'Network error while loading conversations.',
+            'errLoadThread': 'Unable to load conversation.',
+            'errLoadThreadNet': 'Network error while loading messages.',
+            'errSendReply': 'Unable to send reply.',
+            'errSendNet': 'Network error while sending message. Reloading conversation to check delivery.',
+        },
+        ar: {
+            'ech.pageTitle': 'الرسائل — أركورا',
+            'brand.name': 'أركورا',
+            'brand.subtitle': 'مساحة عمل المهندس',
+            'nav.ariaLabel': 'تنقل مساحة عمل المهندس',
+            'nav.dashboard': 'لوحة التحكم',
+            'nav.profile': 'ملفي الشخصي',
+            'nav.portfolio': 'معرض الأعمال',
+            'nav.managePortfolio': 'إدارة المعرض',
+            'nav.messages': 'الرسائل',
+            'lang.ariaLabel': 'مبدل اللغة',
+            'role.engineer': 'مهندس',
+            'controls.signOut': 'تسجيل الخروج',
+            'controls.menuToggle': 'تبديل القائمة',
+            'ech.breadcrumb': 'مساحة العمل / الرسائل',
+            'ech.title': 'الرسائل',
+            'ech.subtitle': 'الرد على استفسارات العملاء الاستشارية بشكل فوري.',
+            'ech.disconnected': 'غير متصل',
+            'ech.workspaceAria': 'مساحة مراسلة المهندس',
+            'ech.conversationsTitle': 'المحادثات',
+            'ech.searchPlaceholder': 'ابحث في محادثات العملاء...',
+            'ech.searchAria': 'البحث في المحادثات',
+            'ech.loadingConversations': 'جاري تحميل المحادثات...',
+            'ech.loadConversationsError': 'تعذر تحميل المحادثات.',
+            'common.retry': 'إعادة المحاولة',
+            'ech.emptyConversations': 'لا توجد محادثات مع عملاء بعد. يبدأ العملاء الاستشارات من ملفك الشخصي.',
+            'ech.convListAria': 'قائمة المحادثات',
+            'ech.threadAria': 'رسائل المحادثة',
+            'ech.selectConvTitle': 'اختر محادثة',
+            'ech.selectConvSub': 'اختر محادثة عميل من القائمة لمراجعة الرسائل والرد.',
+            'ech.backToConversations': 'العودة إلى المحادثات',
+            'ech.defaultClient': 'عميل',
+            'ech.defaultConsultation': 'استشارة عميل',
+            'ech.loadMessagesError': 'تعذر تحميل الرسائل.',
+            'ech.replyLabel': 'رسالة الرد',
+            'ech.replyPlaceholder': 'اكتب ردك للعميل...',
+            'ech.send': 'إرسال',
+            'conn.connecting': 'جاري الاتصال...',
+            'conn.connected': 'متصل',
+            'conn.reconnecting': 'إعادة الاتصال...',
+            'conn.disconnected': 'غير متصل',
+            'conn.error': 'خطأ في الاتصال',
+            'noMessagesYet': 'لا توجد رسائل بعد',
+            'errSessionExpired': 'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.',
+            'errLoadConvNet': 'خطأ في الشبكة أثناء تحميل المحادثات.',
+            'errLoadThread': 'تعذر تحميل المحادثة.',
+            'errLoadThreadNet': 'خطأ في الشبكة أثناء تحميل الرسائل.',
+            'errSendReply': 'تعذر إرسال الرد.',
+            'errSendNet': 'خطأ في الشبكة أثناء إرسال الرسالة. جاري إعادة تحميل المحادثة للتحقق.',
+        },
+    };
+
+    const getSavedLang = () => {
+        try {
+            const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+            if (saved === 'ar' || saved === 'en') return saved;
+        } catch (_) {}
+        return (document.documentElement.getAttribute('lang') || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+    };
+
+    let currentLang = getSavedLang();
+    let currentConnState = 'disconnected';
+    const t = () => I18N[currentLang] || I18N.en;
+
     const currentUserId = Number(app.dataset.currentUserId || 0);
     const conversationsEndpoint = app.dataset.conversationsEndpoint;
     const unreadEndpoint = app.dataset.unreadEndpoint;
@@ -77,10 +194,20 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    const connLabelForState = (state) => {
+        const dict = t();
+        if (state === 'connected') return dict['conn.connected'];
+        if (state === 'connecting') return dict['conn.connecting'];
+        if (state === 'reconnecting') return dict['conn.reconnecting'];
+        if (state === 'error') return dict['conn.error'];
+        return dict['conn.disconnected'];
+    };
+
     const setConnectionState = (state, label) => {
+        currentConnState = state;
         if (!connStatus) return;
         connStatus.className = `ech-conn-pill is-${state}`;
-        connStatus.textContent = label;
+        connStatus.textContent = label || connLabelForState(state);
     };
 
     const showFeedback = (type, message) => {
@@ -115,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const getPeerUser = (conv) => {
         const participants = Array.isArray(conv?.participants) ? conv.participants : [];
         const peer = participants.find((p) => Number(p?.user_id) !== currentUserId) || participants[0];
-        return peer?.user || { name: 'Client', role: 'client' };
+        return peer?.user || { name: t()['ech.defaultClient'], role: 'client' };
     };
 
     const isNearBottom = () => {
@@ -141,14 +268,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = await apiFetch(unreadEndpoint);
             if (!res.ok) return;
             const data = await res.json().catch(() => ({}));
-           if (typeof data?.unread_messages_count === 'number') {
-    updateUnreadBadge(data.unread_messages_count);
-}
+            if (typeof data?.unread_messages_count === 'number') {
+                updateUnreadBadge(data.unread_messages_count);
+            }
         } catch (_) {}
     };
 
     const renderConversations = () => {
         if (!convList) return;
+        const dict = t();
         const term = (searchInput?.value || '').trim().toLowerCase();
         const filtered = conversations.filter((conv) => {
             if (!term) return true;
@@ -184,12 +312,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const nameEl = document.createElement('span');
             nameEl.className = 'ech-conv-name';
-            nameEl.textContent = peer.name || 'Client';
+            nameEl.textContent = peer.name || dict['ech.defaultClient'];
 
             const timeEl = document.createElement('span');
             timeEl.className = 'ech-conv-time';
             const ts = latest?.created_at || conv.updated_at;
-            timeEl.textContent = ts ? new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+            timeEl.textContent = ts
+                ? new Date(ts).toLocaleTimeString(currentLang === 'ar' ? 'ar' : [], { hour: '2-digit', minute: '2-digit' })
+                : '';
 
             top.appendChild(nameEl);
             top.appendChild(timeEl);
@@ -199,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const preview = document.createElement('span');
             preview.className = 'ech-conv-preview';
-            preview.textContent = latest?.content || 'No messages yet';
+            preview.textContent = latest?.content || dict.noMessagesYet;
 
             bottom.appendChild(preview);
 
@@ -239,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const meta = document.createElement('div');
         meta.className = 'ech-msg-meta';
         const timeText = msg.created_at
-            ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            ? new Date(msg.created_at).toLocaleTimeString(currentLang === 'ar' ? 'ar' : [], { hour: '2-digit', minute: '2-digit' })
             : '';
         meta.textContent = isMine ? `${timeText} • ${msg.status || 'sent'}` : timeText;
 
@@ -274,59 +404,60 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         activeChannelName = null;
     };
-const subscribeConversationChannel = (conversationId) => {
-    leaveActiveChannel();
 
-    if (!echo) return;
+    const subscribeConversationChannel = (conversationId) => {
+        leaveActiveChannel();
 
-    const channelName = `conversation.${conversationId}`;
-    activeChannelName = channelName;
+        if (!echo) return;
 
-    echo.private(channelName).listen('.message.sent', async (payload) => {
+        const channelName = `conversation.${conversationId}`;
+        activeChannelName = channelName;
 
-        const message = payload?.message;
+        echo.private(channelName).listen('.message.sent', async (payload) => {
+            const message = payload?.message;
 
-        if (!message || Number(message.conversation_id) !== conversationId) {
-            return;
-        }
-
-        const conv = conversations.find(
-            (c) => Number(c.conversation_id) === conversationId
-        );
-
-        if (conv) {
-            conv.latest_message = message;
-            conv.updated_at = message.created_at || new Date().toISOString();
-
-            if (
-                Number(message.sender_id) !== currentUserId &&
-                activeConversationId !== conversationId
-            ) {
-                conv.unread_count = Number(conv.unread_count || 0) + 1;
+            if (!message || Number(message.conversation_id) !== conversationId) {
+                return;
             }
 
-            conversations.sort(
-                (a, b) =>
-                    new Date(b.updated_at || 0) -
-                    new Date(a.updated_at || 0)
+            const conv = conversations.find(
+                (c) => Number(c.conversation_id) === conversationId
             );
 
-            renderConversations();
-        }
+            if (conv) {
+                conv.latest_message = message;
+                conv.updated_at = message.created_at || new Date().toISOString();
 
-        if (activeConversationId === conversationId) {
-            appendMessageNode(message);
+                if (
+                    Number(message.sender_id) !== currentUserId &&
+                    activeConversationId !== conversationId
+                ) {
+                    conv.unread_count = Number(conv.unread_count || 0) + 1;
+                }
 
-            if (Number(message.receiver_id) === currentUserId) {
-                await markIncomingAsRead([message]);
+                conversations.sort(
+                    (a, b) =>
+                        new Date(b.updated_at || 0) -
+                        new Date(a.updated_at || 0)
+                );
+
+                renderConversations();
             }
-        } else {
-            await refreshUnreadCount();
-        }
-    });
-};
+
+            if (activeConversationId === conversationId) {
+                appendMessageNode(message);
+
+                if (Number(message.receiver_id) === currentUserId) {
+                    await markIncomingAsRead([message]);
+                }
+            } else {
+                await refreshUnreadCount();
+            }
+        });
+    };
 
     const selectConversation = async (conversationId) => {
+        const dict = t();
         activeConversationId = Number(conversationId);
         renderedMessageIds = new Set();
         clearFeedback();
@@ -338,8 +469,8 @@ const subscribeConversationChannel = (conversationId) => {
 
         const conv = conversations.find((c) => Number(c.conversation_id) === activeConversationId);
         const peer = getPeerUser(conv);
-        if (peerName) peerName.textContent = peer.name || 'Client';
-        if (peerMeta) peerMeta.textContent = peer.email || 'Client consultation';
+        if (peerName) peerName.textContent = peer.name || dict['ech.defaultClient'];
+        if (peerMeta) peerMeta.textContent = peer.email || dict['ech.defaultConsultation'];
         setAvatarElement(peerAvatar, peer.name, peer.profile_photo_path);
 
         if (messagesList) messagesList.innerHTML = '';
@@ -351,14 +482,14 @@ const subscribeConversationChannel = (conversationId) => {
             if (!res.ok) {
                 if (threadError) {
                     threadError.hidden = false;
-                    if (threadErrorText) threadErrorText.textContent = data?.message || 'Unable to load conversation.';
+                    if (threadErrorText) threadErrorText.textContent = data?.message || dict.errLoadThread;
                 }
                 return;
             }
 
             const list = Array.isArray(data?.data?.messages)
-    ? data.data.messages
-    : [];
+                ? data.data.messages
+                : [];
 
             list.forEach((msg) => appendMessageNode(msg, { forceScroll: true }));
 
@@ -368,12 +499,13 @@ const subscribeConversationChannel = (conversationId) => {
         } catch (_) {
             if (threadError) {
                 threadError.hidden = false;
-                if (threadErrorText) threadErrorText.textContent = 'Network error while loading messages.';
+                if (threadErrorText) threadErrorText.textContent = dict.errLoadThreadNet;
             }
         }
     };
 
     const loadConversations = async () => {
+        const dict = t();
         if (convLoading) convLoading.hidden = false;
         if (convError) convError.hidden = true;
         if (convEmpty) convEmpty.hidden = true;
@@ -386,22 +518,64 @@ const subscribeConversationChannel = (conversationId) => {
             if (!res.ok) {
                 if (convError) {
                     convError.hidden = false;
-                    if (convErrorText) convErrorText.textContent = data?.message || 'Unable to load conversations.';
+                    if (convErrorText) convErrorText.textContent = data?.message || dict['ech.loadConversationsError'];
                 }
-                if (res.status === 401) showFeedback('error', 'Session expired. Please sign in again.');
+                if (res.status === 401) showFeedback('error', dict.errSessionExpired);
                 return;
             }
 
-          conversations = Array.isArray(data?.data) ? data.data : [];
+            conversations = Array.isArray(data?.data) ? data.data : [];
             renderConversations();
             await refreshUnreadCount();
         } catch (_) {
             if (convLoading) convLoading.hidden = true;
             if (convError) {
                 convError.hidden = false;
-                if (convErrorText) convErrorText.textContent = 'Network error while loading conversations.';
+                if (convErrorText) convErrorText.textContent = dict.errLoadConvNet;
             }
         }
+    };
+
+    const applyStaticLang = (lang) => {
+        currentLang = lang === 'ar' ? 'ar' : 'en';
+        const dict = t();
+
+        document.documentElement.setAttribute('lang', currentLang);
+        document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+
+        try {
+            window.localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        } catch (_) {}
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            if (key && typeof dict[key] === 'string') {
+                el.textContent = dict[key];
+            }
+        });
+
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-aria-label');
+            if (key && typeof dict[key] === 'string') {
+                el.setAttribute('aria-label', dict[key]);
+            }
+        });
+
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (key && typeof dict[key] === 'string') {
+                el.setAttribute('placeholder', dict[key]);
+            }
+        });
+
+        document.querySelectorAll('[data-eng-lang]').forEach((btn) => {
+            const active = btn.getAttribute('data-eng-lang') === currentLang;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        setConnectionState(currentConnState, connLabelForState(currentConnState));
+        renderConversations();
     };
 
     composerForm?.addEventListener('submit', async (e) => {
@@ -411,6 +585,7 @@ const subscribeConversationChannel = (conversationId) => {
         const content = replyInput.value.trim();
         if (!content) return;
 
+        const dict = t();
         isSending = true;
         if (sendBtn) sendBtn.disabled = true;
         clearFeedback();
@@ -424,7 +599,7 @@ const subscribeConversationChannel = (conversationId) => {
             const data = await res.json().catch(() => ({}));
 
             if (!res.ok) {
-                const msg = data?.errors?.content?.[0] || data?.message || 'Unable to send reply.';
+                const msg = data?.errors?.content?.[0] || data?.message || dict.errSendReply;
                 showFeedback('error', msg);
                 return;
             }
@@ -444,12 +619,18 @@ const subscribeConversationChannel = (conversationId) => {
                 await selectConversation(activeConversationId);
             }
         } catch (_) {
-            showFeedback('error', 'Network error while sending message. Reloading conversation to check delivery.');
+            showFeedback('error', dict.errSendNet);
             await selectConversation(activeConversationId);
         } finally {
             isSending = false;
             if (sendBtn) sendBtn.disabled = false;
         }
+    });
+
+    document.querySelectorAll('[data-eng-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            applyStaticLang(btn.getAttribute('data-eng-lang'));
+        });
     });
 
     searchInput?.addEventListener('input', renderConversations);
@@ -481,13 +662,14 @@ const subscribeConversationChannel = (conversationId) => {
     echo = createEngineerEcho(csrfToken);
     if (echo?.connector?.pusher?.connection) {
         const conn = echo.connector.pusher.connection;
-        conn.bind('connecting', () => setConnectionState('connecting', 'Connecting...'));
-        conn.bind('connected', () => setConnectionState('connected', 'Connected'));
-        conn.bind('unavailable', () => setConnectionState('reconnecting', 'Reconnecting...'));
-        conn.bind('disconnected', () => setConnectionState('disconnected', 'Disconnected'));
-        conn.bind('error', () => setConnectionState('error', 'Connection error'));
+        conn.bind('connecting', () => setConnectionState('connecting'));
+        conn.bind('connected', () => setConnectionState('connected'));
+        conn.bind('unavailable', () => setConnectionState('reconnecting'));
+        conn.bind('disconnected', () => setConnectionState('disconnected'));
+        conn.bind('error', () => setConnectionState('error'));
     }
 
     window.addEventListener('beforeunload', leaveActiveChannel, { once: true });
+    applyStaticLang(currentLang);
     loadConversations();
 });

@@ -37,6 +37,10 @@
   --status-pending-border: #D6D2CA;
   --status-pending-fg: #6B5B4B;
 
+  --status-neutral-bg: #EFECE7;
+  --status-neutral-border: #DDD7CE;
+  --status-neutral-fg: #5F564D;
+
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'Inter', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
 
@@ -79,6 +83,10 @@ html[data-theme="dark"] {
   --status-pending-bg: rgba(184, 166, 148, 0.15);
   --status-pending-border: rgba(184, 166, 148, 0.3);
   --status-pending-fg: #CFC2B4;
+
+  --status-neutral-bg: rgba(184, 166, 148, 0.12);
+  --status-neutral-border: rgba(184, 166, 148, 0.25);
+  --status-neutral-fg: #CFC2B4;
 
   --shadow-atelier: 0 20px 50px -20px rgba(0, 0, 0, 0.55);
   --shadow-hover: 0 18px 38px -12px rgba(0, 0, 0, 0.65);
@@ -126,6 +134,12 @@ html[data-theme="dark"] {
 .archora-body ::selection {
   background-color: rgba(178, 140, 103, 0.25);
   color: var(--charcoal);
+}
+
+/* Focus-visible accessibility indicators */
+.archora-body :focus-visible {
+  outline: 2px solid var(--bronze-dark);
+  outline-offset: 2px;
 }
 
 /* =========================================================================
@@ -408,74 +422,6 @@ html[dir="rtl"] .mobile-nav-link {
   padding-inline-start: 0.65rem;
 }
 
-.theme-icon-btn {
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-}
-
-/* Language Switcher: EN | عربي */
-.utility-btn .lang-switch,
-.lang-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.22rem;
-  line-height: 1;
-}
-
-.utility-btn .lang-option,
-.lang-option {
-  appearance: none;
-  -webkit-appearance: none;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0.12rem 0.25rem;
-  margin: 0;
-  min-width: 0;
-  width: auto;
-  height: auto;
-  color: var(--muted);
-  font-family: var(--font-sans);
-  font-size: 0.65rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-  border-radius: 0.3rem;
-  transition: var(--transition);
-  white-space: nowrap;
-  line-height: 1.1;
-}
-
-.utility-btn .lang-option[data-lang="ar"],
-.lang-option[data-lang="ar"],
-html[dir="rtl"] .lang-option {
-  letter-spacing: 0;
-  text-transform: none;
-  font-size: 0.74rem;
-}
-
-.utility-btn .lang-option:hover,
-.lang-option:hover {
-  color: var(--charcoal);
-}
-
-.utility-btn .lang-option.is-active,
-.lang-option.is-active {
-  color: var(--charcoal);
-  font-weight: 700;
-  background-color: var(--bronze-soft);
-}
-
-.utility-btn .lang-divider,
-.lang-divider {
-  color: var(--stone);
-  font-size: 0.65rem;
-  user-select: none;
-  line-height: 1;
-}
-
 .portal-user-badge {
   display: none;
   font-size: 0.62rem;
@@ -492,7 +438,7 @@ html[dir="rtl"] .portal-user-badge {
 }
 
 /* =========================================================================
-   MAIN CONTAINER & PAGE HEADER
+   MAIN CONTAINER & PAGE HEADER (Change 01)
 ========================================================================= */
 .main-container {
   max-width: 1320px;
@@ -501,65 +447,52 @@ html[dir="rtl"] .portal-user-badge {
 }
 
 .page-header-section {
-  margin-bottom: 1.85rem;
-}
-
-.page-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 0.65rem;
-}
-
-html[dir="rtl"] .page-eyebrow {
-  letter-spacing: 0.02em;
-}
-
-.eyebrow-mark {
-  color: var(--bronze-dark);
-  font-size: 0.78rem;
+  margin-bottom: 2rem;
 }
 
 .page-main-title {
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-size: clamp(2.15rem, 4.2vw, 2.95rem);
   font-weight: 400;
+  letter-spacing: -0.015em;
   color: var(--charcoal);
-  line-height: 1.15;
+  line-height: 1.12;
 }
 
 .page-subtitle {
-  margin-top: 0.55rem;
-  font-size: 0.92rem;
+  margin-top: 0.5rem;
+  font-size: 0.96rem;
   font-weight: 400;
   color: var(--muted);
-  max-width: 42rem;
+  max-width: 40rem;
 }
 
 /* =========================================================================
-   PORTFOLIO TOOLBAR — STATUS FILTER TABS, SEARCH & NEW PROJECT CTA
+   PORTFOLIO TOOLBAR — STATUS TABS, SEARCH, SERVICE, SORT & CLEAR (Changes 02 & 03)
 ========================================================================= */
 .portfolio-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1rem;
   padding-bottom: 1.1rem;
   margin-bottom: 1.85rem;
   border-bottom: 1px solid var(--stone);
 }
 
+.toolbar-top-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
 .status-tabs {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1.35rem;
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  padding-bottom: 0.1rem;
 }
 
 .status-tabs::-webkit-scrollbar {
@@ -571,11 +504,11 @@ html[dir="rtl"] .page-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.45rem 0;
+  padding: 0.5rem 0;
   background: transparent;
   border: none;
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 400;
   color: var(--muted);
   cursor: pointer;
@@ -610,17 +543,16 @@ html[dir="rtl"] .page-eyebrow {
   color: var(--bronze-dark);
 }
 
-.toolbar-actions {
+.toolbar-controls-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: 0.75rem;
 }
 
 .search-field-wrap {
   position: relative;
-  flex: 1;
-  min-width: 14rem;
+  width: 100%;
+  min-width: 0;
 }
 
 .search-icon {
@@ -634,22 +566,22 @@ html[dir="rtl"] .page-eyebrow {
 
 .search-input {
   width: 100%;
-  height: 2.5rem;
-  padding-inline-start: 2.35rem;
+  height: 2.65rem;
+  padding-inline-start: 2.45rem;
   padding-inline-end: 0.9rem;
   border-radius: 0.55rem;
   border: 1px solid var(--stone);
   background-color: var(--bg-field);
   color: var(--charcoal);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   outline: none;
   transition: var(--transition);
 }
 
 .search-input::placeholder {
   color: var(--muted);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .search-input:focus {
@@ -658,19 +590,91 @@ html[dir="rtl"] .page-eyebrow {
   box-shadow: 0 0 0 3px var(--bronze-ring);
 }
 
+.filter-select-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.toolbar-select {
+  height: 2.65rem;
+  padding-inline: 0.85rem 2rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--stone);
+  background-color: var(--bg-field);
+  color: var(--charcoal);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex: 1 1 10rem;
+  min-width: 0;
+  outline: none;
+  transition: var(--transition);
+}
+
+.toolbar-select:hover {
+  border-color: var(--bronze);
+}
+
+.toolbar-select:focus {
+  border-color: var(--bronze);
+  box-shadow: 0 0 0 3px var(--bronze-ring);
+}
+
+.btn-clear-filters {
+  height: 2.65rem;
+  padding: 0 1rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--stone);
+  background-color: transparent;
+  color: var(--charcoal);
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition);
+}
+
+.btn-clear-filters:hover:not(:disabled) {
+  border-color: var(--bronze-dark);
+  background-color: var(--champagne);
+  color: var(--charcoal);
+}
+
+.btn-clear-filters:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.results-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.15rem;
+}
+
+.results-count {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 .btn-new-project {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  height: 2.5rem;
-  padding: 0 1.15rem;
+  height: 2.65rem;
+  padding: 0 1.2rem;
   border-radius: 0.55rem;
   border: 1px solid rgba(74, 53, 37, 0.25);
   background-color: var(--btn-dark);
   color: #FFFFFF;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.03em;
   text-decoration: none;
@@ -698,34 +702,42 @@ html[dir="rtl"] .page-eyebrow {
 .project-card {
   background-color: var(--bg-card);
   border: 1px solid var(--stone);
-  border-radius: 0.9rem;
+  border-radius: 0.95rem;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-atelier);
   transition: var(--transition);
+  min-width: 0;
 }
 
 .project-card:hover {
   border-color: var(--bronze);
   box-shadow: var(--shadow-hover);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
-/* Card Header */
+/* Card Header: Project ID + Date + Status Badge */
 .project-card-header {
-  padding: 0.9rem 1.25rem;
+  padding: 0.95rem 1.25rem;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.75rem;
   border-bottom: 1px solid var(--beige);
 }
 
+.project-header-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
 .project-id-label {
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--charcoal);
 }
@@ -734,7 +746,7 @@ html[dir="rtl"] .page-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.65rem;
+  font-size: 0.66rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -749,8 +761,9 @@ html[dir="rtl"] .project-date-label {
   color: var(--bronze-dark);
 }
 
-/* Cover Image */
-.project-cover-wrap {
+/* Cover Image (16:10, object-fit: cover + architectural placeholder) */
+.project-cover-frame {
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
@@ -758,7 +771,7 @@ html[dir="rtl"] .project-date-label {
   border-bottom: 1px solid var(--beige);
 }
 
-.project-cover-img {
+.project-cover-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -766,13 +779,43 @@ html[dir="rtl"] .project-date-label {
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.project-card:hover .project-cover-img {
+.project-card:hover .project-cover-image {
   transform: scale(1.035);
 }
 
-/* Specifications Key-Value Rows */
+.project-cover-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background: linear-gradient(135deg, var(--champagne) 0%, var(--beige) 100%);
+  color: var(--bronze-dark);
+  text-align: center;
+  padding: 1rem;
+}
+
+.cover-placeholder-mark {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  letter-spacing: 0.22em;
+  font-weight: 500;
+  color: var(--charcoal);
+  opacity: 0.72;
+}
+
+.cover-placeholder-caption {
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Main Details List */
 .project-specs-list {
-  padding: 0.65rem 1.25rem 0.4rem;
+  padding: 0.9rem 1.25rem 0.6rem;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -783,9 +826,9 @@ html[dir="rtl"] .project-date-label {
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.42rem 0;
+  padding: 0.48rem 0;
   border-bottom: 1px solid var(--beige-soft);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
 }
 
 .spec-row:last-child {
@@ -802,13 +845,17 @@ html[dir="rtl"] .project-date-label {
   color: var(--charcoal);
   font-weight: 500;
   text-align: end;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
 }
 
-/* Budget & Status Strip */
+/* Prominent Budget Strip */
 .project-budget-row {
-  margin-top: 0.35rem;
-  padding: 0.85rem 1.25rem;
+  margin-top: 0.25rem;
+  padding: 0.95rem 1.25rem;
   border-top: 1px solid var(--beige);
+  background-color: var(--bg-tile);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -818,28 +865,23 @@ html[dir="rtl"] .project-date-label {
 .budget-label {
   font-size: 0.78rem;
   color: var(--muted);
-  font-weight: 400;
-}
-
-.budget-status-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  font-weight: 500;
 }
 
 .budget-value {
-  font-size: 0.82rem;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--charcoal);
+  white-space: nowrap;
 }
 
+/* Status Badges */
 .status-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.22rem 0.55rem;
-  border-radius: 0.35rem;
+  padding: 0.26rem 0.62rem;
+  border-radius: 0.38rem;
   border: 1px solid transparent;
   font-size: 0.6rem;
   font-weight: 600;
@@ -847,6 +889,7 @@ html[dir="rtl"] .project-date-label {
   text-transform: uppercase;
   line-height: 1.2;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 html[dir="rtl"] .status-badge {
@@ -872,9 +915,17 @@ html[dir="rtl"] .status-badge {
   color: var(--status-pending-fg);
 }
 
+.status-badge--neutral {
+  background-color: var(--status-neutral-bg);
+  border-color: var(--status-neutral-border);
+  color: var(--status-neutral-fg);
+}
+
 /* Card Footer — View Details Button */
 .project-card-footer {
-  padding: 0 1.25rem 1.15rem;
+  padding: 0.9rem 1.25rem 1.15rem;
+  background-color: var(--bg-card);
+  border-top: 1px solid var(--beige-soft);
 }
 
 .btn-view-details {
@@ -883,13 +934,14 @@ html[dir="rtl"] .status-badge {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
+  min-height: 2.65rem;
   padding: 0.68rem 1rem;
   border-radius: 0.55rem;
   border: 1px solid var(--stone);
   background-color: var(--bg-page);
   color: var(--charcoal);
   font-family: var(--font-sans);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -915,7 +967,7 @@ html[dir="rtl"] .btn-view-details:hover .btn-arrow {
 }
 
 /* =========================================================================
-   EMPTY PORTFOLIO / NO-MATCH STATES
+   EMPTY PORTFOLIO / NO-MATCH STATES (Change 09)
 ========================================================================= */
 .empty-portfolio-box {
   grid-column: 1 / -1;
@@ -923,7 +975,7 @@ html[dir="rtl"] .btn-view-details:hover .btn-arrow {
   border: 1px solid #C6B49E;
   border-top: 2px solid var(--bronze-dark);
   border-radius: 1rem;
-  padding: 3.1rem 1.75rem;
+  padding: 3.1rem 1.5rem;
   text-align: center;
   box-shadow: 0 18px 42px -24px rgba(74, 53, 37, 0.16), 0 0 0 1px rgba(178, 140, 103, 0.12);
 }
@@ -934,41 +986,29 @@ html[data-theme="dark"] .empty-portfolio-box {
   box-shadow: 0 18px 42px -22px rgba(0, 0, 0, 0.55);
 }
 
-.empty-eyebrow {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--bronze-dark);
-  margin-bottom: 0.5rem;
-}
-
 .empty-title {
   font-family: var(--font-serif);
-  font-size: 1.55rem;
+  font-size: 1.6rem;
   font-weight: 400;
   color: var(--charcoal);
 }
 
 .empty-desc {
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 400;
   color: var(--muted);
   max-width: 30rem;
-  margin: 0.6rem auto 0;
+  margin: 0.65rem auto 1.45rem;
 }
 
-#filterEmptyState .empty-desc {
-  margin-bottom: 1.4rem;
-}
-
+.btn-empty-cta,
 .btn-reset-inline {
   width: auto;
-  padding-inline: 1.4rem;
+  padding-inline: 1.5rem;
 }
 
 /* =========================================================================
-   RESPONSIVE BREAKPOINTS
+   RESPONSIVE BREAKPOINTS (Change 08)
 ========================================================================= */
 @media (min-width: 640px) {
   .header-container {
@@ -981,6 +1021,32 @@ html[data-theme="dark"] .empty-portfolio-box {
 
   .main-container {
     padding: 2.5rem 1.75rem 6rem;
+  }
+
+  .toolbar-top-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .toolbar-controls-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .search-field-wrap {
+    flex: 1 1 20rem;
+  }
+
+  .filter-select-group {
+    flex-wrap: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .toolbar-select {
+    flex: 0 0 auto;
+    min-width: 10.5rem;
   }
 
   .projects-grid {
@@ -1003,16 +1069,6 @@ html[data-theme="dark"] .empty-portfolio-box {
     display: inline-block;
   }
 
-  .portfolio-toolbar {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .search-field-wrap {
-    width: 17.5rem;
-    flex: 0 0 auto;
-  }
 }
 
 @media (min-width: 1120px) {

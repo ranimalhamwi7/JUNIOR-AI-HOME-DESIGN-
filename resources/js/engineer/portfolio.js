@@ -2,6 +2,124 @@ document.addEventListener('DOMContentLoaded', () => {
     const app = document.getElementById('engineerPortfolioApp');
     if (!app) return;
 
+    const LANG_STORAGE_KEY = 'archora_lang';
+
+    const I18N = {
+        en: {
+            'epf.pageTitle': 'My Portfolio — ARCHORA',
+            'brand.name': 'ARCHORA',
+            'brand.subtitle': 'Engineer workspace',
+            'nav.ariaLabel': 'Engineer workspace navigation',
+            'nav.dashboard': 'Dashboard',
+            'nav.profile': 'My Profile',
+            'nav.portfolio': 'Portfolio',
+            'nav.managePortfolio': 'Manage Portfolio',
+            'nav.messages': 'Messages',
+            'lang.ariaLabel': 'Language switcher',
+            'role.engineer': 'Engineer',
+            'controls.signOut': 'Sign Out',
+            'controls.menuToggle': 'Toggle navigation',
+            'epf.breadcrumb': 'Workspace / Engineer Portfolio',
+            'epf.title': 'My Portfolio',
+            'epf.subtitle': 'A curated showcase of your architectural work and professional design expertise.',
+            'epf.loading': 'Loading portfolio...',
+            'epf.loadError': 'Unable to load portfolio data.',
+            'epf.signInAgain': 'Sign in again',
+            'common.retry': 'Retry',
+            'epf.heroAriaLabel': 'Portfolio summary',
+            'epf.eyebrow': 'ARCHORA ENGINEER PORTFOLIO',
+            'epf.summaryEyebrow': 'PROFILE SUMMARY',
+            'epf.overviewTitle': 'Professional Overview',
+            'epf.specialization': 'Specialization',
+            'epf.experience': 'Years of Experience',
+            'epf.description': 'Portfolio Description',
+            'epf.galleryEyebrow': 'CURATED WORKS',
+            'epf.galleryTitle': 'Portfolio Gallery',
+            'epf.gallerySub': 'Explore your uploaded architectural work.',
+            'epf.emptyTitle': 'No portfolio images yet',
+            'epf.emptySub': 'Your architectural work will appear here once images are added to your portfolio.',
+            'epf.previewTitle': 'Portfolio Image Preview',
+            'epf.close': 'Close',
+            'epf.previewAlt': 'Portfolio image preview',
+            'defaultHeroMeta': 'ARCHORA Engineer',
+            'noDesc': 'No portfolio description provided yet.',
+            'previewAria': (idx) => `Preview portfolio image ${idx}`,
+            'portfolioAlt': (name, idx) => `${name} portfolio work ${idx}`,
+            'expMeta': (n) => `${n} ${Number(n) === 1 ? 'year' : 'years'} of experience`,
+            'expValue': (n) => `${n} ${Number(n) === 1 ? 'year' : 'years'}`,
+            'err401': 'Your session has expired. Please sign in again to view your portfolio.',
+            'err403': 'You are not authorized to access the Engineer Portfolio.',
+            'err404': 'Engineer profile was not found.',
+            'errServer': 'Unable to load your portfolio right now. Please try again.',
+            'errFormat': 'Unexpected response format from server.',
+            'errNetwork': 'Network error while loading your portfolio. Please check your connection and retry.',
+        },
+        ar: {
+            'epf.pageTitle': 'معرض أعمالي — أركورا',
+            'brand.name': 'أركورا',
+            'brand.subtitle': 'مساحة عمل المهندس',
+            'nav.ariaLabel': 'تنقل مساحة عمل المهندس',
+            'nav.dashboard': 'لوحة التحكم',
+            'nav.profile': 'ملفي الشخصي',
+            'nav.portfolio': 'معرض الأعمال',
+            'nav.managePortfolio': 'إدارة المعرض',
+            'nav.messages': 'الرسائل',
+            'lang.ariaLabel': 'مبدل اللغة',
+            'role.engineer': 'مهندس',
+            'controls.signOut': 'تسجيل الخروج',
+            'controls.menuToggle': 'تبديل القائمة',
+            'epf.breadcrumb': 'مساحة العمل / معرض المهندس',
+            'epf.title': 'معرض أعمالي',
+            'epf.subtitle': 'عرض منسق لأعمالك المعمارية وخبراتك التصميمية المهنية.',
+            'epf.loading': 'جاري تحميل المعرض...',
+            'epf.loadError': 'تعذر تحميل بيانات المعرض.',
+            'epf.signInAgain': 'تسجيل الدخول مرة أخرى',
+            'common.retry': 'إعادة المحاولة',
+            'epf.heroAriaLabel': 'ملخص المعرض',
+            'epf.eyebrow': 'معرض أعمال مهندس أركورا',
+            'epf.summaryEyebrow': 'ملخص الملف',
+            'epf.overviewTitle': 'نظرة عامة مهنية',
+            'epf.specialization': 'التخصص',
+            'epf.experience': 'سنوات الخبرة',
+            'epf.description': 'وصف المعرض',
+            'epf.galleryEyebrow': 'أعمال مختارة',
+            'epf.galleryTitle': 'معرض الصور',
+            'epf.gallerySub': 'استعرض أعمالك المعمارية المرفوعة.',
+            'epf.emptyTitle': 'لا توجد صور في المعرض بعد',
+            'epf.emptySub': 'ستظهر أعمالك المعمارية هنا بمجرد إضافة صور إلى معرضك.',
+            'epf.previewTitle': 'معاينة صورة المعرض',
+            'epf.close': 'إغلاق',
+            'epf.previewAlt': 'معاينة صورة المعرض',
+            'defaultHeroMeta': 'مهندس أركورا',
+            'noDesc': 'لم يتم تقديم وصف للمعرض بعد.',
+            'previewAria': (idx) => `معاينة صورة المعرض ${idx}`,
+            'portfolioAlt': (name, idx) => `عمل ${name} في المعرض ${idx}`,
+            'expMeta': (n) => `${n} سنوات خبرة`,
+            'expValue': (n) => `${n} سنوات`,
+            'err401': 'انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى لعرض معرضك.',
+            'err403': 'غير مصرح لك بالوصول إلى معرض المهندس.',
+            'err404': 'لم يتم العثور على ملف المهندس.',
+            'errServer': 'تعذر تحميل معرضك حالياً. يرجى المحاولة مرة أخرى.',
+            'errFormat': 'تنسيق استجابة غير متوقع من الخادم.',
+            'errNetwork': 'خطأ في الشبكة أثناء تحميل المعرض. تحقق من الاتصال وأعد المحاولة.',
+        },
+    };
+
+    const getSavedLang = () => {
+        try {
+            const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+            if (saved === 'ar' || saved === 'en') return saved;
+        } catch (_) {}
+        return (document.documentElement.getAttribute('lang') || 'en').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+    };
+
+    let currentLang = getSavedLang();
+    let lastEngineer = null;
+    let lastErrorStatus = null;
+    let lastErrorKey = null;
+
+    const t = () => I18N[currentLang] || I18N.en;
+
     const profileEndpoint = app.dataset.profileEndpoint;
     const logoutEndpoint = app.dataset.logoutEndpoint;
     const loginUrl = app.dataset.loginUrl || '/login';
@@ -98,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!previewModal || !previewImg) return;
         lastTriggerEl = triggerEl || document.activeElement;
         previewImg.src = src;
-        previewImg.alt = alt || 'Portfolio image preview';
+        previewImg.alt = alt || t()['epf.previewAlt'];
         previewModal.hidden = false;
         previewCloseBtn?.focus();
     };
@@ -125,6 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const renderGallery = (images, engineerName) => {
         if (!galleryGrid || !galleryEmpty) return;
+        const dict = t();
         const list = Array.isArray(images)
             ? images.map((item) => (typeof item === 'string' ? item.trim() : '')).filter(Boolean)
             : [];
@@ -143,11 +262,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'epf-gallery-item';
-            btn.setAttribute('aria-label', `Preview portfolio image ${idx + 1}`);
+            btn.setAttribute('aria-label', dict.previewAria(idx + 1));
 
             const img = document.createElement('img');
             img.src = url;
-            img.alt = `${engineerName || 'Engineer'} portfolio work ${idx + 1}`;
+            img.alt = dict.portfolioAlt(engineerName || 'Engineer', idx + 1);
             img.loading = 'lazy';
 
             img.addEventListener('load', () => {
@@ -173,6 +292,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const renderPortfolio = (engineer) => {
+        lastEngineer = engineer;
+        const dict = t();
         const user = engineer?.user || {};
         const name = user.name || 'Engineer';
         const specialization = (engineer?.specialization || '').trim();
@@ -180,7 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const description = (engineer?.portfolio_description || '').trim();
 
         if (sidebarName) sidebarName.textContent = name;
-        if (sidebarSpec) sidebarSpec.textContent = specialization || 'Engineer';
+        if (sidebarSpec) sidebarSpec.textContent = specialization || dict['role.engineer'];
         renderAvatar(sidebarAvatar, name, user.profile_photo_path);
 
         if (heroName) heroName.textContent = name;
@@ -189,15 +310,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const metaParts = [];
         if (specialization) metaParts.push(specialization);
         if (expYears !== null && expYears !== undefined && expYears !== '') {
-            metaParts.push(`${expYears} ${Number(expYears) === 1 ? 'year' : 'years'} of experience`);
+            metaParts.push(dict.expMeta(expYears));
         }
-        if (heroMeta) heroMeta.textContent = metaParts.join(' • ') || 'ARCHORA Engineer';
+        if (heroMeta) heroMeta.textContent = metaParts.join(' • ') || dict.defaultHeroMeta;
 
         if (specializationEl) specializationEl.textContent = specialization || '—';
         if (experienceEl) {
             experienceEl.textContent =
                 expYears !== null && expYears !== undefined && expYears !== ''
-                    ? `${expYears} ${Number(expYears) === 1 ? 'year' : 'years'}`
+                    ? dict.expValue(expYears)
                     : '—';
         }
 
@@ -206,7 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 descriptionEl.textContent = description;
                 descriptionEl.classList.remove('is-empty');
             } else {
-                descriptionEl.textContent = 'No portfolio description provided yet.';
+                descriptionEl.textContent = dict.noDesc;
                 descriptionEl.classList.add('is-empty');
             }
         }
@@ -214,16 +335,69 @@ document.addEventListener('DOMContentLoaded', () => {
         renderGallery(engineer?.portfolio_images, name);
     };
 
-    const showError = (status, message) => {
+    const applyStaticLang = (lang) => {
+        currentLang = lang === 'ar' ? 'ar' : 'en';
+        const dict = t();
+
+        document.documentElement.setAttribute('lang', currentLang);
+        document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+
+        try {
+            window.localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+        } catch (_) {}
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+            const key = el.getAttribute('data-i18n');
+            if (key && typeof dict[key] === 'string') {
+                el.textContent = dict[key];
+            }
+        });
+
+        document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-aria-label');
+            if (key && typeof dict[key] === 'string') {
+                el.setAttribute('aria-label', dict[key]);
+            }
+        });
+
+        document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+            const key = el.getAttribute('data-i18n-alt');
+            if (key && typeof dict[key] === 'string') {
+                el.setAttribute('alt', dict[key]);
+            }
+        });
+
+        document.querySelectorAll('[data-eng-lang]').forEach((btn) => {
+            const active = btn.getAttribute('data-eng-lang') === currentLang;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        if (lastErrorKey && loadError && !loadError.hidden) {
+            showError(lastErrorStatus, lastErrorKey);
+        }
+
+        if (lastEngineer) {
+            renderPortfolio(lastEngineer);
+        }
+    };
+
+    const showError = (status, messageKey) => {
+        const dict = t();
+        lastErrorStatus = status;
+        lastErrorKey = messageKey;
         if (loadingState) loadingState.hidden = true;
         if (workspace) workspace.hidden = true;
         if (loadError) loadError.hidden = false;
-        if (loadErrorText) loadErrorText.textContent = message;
+        if (loadErrorText) loadErrorText.textContent = dict[messageKey] || dict['epf.loadError'];
         if (loginLink) loginLink.hidden = status !== 401;
     };
 
     const loadPortfolio = async () => {
         if (!profileEndpoint) return;
+
+        lastErrorStatus = null;
+        lastErrorKey = null;
 
         if (loadingState) loadingState.hidden = false;
         if (loadError) loadError.hidden = true;
@@ -240,25 +414,25 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (response.status === 401) {
-                showError(401, 'Your session has expired. Please sign in again to view your portfolio.');
+                showError(401, 'err401');
                 return;
             }
             if (response.status === 403) {
-                showError(403, 'You are not authorized to access the Engineer Portfolio.');
+                showError(403, 'err403');
                 return;
             }
             if (response.status === 404) {
-                showError(404, 'Engineer profile was not found.');
+                showError(404, 'err404');
                 return;
             }
             if (!response.ok) {
-                showError(response.status, 'Unable to load your portfolio right now. Please try again.');
+                showError(response.status, 'errServer');
                 return;
             }
 
             const data = await response.json();
             if (!data?.engineer) {
-                showError(500, 'Unexpected response format from server.');
+                showError(500, 'errFormat');
                 return;
             }
 
@@ -267,10 +441,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (loadingState) loadingState.hidden = true;
             if (loadError) loadError.hidden = true;
             if (workspace) workspace.hidden = false;
-        } catch (err) {
-            showError(0, 'Network error while loading your portfolio. Please check your connection and retry.');
+        } catch (_err) {
+            showError(0, 'errNetwork');
         }
     };
+
+    document.querySelectorAll('[data-eng-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            applyStaticLang(btn.getAttribute('data-eng-lang'));
+        });
+    });
 
     retryBtn?.addEventListener('click', loadPortfolio);
 
@@ -290,5 +470,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    applyStaticLang(currentLang);
     loadPortfolio();
 });

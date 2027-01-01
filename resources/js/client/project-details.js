@@ -1,8 +1,8 @@
 /* ==========================================================================
    ARCHORA — Project Details Client Script
    Handles Theme Toggle (with Moon/Sun icons), EN | عربي Switch,
-   Mobile Menu Drawer, Vision Generation Button State, and
-   On-Demand Backend Recommendations (Products, Companies, Engineers)
+   Mobile Menu Drawer, Accessible Image Preview Modal, Vision Generation
+   Button State, and On-Demand Backend Recommendations
    ========================================================================== */
 
 (function () {
@@ -49,7 +49,7 @@
             'controls.darkMode': 'Dark',
             'controls.lightMode': 'Light',
             'page.titlePrefix': 'Project Details',
-            'page.subtitle': 'Architectural specifications, rooms breakdown, vision generation, and tailored studio, product, and engineering recommendations.',
+            'page.subtitle': 'Explore your project details, design vision, and recommendations.',
             'sec01.title': 'PROJECT OVERVIEW',
             'sec01.projectId': 'Project ID',
             'sec01.status': 'Status',
@@ -121,7 +121,7 @@
             'controls.darkMode': 'داكن',
             'controls.lightMode': 'فاتح',
             'page.titlePrefix': 'تفاصيل المشروع',
-            'page.subtitle': 'المواصفات المعمارية، تفصيل الغرف، توليد الرؤية، وترشيحات المنتجات والشركات والمهندسين الملائمة لمشروعك.',
+            'page.subtitle': 'استكشف تفاصيل مشروعك ورؤية التصميم والترشيحات الموصى بها.',
             'sec01.title': 'نظرة عامة على المشروع',
             'sec01.projectId': 'رقم المشروع',
             'sec01.status': 'الحالة',
@@ -207,19 +207,6 @@
             .replace(/'/g, '&#39;');
     }
 
-    function isSafeUrl(url) {
-        if (!url || typeof url !== 'string') return false;
-        const trimmed = url.trim();
-        if (!trimmed) return false;
-        if (trimmed.startsWith('/')) return true;
-        try {
-            const parsed = new URL(trimmed, window.location.origin);
-            return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-        } catch (_e) {
-            return false;
-        }
-    }
-
     function resolveProjectId(sectionEl) {
         const fromSection = sectionEl ? sectionEl.getAttribute('data-project-id') : '';
         if (fromSection && fromSection.trim() !== '') {
@@ -289,7 +276,7 @@
     }
 
     /* ----------------------------------------------------------------------
-       Theme Management (Light / Dark with Moon & Sun Icons)
+       Theme Management
        ---------------------------------------------------------------------- */
     function applyTheme(theme) {
         const normalized = theme === 'dark' ? 'dark' : 'light';
@@ -330,7 +317,7 @@
     }
 
     /* ----------------------------------------------------------------------
-       Language & RTL Switch (EN | عربي)
+       Language & RTL Switch
        ---------------------------------------------------------------------- */
     function rerenderLoadedRecommendations() {
         Object.keys(RECOMMENDATION_CONFIG).forEach((type) => {
@@ -426,6 +413,86 @@
     }
 
     /* ----------------------------------------------------------------------
+       Accessible Image Preview Modal (Changes 04 & 09)
+       ---------------------------------------------------------------------- */
+    function initImagePreviewModal() {
+        const modal = document.getElementById('imagePreviewModal');
+        const modalImg = document.getElementById('imagePreviewImg');
+        const modalCaption = document.getElementById('imagePreviewCaption');
+        const closeBtn = document.getElementById('imagePreviewCloseBtn');
+
+        if (!modal || !modalImg || !closeBtn) return;
+
+        let lastTriggerEl = null;
+
+        function openModal(src, alt, triggerEl) {
+            if (!src) return;
+            lastTriggerEl = triggerEl || null;
+            modalImg.src = src;
+            modalImg.alt = alt || 'Preview image';
+            if (modalCaption) {
+                modalCaption.textContent = alt || '';
+            }
+            modal.hidden = false;
+            document.body.style.overflow = 'hidden';
+            closeBtn.focus();
+        }
+
+        function closeModal() {
+            if (modal.hidden) return;
+            modal.hidden = true;
+            modalImg.src = '';
+            modalImg.alt = '';
+            if (modalCaption) modalCaption.textContent = '';
+            document.body.style.overflow = '';
+            if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+                lastTriggerEl.focus();
+            }
+            lastTriggerEl = null;
+        }
+
+        document.addEventListener('click', (event) => {
+            const trigger = event.target.closest('[data-preview-src]');
+            if (!trigger) return;
+            const src = trigger.getAttribute('data-preview-src');
+            const alt = trigger.getAttribute('data-preview-alt') || '';
+            openModal(src, alt, trigger);
+        });
+
+        closeBtn.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.hidden) {
+                closeModal();
+            }
+        });
+
+        document.querySelectorAll('.property-photo-img, .vision-room-image').forEach((img) => {
+            const handleBroken = () => {
+                const trigger = img.closest('[data-preview-src]');
+                if (trigger) {
+                    trigger.removeAttribute('data-preview-src');
+                    trigger.style.cursor = 'default';
+                }
+                const frame = img.parentElement;
+                if (frame) {
+                    frame.style.opacity = '0.45';
+                }
+            };
+            img.addEventListener('error', handleBroken, { once: true });
+            if (img.complete && img.naturalWidth === 0) {
+                handleBroken();
+            }
+        });
+    }
+
+    /* ----------------------------------------------------------------------
        Generate Vision Button State (Untouched Workflow)
        ---------------------------------------------------------------------- */
     function initGenerateDesignForm() {
@@ -434,7 +501,9 @@
         if (!form || !btn) return;
 
         form.addEventListener('submit', () => {
+            if (btn.disabled) return;
             btn.disabled = true;
+            btn.setAttribute('aria-busy', 'true');
         });
     }
 
@@ -635,9 +704,11 @@
             return renderEngineerCard(item, dict);
         }).join('');
 
+        const singleClass = type === 'engineers' && list.length === 1 ? 'recommendations-grid--single' : '';
+
         container.setAttribute('data-recommendation-state', 'loaded');
         container.innerHTML = `
-            <div class="recommendations-grid ${escapeHtml(cfg.gridModifierClass)}">
+            <div class="recommendations-grid ${escapeHtml(cfg.gridModifierClass)} ${singleClass}">
                 ${cardsHtml}
             </div>
         `;
@@ -700,18 +771,6 @@
         }
     }
 
-    function loadRecommendedProducts() {
-        return loadRecommendationByType('products');
-    }
-
-    function loadRecommendedCompanies() {
-        return loadRecommendationByType('companies');
-    }
-
-    function loadRecommendedEngineers() {
-        return loadRecommendationByType('engineers');
-    }
-
     function initRecommendationsIntegration() {
         Object.entries(RECOMMENDATION_CONFIG).forEach(([type, cfg]) => {
             const btn = document.getElementById(cfg.buttonId);
@@ -737,6 +796,7 @@
         initTheme();
         initLanguage();
         initMobileMenu();
+        initImagePreviewModal();
         initGenerateDesignForm();
         initRecommendationsIntegration();
     });
