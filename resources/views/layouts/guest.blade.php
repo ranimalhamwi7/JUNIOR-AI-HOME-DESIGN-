@@ -157,32 +157,28 @@
                 <nav aria-label="Primary Navigation" data-i18n-attr="aria-label:guest.nav.primary" class="archora-desktop-nav items-center gap-5 whitespace-nowrap xl:gap-8">
                     <a
                         href="{{ route('home') }}"
-                        class="relative py-1 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('home') || request()->is('/') ? 'text-[#B28C67]' : 'text-[#2D2A26]/80 hover:text-[#2D2A26]' }}"
+                        data-guest-nav-link="home"
+                        class="guest-nav-link relative py-1 text-sm font-medium tracking-wide transition-colors duration-200"
                     >
                         <span data-i18n="guest.nav.home">Home</span>
-                        @if(request()->routeIs('home') || request()->is('/'))
-                            <span class="absolute inset-x-0 -bottom-1 h-[1.5px] bg-[#B28C67]"></span>
-                        @endif
                     </a>
 
                     <a
                         href="{{ Route::has('services.index') ? route('services.index') : url('/#services') }}"
-                        class="relative py-1 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('services.*') ? 'text-[#B28C67]' : 'text-[#2D2A26]/80 hover:text-[#2D2A26]' }}"
+                        data-guest-nav-link="services"
+                        data-route-active="{{ request()->routeIs('services.*') ? 'true' : 'false' }}"
+                        class="guest-nav-link relative py-1 text-sm font-medium tracking-wide transition-colors duration-200"
                     >
                         <span data-i18n="guest.nav.services">Services</span>
-                        @if(request()->routeIs('services.*'))
-                            <span class="absolute inset-x-0 -bottom-1 h-[1.5px] bg-[#B28C67]"></span>
-                        @endif
                     </a>
 
                     <a
                         href="{{ Route::has('projects.index') ? route('projects.index') : url('/#projects') }}"
-                        class="relative py-1 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('projects.*') ? 'text-[#B28C67]' : 'text-[#2D2A26]/80 hover:text-[#2D2A26]' }}"
+                        data-guest-nav-link="projects"
+                        data-route-active="{{ request()->routeIs('projects.*') ? 'true' : 'false' }}"
+                        class="guest-nav-link relative py-1 text-sm font-medium tracking-wide transition-colors duration-200"
                     >
                         <span data-i18n="guest.nav.projects">Projects</span>
-                        @if(request()->routeIs('projects.*'))
-                            <span class="absolute inset-x-0 -bottom-1 h-[1.5px] bg-[#B28C67]"></span>
-                        @endif
                     </a>
 
                 </nav>
@@ -194,7 +190,7 @@
                             <div class="flex items-center gap-2">
                                 <a
                                     href="{{ $dashboardUrl }}"
-                                    class="inline-flex h-10 items-center justify-center rounded-xl bg-[#2D2A26] px-4 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-sm transition-all duration-200 hover:bg-[#B28C67]"
+                                    class="archora-header-action inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium tracking-wide shadow-sm transition-all duration-200"
                                 >
                                     <span data-i18n="guest.nav.dashboard">Dashboard</span>
                                 </a>
@@ -212,13 +208,13 @@
                             <div class="flex items-center gap-2">
                                 <a
                                     href="{{ Route::has('login') ? route('login') : url('/login') }}"
-                                    class="inline-flex h-10 items-center justify-center rounded-xl px-3 text-sm font-medium tracking-wide transition-colors duration-200 {{ request()->routeIs('login') ? 'text-[#B28C67]' : 'text-[#2D2A26]/85 hover:text-[#2D2A26]' }}"
+                                    class="archora-header-action inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium tracking-wide transition-all duration-200"
                                 >
                                     <span data-i18n="guest.nav.login">Login</span>
                                 </a>
                                 <a
                                     href="{{ Route::has('register') ? route('register') : url('/register') }}"
-                                    class="inline-flex h-10 items-center justify-center rounded-xl border px-4 text-sm font-medium tracking-wide text-[#F8F6F2] shadow-[0_6px_18px_rgba(45,42,38,0.10)] transition-all duration-200 {{ request()->routeIs('register') ? 'border-[#B28C67] bg-[#B28C67]' : 'border-[#2D2A26] bg-[#2D2A26] hover:border-[#B28C67] hover:bg-[#B28C67]' }}"
+                                    class="archora-header-action inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-medium tracking-wide shadow-[0_6px_18px_rgba(45,42,38,0.10)] transition-all duration-200"
                                 >
                                     <span data-i18n="guest.nav.register">Register</span>
                                 </a>

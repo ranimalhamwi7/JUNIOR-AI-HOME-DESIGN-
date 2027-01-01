@@ -13,7 +13,7 @@
                 <div class="space-y-5">
                     <div class="inline-flex items-center gap-2 rounded-full border border-[#D8CEC0] bg-[#F8F6F2] px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#2D2A26]/75">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#B28C67]"></span>
-                        <span data-i18n="guest.register.eyebrow">New Client Workspace</span>
+                        <span data-i18n="guest.register.eyebrow">Client Account</span>
                     </div>
 
                     <h1 class="font-serif-editorial text-3xl sm:text-4xl font-normal leading-[1.15] text-[#2D2A26]">
@@ -54,7 +54,7 @@
                         <span data-i18n="guest.register.formTitle">Create Your Account</span>
                     </h2>
                     <p class="mt-1.5 text-sm text-[#2D2A26]/70">
-                        <span data-i18n="guest.register.formDescription">Fill in your details below. Phone numbers must start with</span> <span class="font-medium text-[#2D2A26]">09</span> <span data-i18n="guest.register.phoneDigits">(10 digits).</span>
+                        <span data-i18n="guest.register.formDescription">Fill in your details below.</span>
                     </p>
                 </div>
 
@@ -74,9 +74,11 @@
                         role="status"
                         class="mb-6 rounded-xl border border-[#B28C67]/60 bg-[#E9E1D6]/75 px-4 py-3.5 text-sm text-[#2D2A26]"
                     >
-                        <p class="font-medium" x-text="successMessage"></p>
-                        <p class="mt-1 text-xs text-[#2D2A26]/75" x-show="registeredUser">
-                            <span data-i18n="guest.register.welcome">Welcome,</span> <span class="font-medium" dir="auto" x-text="registeredUser?.name"></span><span data-i18n="guest.register.sessionActive">. Your account is ready.</span>
+                        <p class="flex items-center gap-2 font-medium">
+                            <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[#B28C67]" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 10.5l3.5 3.5L16 6" />
+                            </svg>
+                            <span data-i18n="guest.feedback.registrationSuccess">Account created successfully</span>
                         </p>
                     </div>
                 </template>
@@ -97,7 +99,6 @@
                                 maxlength="255"
                                 required
                                 x-model.trim="form.name"
-                                placeholder="e.g. Rojeena Bouzo" data-i18n-attr="placeholder:guest.register.namePlaceholder"
                                 :class="fieldErrors.name ? 'border-red-400 focus:border-red-500' : 'border-[#D8CEC0] focus:border-[#B28C67]'"
                                 class="archora-auth-input mt-2 block w-full rounded-xl border bg-[#F8F6F2] px-4 py-3 text-sm text-[#2D2A26] placeholder-[#2D2A26]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B28C67]/20"
                             >
@@ -147,6 +148,7 @@
                                 class="archora-auth-input mt-2 block w-full rounded-xl border bg-[#F8F6F2] px-4 py-3 text-sm text-[#2D2A26] placeholder-[#2D2A26]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B28C67]/20"
                             >
                             <p x-show="fieldErrors.phone" x-text="fieldErrors.phone?.[0]" class="mt-1.5 text-xs text-red-700"></p>
+                            <p class="mt-1.5 text-xs text-[#2D2A26]/60" data-i18n="guest.register.phoneHelper">Starts with 09 (10 digits)</p>
                         </div>
 
                         {{-- City (Optional) --}}
@@ -188,9 +190,10 @@
                             >
                             <datalist id="archora-styles">
                                 <option value="Modern" label="Modern" data-i18n-attr="label:guest.register.style.modern"></option>
+                                <option value="Luxury" label="Luxury" data-i18n-attr="label:guest.register.style.luxury"></option>
+                                <option value="Minimal" label="Minimal" data-i18n-attr="label:guest.register.style.minimal"></option>
                                 <option value="Classic" label="Classic" data-i18n-attr="label:guest.register.style.classic"></option>
-                                <option value="Minimalist" label="Minimalist" data-i18n-attr="label:guest.register.style.minimalist"></option>
-                                <option value="Warm Contemporary" label="Warm Contemporary" data-i18n-attr="label:guest.register.style.warmContemporary"></option>
+                                <option value="Contemporary" label="Contemporary" data-i18n-attr="label:guest.register.style.contemporary"></option>
                             </datalist>
                             <p x-show="fieldErrors.preferred_style" x-text="fieldErrors.preferred_style?.[0]" class="mt-1.5 text-xs text-red-700"></p>
                         </div>
@@ -213,15 +216,24 @@
                                     x-model="form.password"
                                     placeholder="At least 8 characters" data-i18n-attr="placeholder:guest.register.passwordPlaceholder"
                                     :class="fieldErrors.password ? 'border-red-400 focus:border-red-500' : 'border-[#D8CEC0] focus:border-[#B28C67]'"
-                                    class="archora-auth-input block w-full rounded-xl border bg-[#F8F6F2] px-4 py-3 pr-12 text-sm text-[#2D2A26] placeholder-[#2D2A26]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B28C67]/20"
+                                    class="archora-auth-input archora-password-placeholder block w-full rounded-xl border bg-[#F8F6F2] px-4 py-3 pr-12 text-sm text-[#2D2A26] placeholder-[#2D2A26]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B28C67]/20"
                                 >
                                 <button
                                     type="button"
                                     @click="showPassword = !showPassword"
                                     :aria-label="showPassword ? window.archoraTranslate('guest.auth.hidePassword') : window.archoraTranslate('guest.auth.showPassword')"
-                                    class="absolute inset-y-0 right-0 flex items-center px-3.5 text-xs font-medium text-[#2D2A26]/65 transition-colors hover:text-[#2D2A26]"
+                                    class="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#2D2A26]/60 transition-colors hover:text-[#B28C67] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
                                 >
-                                    <span x-text="window.archoraTranslate(showPassword ? 'guest.auth.hide' : 'guest.auth.show')"></span>
+                                    <svg x-show="showPassword" aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 3l18 18" />
+                                        <path d="M10.6 10.7a2 2 0 002.7 2.7" />
+                                        <path d="M9.9 4.2A11.2 11.2 0 0112 4c5.5 0 9 6 9 6a16 16 0 01-2.1 2.8" />
+                                        <path d="M6.6 6.6C4.3 8.2 3 10 3 10s3.5 6 9 6a9.7 9.7 0 004-.8" />
+                                    </svg>
+                                    <svg x-show="!showPassword" aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
+                                        <circle cx="12" cy="12" r="2.5" />
+                                    </svg>
                                 </button>
                             </div>
                             <p x-show="fieldErrors.password" x-text="fieldErrors.password?.[0]" class="mt-1.5 text-xs text-red-700"></p>
@@ -242,7 +254,7 @@
                                 x-model="form.password_confirmation"
                                 placeholder="Re-enter your password" data-i18n-attr="placeholder:guest.register.confirmPasswordPlaceholder"
                                 :class="fieldErrors.password_confirmation ? 'border-red-400 focus:border-red-500' : 'border-[#D8CEC0] focus:border-[#B28C67]'"
-                                class="archora-auth-input mt-2 block w-full rounded-xl border bg-[#F8F6F2] px-4 py-3 text-sm text-[#2D2A26] placeholder-[#2D2A26]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B28C67]/20"
+                                class="archora-auth-input archora-password-placeholder mt-2 block w-full rounded-xl border bg-[#F8F6F2] px-4 py-3 text-sm text-[#2D2A26] placeholder-[#2D2A26]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#B28C67]/20"
                             >
                             <p x-show="fieldErrors.password_confirmation" x-text="fieldErrors.password_confirmation?.[0]" class="mt-1.5 text-xs text-red-700"></p>
                         </div>
@@ -280,6 +292,11 @@
 
 @push('head')
 <style>
+    html[lang^="ar"] .archora-password-placeholder::placeholder {
+        direction: rtl;
+        unicode-bidi: plaintext;
+        text-align: right;
+    }
     .archora-auth-input:autofill,
     .archora-auth-input:-webkit-autofill,
     .archora-auth-input:-webkit-autofill:hover,

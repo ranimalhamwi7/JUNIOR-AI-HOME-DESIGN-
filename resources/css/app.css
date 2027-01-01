@@ -28,7 +28,18 @@
     font-weight: 600;
     color: #2D2A26;
     cursor: pointer;
-    transition: color 150ms ease, background-color 150ms ease;
+    transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.lang-btn:hover,
+.lang-btn.is-active:hover,
+.lang-btn:active {
+    background: #B28C67;
+    color: #F8F6F2;
+}
+
+.lang-btn:active {
+    transform: translateY(1px);
 }
 
 @media (min-width: 480px) {
@@ -41,6 +52,54 @@
 .lang-btn.is-active {
     background: #2D2A26;
     color: #F8F6F2;
+}
+
+.archora-header-action {
+    border: 1px solid #2D2A26;
+    background: #2D2A26;
+    color: #F8F6F2;
+}
+
+.archora-header-action:hover,
+.archora-header-action:active {
+    border-color: #B28C67;
+    background: #B28C67;
+    color: #F8F6F2;
+}
+
+.archora-header-action:active {
+    transform: translateY(1px);
+}
+
+.guest-nav-link {
+    color: rgb(45 42 38 / 80%);
+}
+
+.guest-nav-link::after {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    bottom: -0.3125rem;
+    height: 2px;
+    background: #B28C67;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.guest-nav-link:hover,
+.guest-nav-link.is-active {
+    color: #B28C67;
+}
+
+.guest-nav-link.is-active::after {
+    transform: scaleX(1);
+}
+
+#services,
+#projects {
+    scroll-margin-top: 5rem;
 }
 
 .lang-btn:focus-visible {

@@ -116,7 +116,7 @@ const guestTranslations = {
         'guest.landing.cta.createBrief': 'Create Project Brief',
         'guest.landing.cta.myProjects': 'My Projects',
         'guest.landing.cta.howItWorks': 'How ARCHORA Works',
-        'guest.login.eyebrow': 'Client & Professional Access',
+        'guest.login.eyebrow': 'Account Access',
         'guest.login.heroTitle': 'Welcome Back to',
         'guest.login.heroDescription': 'Access your renovation briefs, spatial design directions, cost estimates, contractor offers, and engineering consultations in one structured workspace.',
         'guest.login.benefit1': 'Continue planning rooms, budgets, and property specifications seamlessly.',
@@ -124,22 +124,14 @@ const guestTranslations = {
         'guest.login.formEyebrow': 'Account Sign In',
         'guest.login.formTitle': 'Sign In to Your Account',
         'guest.login.formDescription': 'Enter your email address and password to continue.',
-        'guest.login.signedInAs': 'Signed in as',
-        'guest.auth.role.client': 'Client',
-        'guest.auth.role.engineer': 'Engineer',
-        'guest.auth.role.company': 'Company',
-        'guest.auth.role.admin': 'Administrator',
         'guest.auth.email': 'Email Address',
         'guest.auth.password': 'Password',
         'guest.login.passwordPlaceholder': 'Enter your password',
         'guest.login.emailPlaceholder': 'name@example.com',
         'guest.auth.hidePassword': 'Hide password',
         'guest.auth.showPassword': 'Show password',
-        'guest.auth.hide': 'Hide',
-        'guest.auth.show': 'Show',
         'guest.login.submit': 'Sign In',
         'guest.login.submitting': 'Signing In...',
-        'guest.login.securityNote': 'Your account is protected.',
         'guest.login.registerLink': 'New to ARCHORA? Create an Account',
         'guest.feedback.emailRequired': 'Email address is required.',
         'guest.feedback.emailInvalid': 'Please enter a valid email address.',
@@ -148,7 +140,7 @@ const guestTranslations = {
         'guest.feedback.invalidCredentials': 'The email address or password is incorrect.',
         'guest.feedback.loginFailed': 'Sign in could not be completed. Please try again.',
         'guest.feedback.incompleteLogin': 'The server returned an incomplete sign-in response. Please try again.',
-        'guest.feedback.loginSuccess': 'Login successful.',
+        'guest.feedback.loginSuccess': 'Signed in successfully',
         'guest.feedback.loginConnection': 'Sign in could not be completed. Check your connection and try again.',
         'guest.feedback.nameRequired': 'Name is required.',
         'guest.feedback.nameTooLong': 'Name cannot exceed 255 characters.',
@@ -164,32 +156,30 @@ const guestTranslations = {
         'guest.feedback.checkRegisterFields': 'Please review the highlighted registration fields.',
         'guest.feedback.registrationFailed': 'Unable to complete registration. Please try again.',
         'guest.feedback.incompleteRegistration': 'The server returned an incomplete registration response. Please try again.',
-        'guest.feedback.registrationSuccess': 'Account created successfully.',
+        'guest.feedback.registrationSuccess': 'Account created successfully',
         'guest.feedback.registrationConnection': 'Registration could not be completed. Check your connection and try again.',
-        'guest.register.eyebrow': 'New Client Workspace',
+        'guest.register.eyebrow': 'Client Account',
         'guest.register.heroTitle': 'Begin Your Home Vision with',
         'guest.register.heroDescription': 'Create your account to structure home renovation details, explore design styles, estimate costs, and compare offers from verified companies.',
         'guest.register.benefit1': 'Set your city and preferred architectural style to tailor your experience from day one.',
         'guest.register.benefit2': 'Create projects, upload room photos, and move smoothly into proposals and quotes.',
         'guest.register.formEyebrow': 'Client Registration',
         'guest.register.formTitle': 'Create Your Account',
-        'guest.register.formDescription': 'Fill in your details below. Phone numbers must start with',
-        'guest.register.phoneDigits': '(10 digits).',
-        'guest.register.welcome': 'Welcome,',
-        'guest.register.sessionActive': '. Your account is ready.',
+        'guest.register.formDescription': 'Fill in your details below.',
+        'guest.register.phoneHelper': 'Starts with 09 (10 digits)',
         'guest.auth.fullName': 'Full Name',
         'guest.auth.phone': 'Phone Number',
         'guest.auth.city': 'City',
         'guest.auth.preferredStyle': 'Preferred Style',
         'guest.auth.confirmPassword': 'Confirm Password',
-        'guest.register.namePlaceholder': 'e.g. Rojeena Bouzo',
         'guest.register.phonePlaceholder': '0912345678',
         'guest.register.cityPlaceholder': 'e.g. Damascus',
         'guest.register.stylePlaceholder': 'e.g. Modern',
         'guest.register.style.modern': 'Modern',
+        'guest.register.style.luxury': 'Luxury',
+        'guest.register.style.minimal': 'Minimal',
         'guest.register.style.classic': 'Classic',
-        'guest.register.style.minimalist': 'Minimalist',
-        'guest.register.style.warmContemporary': 'Warm Contemporary',
+        'guest.register.style.contemporary': 'Contemporary',
         'guest.register.passwordPlaceholder': 'At least 8 characters',
         'guest.register.confirmPasswordPlaceholder': 'Re-enter your password',
         'guest.register.submit': 'Create Account',
@@ -308,7 +298,7 @@ const guestTranslations = {
         'guest.landing.cta.createBrief': 'أنشئ موجز المشروع',
         'guest.landing.cta.myProjects': 'مشاريعي',
         'guest.landing.cta.howItWorks': 'كيف تعمل ARCHORA',
-        'guest.login.eyebrow': 'دخول العملاء والمهنيين',
+        'guest.login.eyebrow': 'بوابة الحساب',
         'guest.login.heroTitle': 'مرحبًا بعودتك إلى',
         'guest.login.heroDescription': 'تابع موجزات التجديد وتوجهات التصميم المكاني وتقديرات التكلفة وعروض المقاولين واستشارات الهندسة ضمن مساحة عمل منظمة.',
         'guest.login.benefit1': 'تابع تخطيط الغرف والميزانيات ومواصفات العقار بسهولة.',
@@ -316,22 +306,14 @@ const guestTranslations = {
         'guest.login.formEyebrow': 'تسجيل الدخول',
         'guest.login.formTitle': 'سجّل الدخول إلى حسابك',
         'guest.login.formDescription': 'أدخل بريدك الإلكتروني وكلمة المرور للمتابعة.',
-        'guest.login.signedInAs': 'تم تسجيل الدخول باسم',
-        'guest.auth.role.client': 'عميل',
-        'guest.auth.role.engineer': 'مهندس',
-        'guest.auth.role.company': 'شركة',
-        'guest.auth.role.admin': 'مسؤول النظام',
         'guest.auth.email': 'البريد الإلكتروني',
         'guest.auth.password': 'كلمة المرور',
         'guest.login.passwordPlaceholder': 'أدخل كلمة المرور',
         'guest.login.emailPlaceholder': 'name@example.com',
         'guest.auth.hidePassword': 'إخفاء كلمة المرور',
         'guest.auth.showPassword': 'إظهار كلمة المرور',
-        'guest.auth.hide': 'إخفاء',
-        'guest.auth.show': 'إظهار',
         'guest.login.submit': 'تسجيل الدخول',
         'guest.login.submitting': 'جارٍ تسجيل الدخول...',
-        'guest.login.securityNote': 'حسابك محمي.',
         'guest.login.registerLink': 'جديد في ARCHORA؟ أنشئ حسابًا',
         'guest.feedback.emailRequired': 'البريد الإلكتروني مطلوب.',
         'guest.feedback.emailInvalid': 'يرجى إدخال عنوان بريد إلكتروني صالح.',
@@ -340,7 +322,7 @@ const guestTranslations = {
         'guest.feedback.invalidCredentials': 'عنوان البريد الإلكتروني أو كلمة المرور غير صحيح.',
         'guest.feedback.loginFailed': 'تعذر تسجيل الدخول. يرجى المحاولة مرة أخرى.',
         'guest.feedback.incompleteLogin': 'أعاد الخادم استجابة تسجيل دخول غير مكتملة. يرجى المحاولة مرة أخرى.',
-        'guest.feedback.loginSuccess': 'تم تسجيل الدخول بنجاح.',
+        'guest.feedback.loginSuccess': 'تم تسجيل الدخول بنجاح',
         'guest.feedback.loginConnection': 'تعذر تسجيل الدخول. تحقق من اتصالك وحاول مرة أخرى.',
         'guest.feedback.nameRequired': 'الاسم مطلوب.',
         'guest.feedback.nameTooLong': 'يجب ألا يتجاوز الاسم 255 حرفًا.',
@@ -356,32 +338,30 @@ const guestTranslations = {
         'guest.feedback.checkRegisterFields': 'يرجى مراجعة حقول التسجيل المحددة.',
         'guest.feedback.registrationFailed': 'تعذر إكمال التسجيل. يرجى المحاولة مرة أخرى.',
         'guest.feedback.incompleteRegistration': 'أعاد الخادم استجابة تسجيل غير مكتملة. يرجى المحاولة مرة أخرى.',
-        'guest.feedback.registrationSuccess': 'تم إنشاء الحساب بنجاح.',
+        'guest.feedback.registrationSuccess': 'تم إنشاء الحساب بنجاح',
         'guest.feedback.registrationConnection': 'تعذر إكمال التسجيل. تحقق من اتصالك وحاول مرة أخرى.',
-        'guest.register.eyebrow': 'مساحة عميل جديدة',
+        'guest.register.eyebrow': 'حساب عميل جديد',
         'guest.register.heroTitle': 'ابدأ رؤيتك لمنزلك مع',
         'guest.register.heroDescription': 'أنشئ حسابك لتنظيم تفاصيل تجديد المنزل واستكشاف أنماط التصميم وتقدير التكاليف ومقارنة عروض الشركات المعتمدة.',
         'guest.register.benefit1': 'أضف مدينتك والطراز المعماري المفضل لتخصيص تجربتك من البداية.',
         'guest.register.benefit2': 'أنشئ المشاريع وارفع صور الغرف وانتقل بسهولة إلى المقترحات والعروض.',
         'guest.register.formEyebrow': 'تسجيل عميل جديد',
         'guest.register.formTitle': 'أنشئ حسابك',
-        'guest.register.formDescription': 'أدخل بياناتك أدناه. يجب أن تبدأ أرقام الهواتف بـ',
-        'guest.register.phoneDigits': '(10 أرقام).',
-        'guest.register.welcome': 'مرحبًا،',
-        'guest.register.sessionActive': '. أصبح حسابك جاهزًا.',
+        'guest.register.formDescription': 'أدخل بياناتك أدناه.',
+        'guest.register.phoneHelper': 'يبدأ بـ 09 (10 أرقام)',
         'guest.auth.fullName': 'الاسم الكامل',
         'guest.auth.phone': 'رقم الهاتف',
         'guest.auth.city': 'المدينة',
         'guest.auth.preferredStyle': 'الطراز المفضل',
         'guest.auth.confirmPassword': 'تأكيد كلمة المرور',
-        'guest.register.namePlaceholder': 'مثال: روژينا بوزو',
         'guest.register.phonePlaceholder': '0912345678',
         'guest.register.cityPlaceholder': 'مثال: دمشق',
         'guest.register.stylePlaceholder': 'مثال: عصري',
         'guest.register.style.modern': 'عصري',
+        'guest.register.style.luxury': 'فاخر',
+        'guest.register.style.minimal': 'بسيط',
         'guest.register.style.classic': 'كلاسيكي',
-        'guest.register.style.minimalist': 'بسيط',
-        'guest.register.style.warmContemporary': 'عصري دافئ',
+        'guest.register.style.contemporary': 'معاصر',
         'guest.register.passwordPlaceholder': '8 أحرف على الأقل',
         'guest.register.confirmPasswordPlaceholder': 'أعد إدخال كلمة المرور',
         'guest.register.submit': 'إنشاء حساب',
@@ -431,6 +411,12 @@ function applyGuestLocale(locale, persist = false) {
     localStorage.setItem('archora_lang', normalized);
     translateTree(document, normalized);
 
+    if (document.querySelector('[x-data="archoraLoginForm()"]')) {
+        document.title = normalized === 'ar' ? 'تسجيل الدخول — ARCHORA' : 'Sign In — ARCHORA';
+    } else if (document.querySelector('[x-data="archoraRegisterForm()"]')) {
+        document.title = normalized === 'ar' ? 'إنشاء حساب — ARCHORA' : 'Create Account — ARCHORA';
+    }
+
     document.querySelectorAll('.lang-toggle .lang-btn').forEach((button) => {
         button.classList.toggle('is-active', button.dataset.lang === normalized);
         button.setAttribute('aria-pressed', String(button.dataset.lang === normalized));
@@ -456,11 +442,164 @@ function applyGuestLocale(locale, persist = false) {
 
 window.archoraTranslate = (key) => guestTranslations[document.documentElement.lang === 'ar' ? 'ar' : 'en'][key] || key;
 
+function initializeGuestNavigation() {
+    const links = [...document.querySelectorAll('[data-guest-nav-link]')];
+    if (!links.length) return;
+
+    const header = document.querySelector('.archora-guest-layout > header');
+    const sections = new Map(
+        ['services', 'projects']
+            .map((key) => [key, document.getElementById(key)])
+            .filter(([, section]) => section)
+    );
+    const isLandingPage = sections.size === 2;
+    let scrollFrame = 0;
+    let scrollTargetKey = null;
+    let scrollTargetTimeout = 0;
+    let initialLandingState = true;
+
+    const setActiveLink = (activeKey) => {
+        links.forEach((link) => {
+            const active = link.dataset.guestNavLink === activeKey;
+            link.classList.toggle('is-active', active);
+            if (active) {
+                link.setAttribute('aria-current', isLandingPage ? 'location' : 'page');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    const activeSectionAtScroll = () => {
+        if (window.scrollY < 120) {
+            setActiveLink('home');
+            return;
+        }
+
+        const scrollPosition = window.scrollY + (header?.offsetHeight || 0) + 24;
+        let activeKey = 'home';
+
+        sections.forEach((section, key) => {
+            if (section.getBoundingClientRect().top + window.scrollY <= scrollPosition) {
+                activeKey = key;
+            }
+        });
+
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 8) {
+            activeKey = 'projects';
+        }
+
+        setActiveLink(activeKey);
+    };
+
+    const scrollTargetReached = (key) => {
+        if (key === 'home') return window.scrollY < 120;
+        const section = sections.get(key);
+        return section && section.getBoundingClientRect().top <= (header?.offsetHeight || 0) + 24;
+    };
+
+    const updateFromScroll = () => {
+        if (scrollTargetKey) {
+            if (!scrollTargetReached(scrollTargetKey)) {
+                setActiveLink(scrollTargetKey);
+                return;
+            }
+            scrollTargetKey = null;
+            window.clearTimeout(scrollTargetTimeout);
+        }
+
+        activeSectionAtScroll();
+    };
+
+    const setScrollTarget = (key) => {
+        scrollTargetKey = key;
+        window.clearTimeout(scrollTargetTimeout);
+        scrollTargetTimeout = window.setTimeout(() => {
+            scrollTargetKey = null;
+            activeSectionAtScroll();
+        }, 2000);
+    };
+
+    const syncHash = () => {
+        const key = window.location.hash.slice(1);
+        if (isLandingPage && sections.has(key)) {
+            setScrollTarget(key);
+            setActiveLink(key);
+        } else if (isLandingPage) {
+            scrollTargetKey = null;
+            activeSectionAtScroll();
+        }
+    };
+
+    if (!isLandingPage) {
+        const routeActive = links.find((link) => link.dataset.routeActive === 'true');
+        if (routeActive) setActiveLink(routeActive.dataset.guestNavLink);
+        return;
+    }
+
+    links.forEach((link) => {
+        link.addEventListener('click', (event) => {
+            const destination = new URL(link.href, window.location.href);
+            const key = link.dataset.guestNavLink;
+            const section = sections.get(key);
+
+            if (
+                destination.origin !== window.location.origin ||
+                (key !== 'home' && !section)
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+            const nextHash = key === 'home' ? '' : `#${key}`;
+            if (window.location.hash !== nextHash) {
+                window.history.pushState(null, '', `${window.location.pathname}${window.location.search}${nextHash}`);
+            }
+            setScrollTarget(key);
+            setActiveLink(key);
+
+            const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+            if (key === 'home') {
+                window.scrollTo({ top: 0, behavior });
+            } else {
+                section.scrollIntoView({ behavior, block: 'start' });
+            }
+        });
+    });
+
+    window.addEventListener('scroll', () => {
+        if (initialLandingState) return;
+        if (scrollFrame) return;
+        scrollFrame = window.requestAnimationFrame(() => {
+            scrollFrame = 0;
+            updateFromScroll();
+        });
+    }, { passive: true });
+    window.addEventListener('hashchange', syncHash);
+    window.addEventListener('popstate', syncHash);
+    window.addEventListener('scrollend', updateFromScroll);
+    window.addEventListener('pageshow', () => {
+        initialLandingState = false;
+        if (!window.location.hash || window.scrollY < 120) {
+            setActiveLink('home');
+        } else {
+            syncHash();
+        }
+    }, { once: true });
+
+    if (window.location.hash && window.scrollY >= 120) {
+        syncHash();
+    } else {
+        setActiveLink('home');
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const serverLocale = document.documentElement.lang === 'ar' ? 'ar' : 'en';
     const storedLocale = localStorage.getItem('archora_lang');
     const selectedLocale = storedLocale === 'en' || storedLocale === 'ar' ? storedLocale : serverLocale;
     applyGuestLocale(selectedLocale, selectedLocale !== serverLocale);
+    initializeGuestNavigation();
     document.querySelectorAll('.lang-toggle .lang-btn').forEach((button) => {
         button.addEventListener('click', () => applyGuestLocale(button.dataset.lang, true));
     });
