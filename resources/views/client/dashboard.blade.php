@@ -614,6 +614,13 @@
             <div>
                 <h2 class="text-base font-bold text-[#2D2A26]" data-i18n="dashboard.projectOffers">Project Requests &amp; Company Offers</h2>
                 <p class="text-xs text-[#7A736B]" data-i18n="dashboard.reviewOffers">Review project requests and compare incoming company offers.</p>
+                <a
+                    href="{{ route('client.companies.index') }}"
+                    class="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#8C6846] transition hover:text-[#5B3829] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B28C67]/50"
+                >
+                    <span data-i18n="dashboard.browseCompanies">Browse Companies</span>
+                    <x-dashboard-icon name="arrow-right" class="h-3.5 w-3.5" />
+                </a>
             </div>
 
             <template x-if="resourceStatus.proposals === 'success' && proposals.length === 0">

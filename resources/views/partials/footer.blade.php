@@ -46,21 +46,23 @@
                 </ul>
             </div>
 
-            @if (Route::has('login') || Route::has('register'))
-                <div class="lg:col-span-2 space-y-4">
-                    <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-[#2D2A26]/60">
-                        <span data-i18n="guest.footer.access">Client Access</span>
-                    </h3>
-                    <ul class="space-y-2.5 text-sm text-[#2D2A26]/80">
-                        @if (Route::has('login'))
-                            <li><a href="{{ route('login') }}" class="transition-colors hover:text-[#B28C67]" data-i18n="guest.footer.signIn">Sign In to Portal</a></li>
-                        @endif
-                        @if (Route::has('register'))
-                            <li><a href="{{ route('register') }}" class="transition-colors hover:text-[#B28C67]" data-i18n="guest.footer.createBrief">Create Residence Brief</a></li>
-                        @endif
-                    </ul>
-                </div>
-            @endif
+            @guest
+                @if (Route::has('login') || Route::has('register'))
+                    <div class="lg:col-span-2 space-y-4">
+                        <h3 class="text-xs font-semibold uppercase tracking-[0.18em] text-[#2D2A26]/60">
+                            <span data-i18n="guest.footer.access">Client Access</span>
+                        </h3>
+                        <ul class="space-y-2.5 text-sm text-[#2D2A26]/80">
+                            @if (Route::has('login'))
+                                <li><a href="{{ route('login') }}" class="transition-colors hover:text-[#B28C67]" data-i18n="guest.footer.signIn">Sign In to Portal</a></li>
+                            @endif
+                            @if (Route::has('register'))
+                                <li><a href="{{ route('register') }}" class="transition-colors hover:text-[#B28C67]" data-i18n="guest.footer.createBrief">Create Residence Brief</a></li>
+                            @endif
+                        </ul>
+                    </div>
+                @endif
+            @endguest
         </div>
 
         <div class="mt-14 border-t border-[#D8CEC0] pt-8 text-xs text-[#2D2A26]/65">

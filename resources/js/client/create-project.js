@@ -2399,7 +2399,7 @@ async function submitProjectToBackend() {
   const bar = document.getElementById('synthesis-bar');
   const completeBox = document.getElementById('redirect-complete-box');
   const destLabel = document.getElementById('redirectDestinationLabel');
-  const targetFallback = form?.dataset.generatedUrl || '/generated-design';
+  const targetFallback = form?.dataset.generatedUrl || '/my-projects';
 
   if (destLabel) {
     destLabel.textContent = targetFallback;

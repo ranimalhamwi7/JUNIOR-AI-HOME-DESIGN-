@@ -90,7 +90,7 @@
 
         <form id="archoraCreateProjectForm"
             action="{{ \Illuminate\Support\Facades\Route::has('client.projects.store') ? route('client.projects.store') : '#' }}"
-            data-generated-url="{{ \Illuminate\Support\Facades\Route::has('client.projects.generated') ? route('client.projects.generated') : '/generated-design' }}"
+            data-generated-url="{{ route('client.projects.index') }}"
             method="POST" enctype="multipart/form-data" novalidate>
             @csrf
             <input type="hidden" name="project_payload" id="archoraPayloadInput" value="" />
