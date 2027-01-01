@@ -320,8 +320,8 @@ const I18N_DICTIONARY = {
     s1_goal_placeholder: 'صف انسيابية الفراغات، أولويات الإضاءة الطبيعية، والأهداف الوظيفية...',
 
     s1_g3_title: 'حالة العقار',
-    s1_structural_section_title: 'Structural Condition',
-    s1_finishing_section_title: 'Finishing Status',
+    s1_structural_section_title: 'الحالة الإنشائية',
+    s1_finishing_section_title: 'حالة التشطيب',
     s1_upload_title: 'رفع صور العقار',
     s1_upload_sub: 'حتى ٥ صور واضحة (JPG, PNG, WEBP) · اختياري · انقر أو اسحب وأفلت',
     s1_load_samples: 'تحميل صور نموذجية',
@@ -347,15 +347,15 @@ const I18N_DICTIONARY = {
     room_hallway: 'مدخل / ممر',
 
     // Property Conditions
-    cond_new_house_title: 'New House',
+    cond_new_house_title: 'منزل جديد',
     cond_new_house_desc: 'مسكن جديد جاهز للتخطيط المكاني الداخلي واختيار المواد.',
-    cond_needs_renovation_title: 'Needs Renovation',
+    cond_needs_renovation_title: 'يحتاج إلى تجديد',
     cond_needs_renovation_desc: 'مساحة قائمة تحتاج إلى تحديثات إنشائية أو إعادة توزيع أو تطوير شامل.',
-    cond_shell_title: 'Shell',
+    cond_shell_title: 'على الهيكل',
     cond_shell_desc: 'هيكل خرساني أو جدران أساسية دون قواطع أو تمديدات نهائية أو أرضيات.',
-    cond_semi_finished_title: 'Semi Finished',
+    cond_semi_finished_title: 'نصف مشطب',
     cond_semi_finished_desc: 'أعمال لياسة وتأسيس أولي منفذة؛ التشطيبات النهائية والأرضيات والتجهيزات بانتظار التنفيذ.',
-    cond_finished_title: 'Finished',
+    cond_finished_title: 'مكتمل التشطيب',
     cond_finished_desc: 'تشطيبات معمارية مكتملة وجاهزة للتنسيق والأثاث أو التحسين الموجه.',
 
     // Step 2
@@ -368,27 +368,27 @@ const I18N_DICTIONARY = {
     s2_status_select: 'اختر الخدمة',
 
     srv_full_design_tag: 'تصميم معماري شامل',
-    srv_full_design_title: 'Full Design',
+    srv_full_design_title: 'تصميم متكامل',
     srv_full_design_desc: 'تخطيط معماري متكامل، تصميم داخلي، تحديد المواد، وتنسيق نهائي شامل.',
 
     srv_interior_design_tag: 'تصميم مكاني وداخلي',
-    srv_interior_design_title: 'Interior Design',
+    srv_interior_design_title: 'تصميم داخلي',
     srv_interior_design_desc: 'توزيع الفراغات، مفاهيم النجارة المخصصة، تدرج الإضاءة، ولوحات المواد.',
 
     srv_exterior_design_tag: 'واجهات ومناظر خارجية',
-    srv_exterior_design_title: 'Exterior Design',
+    srv_exterior_design_title: 'تصميم خارجي',
     srv_exterior_design_desc: 'صياغة الواجهات المعمارية، الجلسات الخارجية، المداخل، وتناغم المساحات الخارجية.',
 
     srv_painting_tag: 'أسطح وألوان',
-    srv_painting_title: 'Painting & Wall Finishes',
+    srv_painting_title: 'الدهان وتشطيبات الجدران',
     srv_painting_desc: 'دهانات الجير، التكسية المعدنية، جداول الألوان، وضبط اللمعان بين الغرف.',
 
     srv_renovation_tag: 'إنشائي وتطويري',
-    srv_renovation_title: 'Renovation & Remodeling',
+    srv_renovation_title: 'التجديد وإعادة التصميم',
     srv_renovation_desc: 'إعادة تشكيل القواطع، تطوير الفتحات، وتحديث العمارة الداخلية القائمة.',
 
     srv_furnishing_tag: 'أثاث وتنسيق',
-    srv_furnishing_title: 'Furnishing & Styling',
+    srv_furnishing_title: 'التأثيث والتنسيق',
     srv_furnishing_desc: 'انتقاء الأثاث والمنسوجات والسجاد ووحدات الإضاءة واللمسات النهائية.',
 
     // Step 3
@@ -398,22 +398,22 @@ const I18N_DICTIONARY = {
     s3_g1_title: 'الطراز المعماري والداخلي',
     s3_g2_title: 'تفضيلات الألوان والمواد',
 
-    style_modern_title: 'Modern',
+    style_modern_title: 'حديث',
     style_modern_sub: 'خطوط أفقية نقية، نسب متوازنة، ووضوح معماري هادئ.',
-    style_luxury_title: 'Luxury',
+    style_luxury_title: 'فاخر',
     style_luxury_sub: 'حجر طبيعي غني، لمسات برونزية دافئة، وحضور فراغي راقٍ.',
-    style_minimal_title: 'Minimal',
+    style_minimal_title: 'بسيط',
     style_minimal_sub: 'أشكال جوهرية، أسطح هادئة، وتناغم مريح مع الضوء الطبيعي.',
-    style_classic_title: 'Classic',
+    style_classic_title: 'كلاسيكي',
     style_classic_sub: 'تماثل أصيل، تفاصيل زخرفية متزنة، وطابع سكني عريق.',
-    style_contemporary_title: 'Contemporary',
+    style_contemporary_title: 'معاصر',
     style_contemporary_sub: 'دفء عضوي معاصر، ملمس غني، وانسيابية مريحة للحياة اليومية.',
 
-    color_warm_title: 'Warm Colors',
+    color_warm_title: 'ألوان دافئة',
     color_warm_sub: 'درجات الرمل والترافرتين والبرونز المصقول والألوان الترابية الدافئة.',
-    color_neutral_title: 'Neutral Colors',
+    color_neutral_title: 'ألوان محايدة',
     color_neutral_sub: 'أبيض مرمر وحجر جيري وطين ناعم وحيادية متوازنة.',
-    color_dark_title: 'Dark Colors',
+    color_dark_title: 'ألوان داكنة',
     color_dark_sub: 'بلوط مدخن وأردواز داكن وبني عميق وتباين مدروس للظلال.',
 
     swatch_warm_linen: 'كتان دافئ',
@@ -863,7 +863,29 @@ function applyStaticTranslations() {
 
 }
 
-function applyLanguage(lang) {
+async function persistLocale(locale) {
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+  const isAuthenticated = document.querySelector('meta[name="auth-status"]')?.content === 'authenticated';
+  if (!csrfToken || !isAuthenticated) return;
+
+  const response = await fetch('/locale', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: {
+      'Accept': 'text/html',
+      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+      'X-CSRF-TOKEN': csrfToken,
+    },
+    body: new URLSearchParams({ locale }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Locale update failed with status ${response.status}.`);
+  }
+}
+
+function applyLanguage(lang, persist = false) {
+  const previous = document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
   const isArabic = lang === 'ar';
   const dir = isArabic ? 'rtl' : 'ltr';
 
@@ -872,22 +894,17 @@ function applyLanguage(lang) {
 
   localStorage.setItem('archora_lang', projectState.lang);
   localStorage.setItem('archora_dir', dir);
+  if (persist && projectState.lang !== previous) {
+    persistLocale(projectState.lang).catch((error) => {
+      console.error('Unable to persist the selected locale.', error);
+    });
+  }
 
   document.documentElement.setAttribute('lang', projectState.lang);
   document.documentElement.setAttribute('dir', dir);
 
-  const label = document.getElementById('dirToggleLabel');
-  const btn = document.getElementById('dirToggleBtn');
   const enBtn = document.getElementById('langSwitchEn');
   const arBtn = document.getElementById('langSwitchAr');
-
-  if (label) {
-    label.textContent = isArabic ? 'عربي' : 'EN';
-  }
-
-  if (btn) {
-    btn.classList.toggle('is-active', isArabic);
-  }
 
   if (enBtn) {
     enBtn.classList.toggle('is-active', !isArabic);
@@ -2666,22 +2683,18 @@ function attachStepListeners() {
 // =========================================================================
 
 document.addEventListener('DOMContentLoaded', () => {
-  applyLanguage(projectState.lang);
-
-  document.getElementById('dirToggleBtn')?.addEventListener('click', () => {
-    applyLanguage(projectState.lang === 'ar' ? 'en' : 'ar');
-    renderCurrentStep();
-  });
+  const serverLocale = document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
+  applyLanguage(projectState.lang, projectState.lang !== serverLocale);
 
   document.getElementById('langSwitchEn')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    applyLanguage('en');
+    applyLanguage('en', true);
     renderCurrentStep();
   });
 
   document.getElementById('langSwitchAr')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    applyLanguage('ar');
+    applyLanguage('ar', true);
     renderCurrentStep();
   });
 

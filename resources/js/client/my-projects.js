@@ -76,11 +76,38 @@
         },
     };
 
-    function applyLanguage(lang) {
+    async function persistLocale(locale) {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+        const isAuthenticated = document.querySelector('meta[name="auth-status"]')?.content === 'authenticated';
+        if (!csrfToken || !isAuthenticated) return;
+
+        const response = await fetch('/locale', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'text/html',
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                'X-CSRF-TOKEN': csrfToken,
+            },
+            body: new URLSearchParams({ locale }),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Locale update failed with status ${response.status}.`);
+        }
+    }
+
+    function applyLanguage(lang, persist = false) {
+        const previous = document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
         const normalized = lang === 'ar' ? 'ar' : 'en';
         document.documentElement.setAttribute('lang', normalized);
         document.documentElement.setAttribute('dir', normalized === 'ar' ? 'rtl' : 'ltr');
         localStorage.setItem(STORAGE_KEYS.lang, normalized);
+        if (persist && normalized !== previous) {
+            persistLocale(normalized).catch((error) => {
+                console.error('Unable to persist the selected locale.', error);
+            });
+        }
 
         const dict = TRANSLATIONS[normalized] || TRANSLATIONS.en;
 
@@ -107,11 +134,13 @@
 
     function initHeaderControls() {
         const savedLang = localStorage.getItem(STORAGE_KEYS.lang);
-        applyLanguage(savedLang || document.documentElement.getAttribute('lang') || 'en');
+        const serverLang = document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
+        const initialLang = savedLang || serverLang;
+        applyLanguage(initialLang, initialLang !== serverLang);
 
         document.querySelectorAll('.lang-option').forEach((btn) => {
             btn.addEventListener('click', () => {
-                applyLanguage(btn.getAttribute('data-lang'));
+                applyLanguage(btn.getAttribute('data-lang'), true);
             });
         });
 

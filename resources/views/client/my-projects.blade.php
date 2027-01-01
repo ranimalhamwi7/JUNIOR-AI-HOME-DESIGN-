@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="{{ app()->getLocale() === 'ar' ? 'ar' : 'en' }}"
+    dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <meta name="auth-status" content="{{ auth()->check() ? 'authenticated' : 'guest' }}" />
     <title>My Projects — ARCHORA</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -91,7 +93,6 @@
                     <span class="mobile-menu-label" data-i18n="mobile_menu_btn">Menu</span>
                 </button>
 
-                {{--
                 <!-- Language Switch: EN | عربي -->
                 <div id="langToggleGroup" class="utility-btn" role="group" aria-label="Language switch">
                     <span class="lang-switch">
@@ -102,7 +103,6 @@
                             aria-pressed="false">عربي</button>
                     </span>
                 </div>
-                --}}
 
                 @auth
                     <span class="portal-user-badge">

@@ -335,29 +335,9 @@
 
     }
 
-    async function persistLocale(locale) {
-        const response = await fetch('/locale', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'Accept': 'text/html',
-                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-                'X-CSRF-TOKEN': csrfToken,
-            },
-            body: new URLSearchParams({ locale }),
-        });
-
-        if (!response.ok) {
-            throw new Error(`Locale update failed with status ${response.status}.`);
-        }
-    }
-
     function selectLocale(locale) {
         const normalized = locale === 'ar' ? 'ar' : 'en';
         applyLocale(normalized);
-        persistLocale(normalized).catch((error) => {
-            console.error('Unable to persist the selected locale.', error);
-        });
     }
 
     document.addEventListener('DOMContentLoaded', () => {

@@ -235,6 +235,22 @@ html[dir="rtl"] .utility-btn {
   line-height: 1;
 }
 
+#langToggleGroup {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+#langToggleGroup .lang-switch {
+  flex-wrap: nowrap;
+  direction: ltr;
+  white-space: nowrap;
+}
+
+#langToggleGroup .lang-option,
+#langToggleGroup .lang-divider {
+  flex: 0 0 auto;
+}
+
 .utility-btn .lang-option,
 .lang-option {
   appearance: none;

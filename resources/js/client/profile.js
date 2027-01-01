@@ -120,31 +120,11 @@
         return document.documentElement.getAttribute('lang') === 'ar' ? 'ar' : 'en';
     }
 
-    async function persistLocale(locale) {
-        const response = await fetch('/locale', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'Accept': 'text/html',
-                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-                'X-CSRF-TOKEN': csrfToken,
-            },
-            body: new URLSearchParams({ locale }),
-        });
-
-        if (!response.ok) {
-            throw new Error(`Locale update failed with status ${response.status}.`);
-        }
-    }
-
     function applyLang(lang) {
         const normalized = lang === 'ar' ? 'ar' : 'en';
         document.documentElement.setAttribute('lang', normalized);
         document.documentElement.setAttribute('dir', normalized === 'ar' ? 'rtl' : 'ltr');
         localStorage.setItem(LANG_KEY, normalized);
-        persistLocale(normalized).catch((error) => {
-            console.error('Unable to persist the selected locale.', error);
-        });
 
         const dict = I18N[normalized];
         const pageHeading = document.querySelector('.dashboard-shell > div > header h1');

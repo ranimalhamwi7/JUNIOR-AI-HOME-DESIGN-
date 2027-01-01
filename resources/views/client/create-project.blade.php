@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="{{ app()->getLocale() === 'ar' ? 'ar' : 'en' }}"
+    dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <meta name="auth-status" content="{{ auth()->check() ? 'authenticated' : 'guest' }}" />
     <title data-i18n="page_title">ARCHORA — Create Project | Architectural Consultation</title>
 
     <!-- Google Fonts: Playfair Display, Inter & IBM Plex Sans Arabic for clean RTL -->
@@ -48,6 +50,16 @@
                         <a href="{{ url('/client/dashboard') }}" class="utility-btn">Dashboard</a>
                         <a href="{{ url('/my-projects') }}" class="utility-btn">My Projects</a>
                     </nav>
+
+                    <div id="langToggleGroup" class="utility-btn" role="group" aria-label="Language switch">
+                        <span class="lang-switch">
+                            <button type="button" id="langSwitchEn" data-lang="en" class="lang-option"
+                                aria-pressed="false">EN</button>
+                            <span class="lang-divider" aria-hidden="true">|</span>
+                            <button type="button" id="langSwitchAr" data-lang="ar" class="lang-option"
+                                aria-pressed="false">عربي</button>
+                        </span>
+                    </div>
 
                     <!-- Mobile Step Counter Badge -->
                     <div class="mobile-step-badge">

@@ -601,7 +601,10 @@ document.addEventListener('DOMContentLoaded', () => {
     applyGuestLocale(selectedLocale, selectedLocale !== serverLocale);
     initializeGuestNavigation();
     document.querySelectorAll('.lang-toggle .lang-btn').forEach((button) => {
-        button.addEventListener('click', () => applyGuestLocale(button.dataset.lang, true));
+        button.addEventListener('click', () => {
+            const localeChanged = document.documentElement.lang !== button.dataset.lang;
+            applyGuestLocale(button.dataset.lang, localeChanged);
+        }, true);
     });
 
     initializeScrollReveals();

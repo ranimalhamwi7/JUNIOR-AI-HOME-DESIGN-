@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="auth-status" content="{{ auth()->check() ? 'authenticated' : 'guest' }}">
     <title>ARCHORA — Project Details</title>
 
     @vite(['resources/css/client/project-details.css', 'resources/js/client/project-details.js'])
@@ -173,13 +174,11 @@
                     <span class="mobile-menu-label" data-i18n="controls.menu">Menu</span>
                 </button>
 
-                {{--
                 <div class="lang-switch" role="group" aria-label="Language Switch">
-                    <button type="button" class="lang-btn is-active" data-lang="en">EN</button>
+                    <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
                     <span class="lang-divider" aria-hidden="true">|</span>
-                    <button type="button" class="lang-btn" data-lang="ar">عربي</button>
+                    <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false">عربي</button>
                 </div>
-                --}}
             </div>
         </div>
 
